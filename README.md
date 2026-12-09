@@ -343,9 +343,10 @@ garage-logbook/
 ├── static/
 │   ├── css/style.css         # Stylesheet (dark + light themes)
 │   ├── js/app.js             # Frontend JavaScript
-│   ├── garage-logbook_logo.svg
+│   ├── garage-logbook_logo.png
 │   ├── hyprlab_logo.png
-│   └── favicon.png
+│   ├── favicon.png
+│   └── apple-touch-icon.png
 └── templates/
     ├── index.html            # Main application template
     └── login.html            # Login page

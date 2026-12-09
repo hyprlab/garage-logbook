@@ -1497,7 +1497,7 @@ def pdf_render(car, records, font_config=None):
         max_odo=max(odos) if odos else None,
         uploads='file://' + os.path.join(uploads, 'maintenance'),
         static='file://' + os.path.realpath(app.static_folder),
-        exported=date.today(), version=APP_VERSION, static_fonts=pdf_static_fonts(), logo=pdf_logo())
+        exported=date.today(), version=APP_VERSION, static_fonts=pdf_static_fonts())
     # Receipts travel inside the PDF as document attachments, under the names
     # they were uploaded with, so every viewer lists them in its attachments panel.
     attachments, used = [], set()
@@ -1511,21 +1511,6 @@ def pdf_render(car, records, font_config=None):
                 name=name, description=f"{r['title']}, {fmt_day(r['service_date'])}"))
     return HTML(string=html, base_url=app.static_folder, url_fetcher=pdf_url_fetcher()).write_pdf(
         optimize_images=True, jpeg_quality=82, dpi=200, attachments=attachments, font_config=font_config)
-
-_pdf_logo = None
-def pdf_logo():
-    """The logo as inline SVG for the PDF masthead. Its one gradient fades from
-    transparent, which WeasyPrint writes as a tiling pattern a millionth of a
-    point wide; PDFium (Chrome's viewer) then takes half a minute to draw the
-    page. At print size a flat, half-transparent fill looks the same."""
-    global _pdf_logo
-    if _pdf_logo is None:
-        from markupsafe import Markup
-        with open(os.path.join(app.static_folder, 'garage-logbook_logo.svg'), encoding='utf-8') as f:
-            svg = f.read()
-        svg = svg[svg.index('<svg'):].replace('fill:url(#_Linear2);', 'fill:rgb(255,211,29);fill-opacity:0.5;')
-        _pdf_logo = Markup(svg)
-    return _pdf_logo
 
 def pdf_static_fonts():
     """The weights tools/build-pdf-fonts.py built, or none (variable font) without them."""

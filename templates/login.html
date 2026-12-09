@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in · Garage Logbook</title>
-    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="icon" type="image/png" href="/static/favicon.png?v={{ version }}">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ version }}">
     <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/css/style.css?v={{ version }}">
     <script>
@@ -16,7 +17,7 @@
 <body>
 <main class="auth">
     <div class="auth-card">
-        <div class="auth-brand"><img src="/static/garage-logbook_logo.svg" alt=""><div><h1>Garage Logbook</h1></div><p id="authLead">Sign in to your logbook</p></div>
+        <div class="auth-brand"><img src="/static/garage-logbook_logo.png" alt=""><div><h1>Garage Logbook</h1></div><p id="authLead">Sign in to your logbook</p></div>
         <form id="loginPanel" class="stack" onsubmit="doLogin(event)">
             <label class="field"><span class="field-label">Username</span><input type="text" id="username" autocomplete="username" autofocus></label>
             <label class="field"><span class="field-label">Password</span><input type="password" id="password" autocomplete="current-password"></label>

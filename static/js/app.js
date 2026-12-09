@@ -359,7 +359,7 @@ async function loadCars(){
     let cars;try{cars=await getJSON('/api/cars?q='+encodeURIComponent(q))}catch(e){console.error(e);return}
     const grid=$('carGrid');
     if(!cars.length){grid.innerHTML=q?`<div class="empty" style="grid-column:1/-1"><p class="empty-title">No vehicles match “${esc(q)}”</p><p class="empty-text">Search looks at the year, make, model and VIN.</p></div>`
-        :`<div class="empty empty--page" style="grid-column:1/-1"><img src="/static/garage-logbook_logo.svg" alt=""><h2 class="empty-title">Your garage is empty</h2><p class="empty-text">Add a vehicle to start logging its service history.</p>${hasPerm('can_add_cars')?`<button class="btn btn--primary" onclick="openCarModal()">${ic('plus')}Add a vehicle</button>`:''}</div>`;return}
+        :`<div class="empty empty--page" style="grid-column:1/-1"><img src="/static/garage-logbook_logo.png" alt=""><h2 class="empty-title">Your garage is empty</h2><p class="empty-text">Add a vehicle to start logging its service history.</p>${hasPerm('can_add_cars')?`<button class="btn btn--primary" onclick="openCarModal()">${ic('plus')}Add a vehicle</button>`:''}</div>`;return}
     const isAdmin=CURRENT_USER.role==='admin';
     grid.innerHTML=cars.map(car=>{
         const alert=carAlert(car),due=car.reminders_due||0,rs=car.reminders||[],more=(car.reminders_total||0)-rs.length;

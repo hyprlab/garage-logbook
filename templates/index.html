@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garage Logbook</title>
-    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="icon" type="image/png" href="/static/favicon.png?v={{ version }}">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ version }}">
     <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/css/style.css?v={{ version }}">
     {# The theme is known before first paint, so a light theme never flashes dark. #}
@@ -67,7 +68,7 @@ const APP_VERSION="{{version}}";
 <div class="shell">
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-head">
-        <a class="brand" href="#dashboard"><img src="/static/garage-logbook_logo.svg" alt=""><span class="wordmark">Garage Logbook</span></a>
+        <a class="brand" href="#dashboard"><img src="/static/garage-logbook_logo.png" alt=""><span class="wordmark">Garage Logbook</span></a>
         <button class="iconbtn sidebar-close" onclick="toggleSidebar(false)" aria-label="Close menu">{{ i('close') }}</button>
     </div>
     <div class="sidebar-scroll">
@@ -188,7 +189,7 @@ const APP_VERSION="{{version}}";
                 </div>
             </div>
             <div class="empty empty--page" id="dashEmpty" hidden>
-                <img src="/static/garage-logbook_logo.svg" alt="">
+                <img src="/static/garage-logbook_logo.png" alt="">
                 <h2 class="empty-title">Start your logbook</h2>
                 <p class="empty-text">Add a vehicle, then log each service, repair and upgrade against it. Totals, reminders and spending show up here as records come in.</p>
                 <button class="btn btn--primary perm-can_add_cars" onclick="openCarModal()">{{ i('plus') }}Add a vehicle</button>
@@ -370,7 +371,7 @@ const APP_VERSION="{{version}}";
                 <div class="about-hero">
                     <canvas class="about-hero-bg" aria-hidden="true"></canvas>
                     <div class="about-brand">
-                        <img class="about-logo" src="/static/garage-logbook_logo.svg" alt="">
+                        <img class="about-logo" src="/static/garage-logbook_logo.png" alt="">
                         <div class="about-name">Garage Logbook</div>
                         <div class="about-version">Version {{ version }}</div>
                         <p class="about-tagline">A self-hosted maintenance log for your vehicles: every repair, service, upgrade and inspection, with reminders for what comes next.</p>
@@ -398,6 +399,12 @@ const APP_VERSION="{{version}}";
                 <details class="about-details" open>
                     <summary class="about-summary"><h4>Changelog</h4></summary>
                     <div class="release-list">
+                <div class="changelog-entry">
+                    <div class="changelog-version">Unreleased</div>
+                    <ul>
+                        <li>New: the app has a new icon, shown in the browser tab, the sidebar, the sign-in page and exported PDFs. Adding Garage Logbook to an iPhone or iPad home screen now uses it too</li>
+                    </ul>
+                </div>
                 <div class="changelog-entry">
                     <div class="changelog-version">1.3.0</div>
                     <ul>

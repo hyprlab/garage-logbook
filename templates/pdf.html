@@ -80,7 +80,7 @@ h1, h2, h3, p { margin: 0; }
 /* Masthead */
 .mast { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12pt; border-bottom: 0.75pt solid #d4d7de; margin-bottom: 22pt; }
 .brand { display: flex; align-items: center; gap: 7pt; white-space: nowrap; font-size: 10pt; font-weight: 700; letter-spacing: -0.02em; }
-.brand-logo, .brand-logo svg { display: block; width: 17pt; height: 17pt; }
+.brand-logo { display: block; width: 17pt; height: 17pt; }
 .mast-right { text-align: right; font-size: 8pt; color: #8b90a0; line-height: 1.4; }
 .mast-right b { display: block; font-size: 9pt; font-weight: 600; color: #1a1d26; }
 
@@ -185,7 +185,7 @@ table.parts--sums { width: calc(32% + 0.9in); margin-left: auto; }
 <body>
 
 <header class="mast">
-    <div class="brand"><span class="brand-logo">{{ logo }}</span>Garage Logbook</div>
+    <div class="brand"><img class="brand-logo" src="{{ static }}/garage-logbook_logo.png" alt="">Garage Logbook</div>
     <div class="mast-right"><b>{% if single %}Service record{% else %}Service history{% endif %}</b>Exported {{ exported|day }}</div>
 </header>
 
