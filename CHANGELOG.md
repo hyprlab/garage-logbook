@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.5.0] - 2026-12-13
+
 ### Added
 - Report an issue, in Settings > About, opens Garage Logbook's issues page on GitHub, and What's new opens the release notes for the installed version
 
