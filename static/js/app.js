@@ -73,6 +73,14 @@ function showView(v,title){
 function toggleSidebar(open){
     $('sidebar').classList.toggle('is-open',open);$('scrim').hidden=!open;
 }
+// The top fade of the sidebar's scrolling rows follows the scroll offset, up to
+// 40px, so it grows as the rows scroll under the wordmark and is gone the
+// moment the list is back at the top (style.css, .sidebar-scroll).
+(function sidebarFade(){
+    const s=document.querySelector('.sidebar-scroll');if(!s)return;
+    const sync=()=>s.style.setProperty('--fade-top',Math.min(Math.max(s.scrollTop,0),40)+'px');
+    s.addEventListener('scroll',sync,{passive:true});sync();
+})();
 
 // ————— Theme —————
 const darkQuery=matchMedia('(prefers-color-scheme: dark)');
@@ -1213,23 +1221,3 @@ async function deleteVendor(id){
 function markCurrentRelease(){
     document.querySelectorAll('.changelog-version').forEach(el=>{if(el.textContent.trim()===APP_VERSION&&!el.querySelector('.chip'))el.insertAdjacentHTML('beforeend',' <span class="chip chip--accent">Installed</span>')});
 }
-// The hero's animated sine-wave gradient, drawn only while it is on screen and
-// never under reduced motion.
-(function aboutHero(){
-    const canvas=document.querySelector('.about-hero-bg');
-    if(!canvas||reducedMotion()||!('IntersectionObserver' in window))return;
-    const W=200,H=120,rand=(a,b)=>a+Math.random()*(b-a);
-    const hsl=(h,s,l)=>{h/=360;const a=s*Math.min(l,1-l),f=k=>{k=(k+h*12)%12;return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255)};return[f(0),f(8),f(4)]};
-    // A triadic palette from a random base hue: every visit differs and none clash.
-    const base=Math.random()*360,rgb=[0,120,240].map(d=>(base+d+rand(-8,8)+360)%360).sort(()=>Math.random()-.5).map(h=>hsl(h,1,.55));
-    const rot=Math.random()*Math.PI*2,w={f1:rand(2.2,4),f2:rand(5,8),a1:rand(.16,.28),a2:rand(.06,.12),s1:rand(.05,.12)*(Math.random()<.5?1:-1),s2:rand(.06,.14)*(Math.random()<.5?1:-1),ph:Math.random()*Math.PI*2,c:Math.cos(rot),s:Math.sin(rot)};
-    canvas.width=W;canvas.height=H;const cx=canvas.getContext('2d'),img=cx.createImageData(W,H),d=img.data,M=Math.max(W,H);
-    let running=false,start=0;
-    const paint=t=>{const p1=t*w.s1,p2=t*w.s2+w.ph;
-        for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x-W/2,Y=y-H/2,rx=X*w.c-Y*w.s,ry=X*w.s+Y*w.c,nx=(rx+M/2)/M,ny=(ry+M/2)/M;
-            const g=Math.min(.9999,Math.max(0,ny+Math.sin(nx*w.f1+p1)*w.a1+Math.sin(nx*w.f2+p2)*w.a2)),seg=g*(rgb.length-1),lo=Math.floor(seg),f=seg-lo,c0=rgb[lo],c1=rgb[Math.min(lo+1,rgb.length-1)],o=(y*W+x)*4;
-            d[o]=c0[0]+(c1[0]-c0[0])*f;d[o+1]=c0[1]+(c1[1]-c0[1])*f;d[o+2]=c0[2]+(c1[2]-c0[2])*f;d[o+3]=255}
-        cx.putImageData(img,0,0)};
-    const frame=now=>{if(!running)return;paint((now-start)/1000);requestAnimationFrame(frame)};
-    new IntersectionObserver(es=>{const vis=es[0].isIntersecting;if(vis&&!running){running=true;start=performance.now();requestAnimationFrame(frame)}else if(!vis)running=false}).observe(canvas);
-})();

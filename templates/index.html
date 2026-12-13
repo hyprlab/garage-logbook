@@ -368,37 +368,31 @@ const APP_VERSION="{{version}}";
             </section>
 
             <section class="settings-pane" data-pane="about" data-title="About">
-                <div class="about-hero">
-                    <canvas class="about-hero-bg" aria-hidden="true"></canvas>
-                    <div class="about-brand">
-                        <img class="about-logo" src="/static/garage-logbook_logo.png" alt="">
-                        <div class="about-name">Garage Logbook</div>
-                        <div class="about-version">Version {{ version }}</div>
-                        <p class="about-tagline">A self-hosted maintenance log for your vehicles: every repair, service, upgrade and inspection, with reminders for what comes next.</p>
-                        <p class="about-credit">Built by <a class="hyprlab-credit" href="https://hyprlab.co" target="_blank" rel="noopener"><img src="/static/hyprlab_logo.png" alt="">Hyprlab</a></p>
-                        <p class="about-license">Free software under the <a href="https://github.com/hyprlab/garage-logbook/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a></p>
-                        <p class="about-links"><a href="https://github.com/hyprlab/garage-logbook" target="_blank" rel="noopener">Source</a><a href="https://hub.docker.com/r/hyprlab/garage-logbook" target="_blank" rel="noopener">Docker Hub</a><a href="mailto:hyprlab@proton.me">Support</a></p>
-                    </div>
-                    <div class="about-stack">
-                        <div class="about-stack-label">Built with</div>
-                        <div class="tech-stack">
-                            {% for name, slug, url in [
-                                ('Python', 'python', 'https://www.python.org/'),
-                                ('Flask', 'flask', 'https://flask.palletsprojects.com/'),
-                                ('Jinja', 'jinja', 'https://jinja.palletsprojects.com/'),
-                                ('SQLite', 'sqlite', 'https://www.sqlite.org/'),
-                                ('Gunicorn', 'gunicorn', 'https://gunicorn.org/'),
-                                ('JavaScript', 'javascript', 'https://developer.mozilla.org/docs/Web/JavaScript'),
-                                ('Docker', 'docker', 'https://www.docker.com/'),
-                            ] %}
-                            <a class="tech-tile" href="{{ url }}" target="_blank" rel="noopener" title="{{ name }}"><span class="tech-icon" style="--icon:url('/static/img/tech/{{ slug }}.svg')"></span><span class="tech-tile-name">{{ name }}</span></a>
-                            {% endfor %}
-                        </div>
+                <div class="about">
+                    <img class="about-logo" src="/static/garage-logbook_logo.png" alt="">
+                    <p class="about-name">Garage Logbook</p>
+                    <p class="hint about-version">Version {{ version }}</p>
+                    <p class="hint">Free software under the
+                        <a class="link" href="https://github.com/hyprlab/garage-logbook/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL-3.0</a>.
+                        Built by <a class="link" href="https://hyprlab.co" target="_blank" rel="noopener">Hyprlab</a>.</p>
+                    <div class="about-links">
+                        <a class="btn btn--ghost" href="https://github.com/hyprlab/garage-logbook/releases/tag/v{{ version }}" target="_blank" rel="noopener">What's new in {{ version }}</a>
+                        <a class="btn btn--ghost" href="https://github.com/hyprlab/garage-logbook" target="_blank" rel="noopener">Source code</a>
+                        <a class="btn btn--ghost" href="https://github.com/hyprlab/garage-logbook/issues" target="_blank" rel="noopener">Report an issue</a>
                     </div>
                 </div>
                 <details class="about-details" open>
                     <summary class="about-summary"><h4>Changelog</h4></summary>
                     <div class="release-list">
+                <div class="changelog-entry">
+                    <div class="changelog-version">Unreleased</div>
+                    <ul>
+                        <li>New: About links to the release notes for your version and to the issue tracker, to report a problem</li>
+                        <li>The account area at the foot of the sidebar is now a card, and the current page is marked with a pill and a bar at the sidebar's edge</li>
+                        <li>The vehicle list in the sidebar fades out at its ends as it scrolls</li>
+                        <li>About is simpler: the version, license and links, then the changelog</li>
+                    </ul>
+                </div>
                 <div class="changelog-entry">
                     <div class="changelog-version">1.4.0</div>
                     <ul>

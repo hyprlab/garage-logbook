@@ -227,7 +227,9 @@ html[data-theme="dark"] .seg input:checked + span { background: var(--selected);
   position: sticky; top: 0; height: 100dvh; z-index: 50;
   display: flex; flex-direction: column;
   background: var(--panel); border-right: 1px solid var(--line);
-  padding: 16px 14px 14px;
+  --rail: 14px;                 /* from the edge to the rows; the accent bar centers in it */
+  padding: 16px var(--rail) 14px;
+  overflow: hidden;
 }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 18px; flex: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
@@ -235,10 +237,31 @@ html[data-theme="dark"] .seg input:checked + span { background: var(--selected);
 .wordmark { font-size: 16.5px; font-weight: 780; letter-spacing: -0.025em; white-space: nowrap; }
 .sidebar-close { display: none; }
 .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px; }
+/* The rows fade out at both ends of the scrolling middle: above the account
+   card always, and under the wordmark once the list has scrolled. app.js sets
+   --fade-top to the scroll offset, up to 40px, so the top fade grows with the
+   scroll and is gone at the top. Eased, so most of the drop is at the edge;
+   the bottom padding lets the last row scroll clear. */
+.sidebar-scroll {
+  --fade-top: 0px;
+  --fade-bottom: 40px;
+  --fade-mask: linear-gradient(to bottom,
+    transparent 0, rgb(0 0 0 / .15) calc(var(--fade-top) * .15), rgb(0 0 0 / .45) calc(var(--fade-top) * .4),
+    rgb(0 0 0 / .82) calc(var(--fade-top) * .7), #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)), rgb(0 0 0 / .82) calc(100% - var(--fade-bottom) * .7),
+    rgb(0 0 0 / .45) calc(100% - var(--fade-bottom) * .4), rgb(0 0 0 / .15) calc(100% - var(--fade-bottom) * .15),
+    transparent 100%);
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+  padding-bottom: 28px;
+}
 .nav-primary { display: flex; flex-direction: column; gap: 2px; }
 
 /* A row in a list of places: the sidebar and the settings rail. The chosen
-   one is a pill with a short accent bar against its left edge, outside it. */
+   one is a pill, with a short rounded accent bar halfway between it and the
+   edge of the sidebar or window (--rail). The scrolling lists lend their rows
+   10px of side padding so the bar isn't clipped. In the dark theme the pill
+   is the accent's wash; in the light theme it is grey, the bar alone marking it. */
 .navitem, .sideitem, .settings-navitem {
   position: relative; display: flex; align-items: center; gap: 11px; width: 100%;
   padding: 8px 10px; border-radius: var(--radius-sm); text-align: left;
@@ -246,12 +269,12 @@ html[data-theme="dark"] .seg input:checked + span { background: var(--selected);
   transition: background .15s, color .15s;
 }
 .navitem:hover, .sideitem:hover, .settings-navitem:hover { color: var(--ink); background: var(--hover); }
-.navitem.is-active, .sideitem.is-active, .settings-navitem.is-active { color: var(--ink); font-weight: 640; background: var(--selected); }
+.navitem.is-active, .sideitem.is-active, .settings-navitem.is-active { color: var(--ink); font-weight: 650; background: var(--selected); }
+html[data-theme="dark"] :is(.navitem, .sideitem, .settings-navitem).is-active { background: var(--wash); }
 .navitem.is-active::before, .sideitem.is-active::before, .settings-navitem.is-active::before {
-  content: ""; position: absolute; left: -3px; top: 22%; bottom: 22%;
-  width: 3px; border-radius: 99px; background: var(--accent);
+  content: ""; position: absolute; left: calc((var(--rail) + 4px) / -2); top: 20%; bottom: 20%;
+  width: 4px; border-radius: 99px; background: var(--accent);
 }
-.navitem.is-active svg.i, .settings-navitem.is-active svg.i { color: var(--accent); }
 .navitem .count { margin-left: auto; }
 
 .sidebar-label {
@@ -271,21 +294,27 @@ html[data-theme="dark"] .seg input:checked + span { background: var(--selected);
 .sideitem-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidelist-empty { padding: 6px 10px; font-size: 13px; color: var(--faint); }
 
-.sidebar-foot { display: flex; align-items: center; gap: 2px; flex: none; padding: 12px 2px 0; border-top: 1px solid var(--line); }
+/* The account card: who is signed in, and the buttons beside them. */
+.sidebar-foot {
+  display: flex; align-items: center; flex: none; margin-top: 12px; padding: 5px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.sidebar-foot .iconbtn { width: 32px; height: 32px; }
+.sidebar-foot .iconbtn svg.i { width: 18px; height: 18px; }
 .user {
-  display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;
-  padding: 5px 6px; margin-right: 2px; border-radius: var(--radius-sm); text-align: left;
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0;
+  padding: 4px; border-radius: var(--radius-sm); text-align: left;
   transition: background .15s;
 }
-.user:hover { background: var(--hover); }
+.user:hover { background: var(--wash); }
 .user-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-.user-name { font-size: 13.5px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-role { font-size: 12px; color: var(--faint); text-transform: capitalize; }
+.user-name { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-role { font-size: 12px; color: var(--faint); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar {
-  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  width: 36px; height: 36px; border-radius: var(--radius-sm); flex: none;
   display: grid; place-items: center;
   background: var(--ink); color: var(--bg);
-  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
 }
 html[data-theme="light"] .icon-sun, html[data-theme="dark"] .icon-moon { display: none; }
 
@@ -817,7 +846,7 @@ a.link-item:hover { background: var(--hover); }
    section. The window keeps its size between sections; each pane scrolls. */
 .settings-modal { width: min(900px, 100%); height: min(680px, calc(100dvh - 48px)); max-height: none; overflow: hidden; }
 .settings { display: grid; grid-template-columns: 228px minmax(0, 1fr); flex: 1; min-height: 0; }
-.settings-nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); padding: 18px 12px 12px; border-radius: 18px 0 0 18px; }
+.settings-nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); --rail: 12px; padding: 18px var(--rail) 12px; border-radius: 18px 0 0 18px; }
 html[data-theme="light"] .settings-nav { background: var(--raised); }
 .settings-nav-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px 10px; }
 .settings-nav-title { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
@@ -943,43 +972,19 @@ html[data-theme="light"] .settings-nav { background: var(--raised); }
 .import-done .import-actions { justify-content: center; border: 0; }
 
 /* About */
-.about-hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: minmax(180px, 220px) 1fr; gap: 22px;
-  padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised);
-}
-.about-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .14; filter: saturate(.7); }
-html[data-theme="dark"] .about-hero-bg { opacity: .2; filter: saturate(.55); }
-.about-hero > :not(.about-hero-bg) { position: relative; z-index: 1; min-width: 0; }
-.about-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.about-logo { width: 44px; height: 44px; margin-bottom: 8px; }
-.about-name { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
-.about-version { font-size: 12.5px; font-weight: 560; color: var(--muted); font-variant-numeric: tabular-nums; }
-.about-tagline { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
-.about-credit, .about-license { font-size: 12px; color: var(--muted); }
-.about-credit { margin-top: 10px; }
-.about-credit a, .about-license a, .about-links a {
+.about { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.about-logo { width: 56px; height: 56px; }
+.about-name { margin-top: 8px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+.about-version { font-variant-numeric: tabular-nums; }
+.about .hint { font-size: 13px; color: var(--muted); }
+.about .link {
   color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent);
   text-decoration-thickness: 2px; text-underline-offset: 2px; white-space: nowrap;
 }
-.hyprlab-credit { display: inline-flex; align-items: center; gap: 5px; vertical-align: -3px; }
-.hyprlab-credit img { width: 16px; height: 16px; border-radius: 4px; }
-.about-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 6px; }
-.about-stack { display: flex; flex-direction: column; gap: 10px; }
-.about-stack-label { font-size: 12px; font-weight: 650; color: var(--muted); }
-.tech-stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
-.tech-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-  transition: border-color .15s, transform .15s, background .15s;
-}
-.tech-tile:hover { border-color: var(--accent); transform: translateY(-2px); background: var(--surface); }
-.tech-icon { width: 26px; height: 26px; background-color: var(--ink); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
-.tech-tile-name { font-size: 11px; font-weight: 520; color: var(--muted); text-align: center; line-height: 1.2; }
-html[data-theme="light"] .about-stack-label, html[data-theme="light"] .tech-tile-name { color: #000; }
+.about-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.about-links .btn { height: auto; padding: 7px 12px; font-size: 13px; color: var(--ink); }
 
-.about-details { border-top: 1px solid var(--line); margin-top: 18px; }
+.about-details { border-top: 1px solid var(--line); margin-top: 24px; }
 .about-summary { display: flex; align-items: baseline; gap: 10px; padding: 14px 0 12px; cursor: pointer; list-style: none; }
 .about-summary::-webkit-details-marker { display: none; }
 .about-summary h4 { flex: 1; font-size: 14px; font-weight: 740; letter-spacing: -0.01em; }
@@ -1073,7 +1078,6 @@ html[data-theme="dark"] .toast.error { background: #4a1f22; color: #ffe1dd; box-
   .settings-head { padding-left: 12px; }
   .settings-pane.is-active { padding: 20px 18px 28px; }
   .theme-picker { grid-template-columns: 1fr 1fr 1fr; }
-  .about-hero { grid-template-columns: minmax(0, 1fr); }
   .rhead { display: none; }
   .rrow, .records-panel .rrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main cost" "main date"; gap: 2px 12px; padding: 10px 16px; }
   .rrow .r-main { grid-area: main; }
