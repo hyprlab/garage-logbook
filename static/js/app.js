@@ -868,7 +868,6 @@ function switchSettingsTab(tab,importCarId){
     if(tab==='users')loadUsers();
     if(tab==='vendors')loadVendorsSettings();
     if(tab==='import'){importLoadCars(importCarId);importGoToStep(1)}
-    if(tab==='about')markCurrentRelease();
     if(tab==='backup')loadBackupSummary();
     if(tab==='signin')loadTurnstileSettings();
 }
@@ -1217,7 +1216,3 @@ async function deleteVendor(id){
     catch(e){toast(e.message,'error')}
 }
 
-// ————— About —————
-function markCurrentRelease(){
-    document.querySelectorAll('.changelog-version').forEach(el=>{if(el.textContent.trim()===APP_VERSION&&!el.querySelector('.chip'))el.insertAdjacentHTML('beforeend',' <span class="chip chip--accent">Installed</span>')});
-}

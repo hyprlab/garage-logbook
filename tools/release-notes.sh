@@ -3,12 +3,11 @@
 #
 #   tools/release-notes.sh 0.4.0 > /tmp/notes-0.4.0.md
 #
-# The draft is that version's entry in the in-app changelog
-# (templates/index.html, read from the tag once it exists), sorted under the
-# release headings: lines starting "New:" under "New features:", lines starting
-# "Fixed" under "Fixes:", the rest under "Changes:". It is a draft: shorten
-# each line to a few words and its issue, as in CONTRIBUTING.md ("Release
-# notes"), before `gh release create`.
+# The draft is that version's section of CHANGELOG.md (read from the tag once
+# it exists), its Keep a Changelog headings renamed for the release page:
+# "Added" to "New features", "Fixed" and "Security" to "Fixes", the rest to
+# "Changes". It is a draft: shorten each line to a few words and its issue, as
+# in CONTRIBUTING.md ("Release notes"), before `gh release create`.
 #
 # With the tag present, it ends with a "Full changelog" compare link against
 # the previous tag OF THE SAME KIND (a beta against the previous beta, a stable
@@ -20,30 +19,29 @@ cd "$(dirname "$0")/.."
 VERSION="${1:?usage: tools/release-notes.sh X.Y.Z[-beta.K]}"
 TAG="v$VERSION"
 
-if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-    source_cmd=(git show "$TAG:templates/index.html")
+if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && git cat-file -e "$TAG:CHANGELOG.md" 2>/dev/null; then
+    source_cmd=(git show "$TAG:CHANGELOG.md")
 else
-    source_cmd=(cat templates/index.html)
+    source_cmd=(cat CHANGELOG.md)
 fi
 
 "${source_cmd[@]}" | python3 -c '
-import html, re, sys
+import re, sys
 version = sys.argv[1]
 text = sys.stdin.read()
-m = re.search(r"<div class=\"changelog-version\">" + re.escape(version) + r"</div>\s*<ul>(.*?)</ul>", text, re.S)
+m = re.search(r"^## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
 if not m:
-    sys.exit(f"templates/index.html has no changelog entry for {version}.")
+    sys.exit(f"CHANGELOG.md has no section for {version}.")
+names = {"Added": "New features", "Fixed": "Fixes", "Security": "Fixes"}
 groups = {"New features": [], "Changes": [], "Fixes": []}
-for item in re.findall(r"<li>(.*?)</li>", m.group(1), re.S):
-    line = html.unescape(re.sub(r"<[^>]+>", "", " ".join(item.split())))
-    if n := re.match(r"New:\s*", line):
-        line = line[n.end():]
-        groups["New features"].append(line[:1].upper() + line[1:])
-    elif f := re.match(r"Fix(ed|es)?:?\s+", line):
-        line = line[f.end():]
-        groups["Fixes"].append(line[:1].lower() + line[1:])
-    else:
-        groups["Changes"].append(line)
+head = "Changes"
+for line in m.group(1).splitlines():
+    if h := re.match(r"### (\w+)", line):
+        head = names.get(h.group(1), "Changes")
+    elif line.startswith("- "):
+        groups[head].append(line[2:].strip())
+    elif line.strip() and groups[head]:
+        groups[head][-1] += " " + line.strip()
 out = []
 for head, lines in groups.items():
     if lines:

@@ -85,15 +85,15 @@ released version is never reused.
 
 | | Branch | Version | Docker tags | GitHub release |
 | --- | --- | --- | --- | --- |
-| Development | `main` | the last stable, plus the changelog's "Unreleased" entry | none | none |
+| Development | `main` | the last stable, plus the changelog's "Unreleased" section | none | none |
 | Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease |
 | Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release |
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release |
 
 1. **Work lands on `main`.** Every user-visible change adds a line to the
-   "Unreleased" entry of the changelog in `templates/index.html` (the About
-   section shows it), written from the user's side. New features start with
-   `New:`, fixes with `Fixed`.
+   "## Unreleased" section of [CHANGELOG.md](CHANGELOG.md), written from the
+   user's side, under the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+   headings: `### Added` for features, `### Changed`, `### Fixed`.
 2. **Beta is the gate, not a copy.** "Ship it to beta" merges `main` into
    `beta` and publishes `X.(N+1).0-beta.K`, where N is the current stable
    minor and K counts up. Whatever is on main, whenever the maintainer asks. A
@@ -110,7 +110,7 @@ released version is never reused.
 
 ### Before any release
 
-- The "Unreleased" changelog entry holds every user-visible change.
+- The changelog's "Unreleased" section holds every user-visible change.
 - `tools/next-version.sh --why` agrees with the version (see [Versions](#versions)).
 - `git log origin/main..main --format=%B | grep -iE 'anthropic|claude'`
   prints nothing. The `pre-push` hook checks the same thing.
@@ -127,7 +127,7 @@ git checkout main
 ```
 
 `prepare-release.sh beta` checks out `beta` (creating it the first time),
-merges `main`, renames main's "Unreleased" entry to the beta's version, sets
+merges `main`, moves main's "Unreleased" entries under the beta's version, sets
 the version, commits `chore(release): X.Y.0-beta.K`, tags it and stops.
 `--prerelease` always, so `releases/latest` keeps pointing at stable.
 
@@ -141,7 +141,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes-X.Y.Z.md
 tools/publish-image.sh X.Y.Z
 ```
 
-`prepare-release.sh stable` renames the "Unreleased" entry to the version,
+`prepare-release.sh stable` moves the "Unreleased" entries under the version,
 sets it in `app.py`, `Dockerfile` and `README.md`, commits
 `chore(release): X.Y.Z`, tags `vX.Y.Z` and stops. Push `main` before the tag,
 so the tag never points at a commit main doesn't have. Then reply to and
@@ -153,7 +153,7 @@ close the issues the release fixes, and trim the Releases page (below).
 2. Cut the branch lazily, from the last release tag, never from main:
    `git branch stable-X.Y vX.Y.Z` (skip if it exists).
 3. `git checkout stable-X.Y && git cherry-pick <sha>`, add the changelog line
-   to an "Unreleased" entry there, then `tools/prepare-release.sh stable`.
+   to an "Unreleased" section there, then `tools/prepare-release.sh stable`.
 4. Publish as for a stable, pushing `stable-X.Y` instead of `main`.
 5. Merge `stable-X.Y` back into `main`, so the changelog entry survives.
 6. Ship a beta from main alongside, so beta never lacks a fix stable has.
@@ -162,8 +162,8 @@ close the issues the release fixes, and trim the Releases page (below).
 ### Release notes
 
 The release title is the version and nothing else: `vX.Y.Z`. The body starts
-from `tools/release-notes.sh`, which sorts the version's changelog lines under
-the release headings and adds the compare link. Before `gh release create`,
+from `tools/release-notes.sh`, which takes the version's CHANGELOG.md section
+under the release headings (Added becomes New features, Fixed becomes Fixes) and adds the compare link. Before `gh release create`,
 shorten every line to a few words and its issue; the changelog keeps its full
 sentences.
 
