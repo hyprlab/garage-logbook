@@ -14,3 +14,8 @@ static/fonts/pdf
 docs
 data/repo
 *.md
+# The tests and the development tools' caches: not part of the app
+tests
+.venv
+.pytest_cache
+.ruff_cache
