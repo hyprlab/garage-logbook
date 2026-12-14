@@ -91,11 +91,12 @@ if [ "$CHANNEL" = beta ]; then
 else
     name_unreleased "$VERSION"
 fi
-sed -i "s/^APP_VERSION = '.*'/APP_VERSION = '$VERSION'/" app.py
+sed -i "s/^APP_VERSION = .*/APP_VERSION = \"$VERSION\"/" app.py
 sed -i "s/^LABEL org.opencontainers.image.version=\".*\"/LABEL org.opencontainers.image.version=\"$VERSION\"/" Dockerfile
 
-# No test suite yet: at least make sure the release as tagged still compiles.
-python3 -c 'import ast, sys; ast.parse(open("app.py", encoding="utf-8").read())'
+# At least make sure the release as tagged still parses: the entry point,
+# which carries the version, and every module of the garage package.
+python3 -c 'import ast, pathlib; [ast.parse(p.read_text(encoding="utf-8")) for p in [pathlib.Path("app.py"), *pathlib.Path("garage").glob("*.py")]]'
 
 git add app.py Dockerfile "$CHANGELOG"
 git commit -q -m "chore(release): $VERSION"

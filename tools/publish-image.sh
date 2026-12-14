@@ -17,7 +17,7 @@ IMAGE="${IMAGE:-hyprlab/garage-logbook}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG" >&2; exit 1; }
-tagged=$(git show "$TAG:app.py" | sed -n "s/^APP_VERSION = '\(.*\)'/\1/p")
+tagged=$(git show "$TAG:app.py" | sed -nE "s/^APP_VERSION = ['\"]([^'\"]*)['\"].*/\1/p")
 [ "$tagged" = "$VERSION" ] || { echo "$TAG carries APP_VERSION $tagged, not $VERSION" >&2; exit 1; }
 
 if [[ "$VERSION" == *-* ]]; then

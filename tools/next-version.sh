@@ -23,7 +23,7 @@ done
 # the line's own last release, not whatever main has shipped since.
 last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-*' HEAD 2>/dev/null || true)
 if [ -z "$last" ]; then
-    base=$(sed -n "s/^APP_VERSION = '\(.*\)'/\1/p" app.py)
+    base=$(sed -nE "s/^APP_VERSION = ['\"]([^'\"]*)['\"].*/\1/p" app.py)
     range="HEAD"
 else
     base="${last#v}"
