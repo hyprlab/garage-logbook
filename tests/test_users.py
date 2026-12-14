@@ -137,3 +137,14 @@ def test_unreadable_permissions_fall_back_to_defaults(admin):
     sql("UPDATE users SET permissions='not json' WHERE id=?", uid)
     user = next(u for u in admin.get("/api/users").get_json() if u["id"] == uid)
     assert user["effective_permissions"]["can_export"] is True
+
+
+def test_the_last_admin_always_stays(admin):
+    """Deleting another admin is allowed; the one left can neither delete
+    nor demote themselves, so there is always an admin."""
+    other = make_user(admin, "second", role="admin")
+    assert admin.delete(f"/api/users/{other['id']}").get_json() == {"success": True}
+    me = admin.get("/api/auth/me").get_json()
+    assert admin.delete(f"/api/users/{me['id']}").status_code == 400
+    r = admin.put(f"/api/users/{me['id']}", json={"role": "editor"})
+    assert (r.status_code, error(r)) == (400, "Cannot remove last admin")

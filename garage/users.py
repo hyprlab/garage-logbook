@@ -109,11 +109,11 @@ def update_user(uid):
 @role_required("admin")
 def delete_user(uid):
     conn = get_db()
-    user = user_or_404(conn, uid)
+    user_or_404(conn, uid)
+    # Only an admin gets here and never for their own account, so the last
+    # admin can't be deleted: there is always the one asking.
     if uid == g.user["id"]:
         fail("Cannot delete yourself")
-    if user["role"] == "admin" and is_last_admin(conn):
-        fail("Cannot delete last admin")
     conn.execute("DELETE FROM users WHERE id=?", (uid,))
     conn.commit()
     conn.close()
