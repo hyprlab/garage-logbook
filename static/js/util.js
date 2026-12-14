@@ -2,7 +2,7 @@
    scripts sharing one global scope, loaded in order by index.html; boot.js,
    the last, starts the page. This one holds the helpers every other file uses. */
 
-const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can_delete_cars:'Delete vehicles',can_add_records:'Add records',can_edit_records:'Edit records',can_delete_records:'Delete records',can_import:'Import CSV',can_export:'Export records'};
+const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can_delete_cars:'Delete vehicles',can_add_records:'Add records',can_edit_records:'Edit records',can_delete_records:'Delete records',can_import:'Import CSV',can_export:'Export records',can_edit_shared_cars:'Edit shared vehicles'};
 const RANGE_LABELS={all:'All time',year:'This year',month:'This month'};
 const $=id=>document.getElementById(id);
 const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -39,6 +39,8 @@ function emptyBlock(title,text,extra='',attrs=''){return`<div class="empty"${att
 // The primary button an empty list offers, for users allowed to use it.
 function addButton(perm,onclick,label){return hasPerm(perm)?`<button class="btn btn--primary" onclick="${onclick}">${ic('plus')}${label}</button>`:''}
 function iconBtn(onclick,label,icon,danger){return`<button class="iconbtn iconbtn--sm${danger?' iconbtn--danger':''}" onclick="${onclick}" aria-label="${label}" title="${label}">${ic(icon)}</button>`}
+// A settings row with a switch: the checkbox's id, its title, a line under it.
+function switchRow(id,title,sub,checked){return`<label class="row-set"><span class="row-set-text"><span class="row-set-title">${title}</span>${sub?`<span class="row-set-sub">${sub}</span>`:''}</span><span class="switch"><input type="checkbox" id="${id}" ${checked?'checked':''}><span></span></span></label>`}
 function kpiBody(label,value,note){return`<span class="kpi-label">${label}</span><span class="kpi-value">${value}</span><span class="kpi-note">${note}</span>`}
 // A reminder's state as a chip: red overdue, amber due soon, else nothing.
 function statusChip(status){return status==='overdue'?'<span class="chip chip--red">Overdue</span>':status==='due_soon'?'<span class="chip chip--amber">Due soon</span>':''}

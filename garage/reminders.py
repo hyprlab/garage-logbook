@@ -3,7 +3,7 @@ When a reminder is due is worked out in reminder_rules.py."""
 
 from flask import Blueprint, g, jsonify, request
 
-from .auth import car_or_404, login_required, perm_required, row_or_404
+from .auth import car_or_404, login_required, perm_required, row_or_404, visible_cars
 from .db import get_db
 from .links import parse_links_input, save_links
 from .reminder_rules import (
@@ -111,10 +111,8 @@ def delete_reminder(rid):
 def upcoming_reminders():
     """Every reminder across the vehicles this user can see, soonest first."""
     conn = get_db()
-    if g.user["role"] == "admin":
-        cars = conn.execute("SELECT * FROM cars").fetchall()
-    else:
-        cars = conn.execute("SELECT * FROM cars WHERE user_id=?", (g.user["id"],)).fetchall()
+    where, args = visible_cars(g.user)
+    cars = conn.execute(f"SELECT * FROM cars c WHERE {where}", args).fetchall()
     out = []
     for car in cars:
         current = current_odometer(conn, car["id"])

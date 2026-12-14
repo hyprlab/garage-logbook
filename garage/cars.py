@@ -1,8 +1,9 @@
-"""Vehicles. Each belongs to one user; admins see every one, with its owner."""
+"""Vehicles. Each belongs to one user, who sees it with the users an admin
+shares it with; admins see every one, with its owner."""
 
 from flask import Blueprint, g, jsonify, request
 
-from .auth import car_or_404, login_required, perm_required
+from .auth import car_or_404, car_rights, login_required, perm_required, visible_cars
 from .db import get_db
 from .reminder_rules import reminder_sort_key, reminder_status
 from .uploads import remove_upload, save_upload
@@ -25,30 +26,36 @@ def search_clause(prefix=""):
 
 def find_cars(conn, q):
     """The vehicles the user sees, newest first, matching q when given."""
+    where, args = visible_cars(g.user)
     like = (f"%{q}%",) * 4 if q else ()
-    if g.user["role"] == "admin":
-        where = f"WHERE {search_clause('c.')}" if q else ""
-        query = f"SELECT c.*, u.display_name as owner_name FROM cars c JOIN users u ON c.user_id=u.id {where}"
-        return conn.execute(query + " ORDER BY c.created_at DESC", like).fetchall()
-    where = f" AND {search_clause()}" if q else ""
+    search = f" AND {search_clause('c.')}" if q else ""
     return conn.execute(
-        f"SELECT * FROM cars WHERE user_id=?{where} ORDER BY created_at DESC", (g.user["id"], *like)
+        "SELECT c.*, u.display_name AS owner_name FROM cars c JOIN users u ON c.user_id=u.id"
+        f" WHERE {where}{search} ORDER BY c.created_at DESC",
+        (*args, *like),
     ).fetchall()
 
 
 def car_out(conn, car):
-    """A vehicle as the API returns it; for an admin, with its owner's name."""
+    """A vehicle as the API returns it: what the user may do to it, and its
+    owner's name for an admin or when it is shared with the user."""
     c = dict(car)
-    if g.user["role"] == "admin":
-        owner = conn.execute("SELECT display_name FROM users WHERE id=?", (c["user_id"],)).fetchone()
-        c["owner_name"] = owner["display_name"] if owner else None
+    shared = g.user["role"] != "admin" and c["user_id"] != g.user["id"]
+    if g.user["role"] == "admin" or shared:
+        if "owner_name" not in c:
+            owner = conn.execute("SELECT display_name FROM users WHERE id=?", (c["user_id"],)).fetchone()
+            c["owner_name"] = owner["display_name"] if owner else None
+    else:
+        c.pop("owner_name", None)
+    c["shared"] = shared
+    c["can_edit"], c["can_delete"] = car_rights(c, g.user)
     return c
 
 
 def car_card(conn, car):
     """A vehicle as its card shows it: record count, total cost, latest
     odometer, and its upcoming reminders."""
-    c = dict(car)
+    c = car_out(conn, car)
     s = conn.execute(
         "SELECT COUNT(*) as count, COALESCE(SUM(cost),0) as total_cost, MAX(odometer) as max_odo"
         " FROM maintenance WHERE car_id=?",
@@ -110,6 +117,8 @@ def get_car(cid):
 def update_car(cid):
     conn = get_db()
     car = car_or_404(conn, cid)
+    if not car_rights(car, g.user)[0]:
+        fail("Permission denied", 403)
     f = request.form
     year, make, model = (
         f.get("year", car["year"]),
@@ -140,6 +149,8 @@ def update_car(cid):
 def delete_car(cid):
     conn = get_db()
     car = car_or_404(conn, cid)
+    if not car_rights(car, g.user)[1]:
+        fail("Permission denied", 403)
     if car["image"]:
         remove_upload("cars", car["image"])
     for img in conn.execute(

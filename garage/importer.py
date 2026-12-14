@@ -64,13 +64,19 @@ def read_csv(file):
     return csv.DictReader(io.StringIO(text))
 
 
-def preview_input():
-    """(file, mapping, car) from the upload form; bad input ends the request."""
+def csv_upload():
+    """The CSV file sent with the form; anything else ends the request."""
     if "file" not in request.files:
         fail("No CSV")
     file = request.files["file"]
     if not file.filename.lower().endswith(".csv"):
         fail("Must be .csv")
+    return file
+
+
+def preview_input():
+    """(file, mapping, car) from the upload form; bad input ends the request."""
+    file = csv_upload()
     car_id = request.form.get("car_id", "")
     try:
         mapping = json.loads(request.form.get("mapping", "{}"))

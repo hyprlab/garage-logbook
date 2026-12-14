@@ -79,11 +79,13 @@ version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting things up.
 - Export a vehicle's records to CSV, parts and links included.
 - Import records from CSV: map the file's columns to fields, preview what will
   be imported, and see which rows would fail before anything is saved.
+- Admins import vehicles from CSV, each with its owner and the users it is
+  shared with, checked row by row before any is added.
 
 ## Users and permissions
 
 - Each user has their own garage. Nobody but an admin sees another user's
-  vehicles.
+  vehicles, unless an admin shares one with them to log its service.
 - Two roles. Admins see every vehicle, with its owner's name, and manage
   users. Editors work on their own vehicles, with the permissions an admin
   gives them ([the list](DOCUMENTATION.md#users-and-permissions)).

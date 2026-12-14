@@ -4,16 +4,15 @@ async function loadCars(){
     let cars;try{cars=await getJSON('/api/cars?q='+encodeURIComponent(q))}catch(e){console.error(e);return}
     const grid=$('carGrid');
     if(!cars.length){grid.innerHTML=garageEmpty(q);return}
-    const isAdmin=CURRENT_USER.role==='admin';
-    grid.innerHTML=cars.map(car=>bayCard(car,isAdmin)).join('');
+    grid.innerHTML=cars.map(car=>bayCard(car)).join('');
 }
 const debouncedSearchCars=debounce(()=>loadCars());
 function garageEmpty(q){
     if(q)return emptyBlock(`No vehicles match “${esc(q)}”`,'Search looks at the year, make, model and VIN.','',' style="grid-column:1/-1"');
     return`<div class="empty empty--page" style="grid-column:1/-1"><img src="/static/garage-logbook_logo.png" alt=""><h2 class="empty-title">Your garage is empty</h2><p class="empty-text">Add a vehicle to start logging its service history.</p>${addButton('can_add_cars','openCarModal()','Add a vehicle')}</div>`;
 }
-function bayCard(car,isAdmin){
-    const photo=car.image?carThumb(car):noPhoto(),owner=isAdmin&&car.owner_name?`<p class="bay-owner">${esc(car.owner_name)}</p>`:'';
+function bayCard(car){
+    const photo=car.image?carThumb(car):noPhoto(),owner=car.owner_name?`<p class="bay-owner">${esc(car.owner_name)}</p>`:'';
     return`<article class="bay" onclick="go('car/${car.id}')" onkeydown="if(event.key==='Enter')go('car/${car.id}')" tabindex="0" aria-label="${attr(carName(car))}">
             <div class="bay-photo">${photo}
                 ${bayFlag(car)}
@@ -36,8 +35,8 @@ function bayFlag(car){
     return`<span class="bay-flag">${statusChip(carAlert(car)==='overdue'?'overdue':'due_soon')}</span>`;
 }
 function bayActions(car){
-    const edit=hasPerm('can_edit_cars')?iconBtn(`event.stopPropagation();openCarModal(${car.id})`,'Edit vehicle','edit'):'';
-    return edit+(hasPerm('can_delete_cars')?iconBtn(`event.stopPropagation();deleteCar(${car.id})`,'Delete vehicle','delete',true):'');
+    const edit=car.can_edit?iconBtn(`event.stopPropagation();openCarModal(${car.id})`,'Edit vehicle','edit'):'';
+    return edit+(car.can_delete?iconBtn(`event.stopPropagation();deleteCar(${car.id})`,'Delete vehicle','delete',true):'');
 }
 // The next few reminders, then how many more there are.
 function bayReminders(car){

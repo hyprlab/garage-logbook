@@ -34,3 +34,14 @@
                     </div>
                 </div>
             </section>
+
+            <section class="settings-pane" data-pane="vehicle-import" data-title="Import vehicles">
+                <p class="pane-intro">Add many vehicles at once from a CSV file with a header row. Year, Make and Model columns are required; VIN, Purchase date, Owner and Shared with are optional. Owner and Shared with take usernames, several separated by semicolons. A vehicle with no owner is yours. Nothing is added until you check the rows and choose Import.</p>
+                <div class="drop"><input type="file" id="vimpFile" accept=".csv" onchange="onVehicleCsv(this)" aria-label="CSV file of vehicles"><div class="drop-face">{{ i('file') }}<span><b>Choose a CSV file</b><small>One row per vehicle, with a header row</small></span></div></div>
+                <div id="vimpPreview" hidden>
+                    <div class="import-summary" id="vimpSummary"></div>
+                    <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="vimpHead"></tr></thead><tbody id="vimpBody"></tbody></table></div>
+                    <div class="import-actions"><button class="btn btn--primary" id="vimpCommit" onclick="vehicleImportSend(true)">Import</button></div>
+                </div>
+                <div id="vimpDone" class="import-done" hidden>{{ i('done') }}<h3>Import finished</h3><p id="vimpDoneMsg" class="import-done-msg"></p></div>
+            </section>

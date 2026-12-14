@@ -1,12 +1,12 @@
-"""The dashboard's figures. Admins see every vehicle; everyone else only their
-own. One scope clause serves every query, so the figures always agree with
-each other."""
+"""The dashboard's figures. Admins see every vehicle; everyone else their own
+and those shared with them. One scope clause serves every query, so the
+figures always agree with each other."""
 
 from datetime import date
 
 from flask import Blueprint, g, jsonify, request
 
-from .auth import login_required
+from .auth import login_required, visible_cars
 from .db import get_db
 
 bp = Blueprint("stats", __name__)
@@ -33,14 +33,9 @@ def last_twelve_months(rows):
 
 def scope(conn):
     """(WHERE clause, its arguments, the number of vehicles in scope)."""
-    if g.user["role"] == "admin":
-        return "WHERE 1=1", (), conn.execute("SELECT COUNT(*) as c FROM cars").fetchone()["c"]
-    uid = g.user["id"]
-    return (
-        "WHERE c.user_id=?",
-        (uid,),
-        conn.execute("SELECT COUNT(*) as c FROM cars WHERE user_id=?", (uid,)).fetchone()["c"],
-    )
+    where, args = visible_cars(g.user)
+    count = conn.execute(f"SELECT COUNT(*) AS c FROM cars c WHERE {where}", args).fetchone()["c"]
+    return f"WHERE {where}", args, count
 
 
 @bp.route("/api/stats")

@@ -1,6 +1,6 @@
 """Who is signed in and what they may do: passwords, sessions, roles, the
 per-editor permissions, and the rule that a vehicle and everything on it
-belongs to its owner (and admins)."""
+belongs to its owner, the users an admin shares it with, and admins."""
 
 import hashlib
 import json
@@ -24,6 +24,7 @@ DEFAULT_PERMS = {
     "can_delete_records": True,
     "can_import": False,
     "can_export": True,
+    "can_edit_shared_cars": False,
 }
 
 
@@ -116,14 +117,30 @@ def perm_required(perm):
     return decorator
 
 
+def visible_cars(user, alias="c"):
+    """(SQL condition on the cars table under alias, its arguments): the
+    vehicles user can reach. An admin reaches every one."""
+    if user["role"] == "admin":
+        return "1=1", ()
+    shared = "SELECT car_id FROM car_access WHERE user_id=?"
+    return f"({alias}.user_id=? OR {alias}.id IN ({shared}))", (user["id"], user["id"])
+
+
 def can_access_car(conn, cid, user):
-    """Check if user can access this car (owns it or is admin)."""
-    car = conn.execute("SELECT * FROM cars WHERE id=?", (cid,)).fetchone()
-    if not car:
-        return None
+    """The vehicle, when user owns it, it is shared with them, or they are an
+    admin; otherwise None."""
+    where, args = visible_cars(user)
+    return conn.execute(f"SELECT c.* FROM cars c WHERE c.id=? AND {where}", (cid, *args)).fetchone()
+
+
+def car_rights(car, user):
+    """What user may do to the vehicle itself: (edit, delete). Owners and
+    admins both, within their permissions; a user it is shared with may only
+    edit it, and only with the permission to edit shared vehicles."""
+    perms = get_user_perms(user)
     if user["role"] == "admin" or car["user_id"] == user["id"]:
-        return car
-    return None
+        return perms["can_edit_cars"], perms["can_delete_cars"]
+    return perms["can_edit_cars"] and perms["can_edit_shared_cars"], False
 
 
 def car_or_404(conn, cid):

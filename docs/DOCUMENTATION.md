@@ -41,8 +41,8 @@ There are two roles:
 
 - **Admin:** everything, for every user's vehicles, plus managing users,
   sign-in protection and backups.
-- **Editor:** their own vehicles only, with the permissions an admin gives
-  them in **Settings, Users, Edit**:
+- **Editor:** their own vehicles and those shared with them, with the
+  permissions an admin gives them in **Settings, Users, Edit**:
 
 | Permission | Default | Allows |
 | --- | --- | --- |
@@ -54,6 +54,24 @@ There are two roles:
 | Delete records | On | Deleting records and reminders |
 | Import CSV | Off | Importing records from CSV |
 | Export records | On | Exporting records to CSV and PDF |
+| Edit shared vehicles | Off | Changing the details of a vehicle shared with them, with Edit vehicles also on |
+
+An admin can share a vehicle with editors who do not own it, for a fleet or a
+shop where several people service the same vehicles. Choose who in the
+vehicle's **Edit vehicle** form, under **Shared with**, or choose a user's
+vehicles under **Shared vehicles** in **Settings, Users, Edit**. A shared
+vehicle shows its owner's name. The editors it is shared with work on its
+records and reminders with their own permissions; they change the vehicle
+itself only with **Edit shared vehicles**, and only its owner or an admin
+deletes it.
+
+To add many vehicles at once, an admin uses **Settings, Import vehicles** with
+a CSV file that has a header row. Year, Make and Model are required. VIN,
+Purchase date, Owner and Shared with are optional; Owner and Shared with take
+usernames, several separated by semicolons. A vehicle with no owner belongs to
+the admin importing it. Every row is checked and shown first, and a row with a
+problem, such as an unknown username or a VIN already in the garage, is left
+out.
 
 The `admin` account made on the first start has the password `admin`, and
 must choose a new one at its first sign-in.

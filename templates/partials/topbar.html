@@ -37,14 +37,14 @@
             <div class="menu" id="carMenu">
                 <button class="menubtn menubtn--icon" aria-haspopup="true" aria-expanded="false" aria-label="More actions" title="More actions">{{ i('more') }}</button>
                 <div class="menupop" role="menu" hidden>
-                    <button class="menuopt perm-can_edit_cars" onclick="openCarModal(currentCarId)">{{ i('edit') }}<span>Edit vehicle</span></button>
+                    <button class="menuopt perm-can_edit_cars" id="carMenuEdit" onclick="openCarModal(currentCarId)">{{ i('edit') }}<span>Edit vehicle</span></button>
                     <button class="menuopt perm-can_add_records" onclick="openReminderModal()">{{ i('bell') }}<span>Add reminder</span></button>
                     <div class="menusep perm-can_import"></div>
                     <button class="menuopt perm-can_import" onclick="openImportForCar()">{{ i('upload') }}<span>Import records from CSV</span></button>
                     <button class="menuopt perm-can_export" onclick="exportAllPdf()">{{ i('file') }}<span>Export all records as one PDF</span></button>
                     <button class="menuopt perm-can_export" onclick="exportCarCSV()">{{ i('download') }}<span>Export records as CSV</span></button>
-                    <div class="menusep perm-can_delete_cars"></div>
-                    <button class="menuopt menuopt--danger perm-can_delete_cars" onclick="deleteCurrentCar()">{{ i('delete') }}<span>Delete vehicle</span></button>
+                    <div class="menusep perm-can_delete_cars" id="carMenuDeleteSep"></div>
+                    <button class="menuopt menuopt--danger perm-can_delete_cars" id="carMenuDelete" onclick="deleteCurrentCar()">{{ i('delete') }}<span>Delete vehicle</span></button>
                 </div>
             </div>
             <button class="btn btn--primary perm-can_add_records" onclick="openRecordPanel()">{{ i('plus') }}<span class="btn-label">Add record</span></button>

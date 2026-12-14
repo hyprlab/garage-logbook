@@ -26,6 +26,13 @@ SCHEMA = """
         created_at TEXT DEFAULT (datetime('now')),
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+    CREATE TABLE IF NOT EXISTS car_access (
+        car_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+        PRIMARY KEY (car_id, user_id),
+        FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_car_access_user ON car_access(user_id);
     CREATE TABLE IF NOT EXISTS maintenance (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         car_id INTEGER NOT NULL, title TEXT NOT NULL,

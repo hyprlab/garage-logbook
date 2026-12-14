@@ -33,6 +33,7 @@ async function openCarModal(id){
             if(c.image){p.classList.add('has-preview');p.innerHTML=`<img src="/uploads/cars/${attr(c.image)}" alt="">`}}
         catch(e){toast('That vehicle could not be loaded.','error');return}
     }
+    await loadCarShares(id);
     openModal('carModal');setTimeout(()=>f.year.focus({preventScroll:true}),330);
 }
 async function submitCar(e){
@@ -41,7 +42,7 @@ async function submitCar(e){
     try{
         const r=await api(id?'/api/cars/'+id:'/api/cars',{method:id?'PUT':'POST',body:new FormData(f)});
         if(!r.ok)throw new Error(await errorOf(r,'The vehicle could not be saved.'));
-        const car=await r.json();closeModal('carModal');await loadSidebarCars();
+        const car=await r.json();f.car_id.value=car.id;await saveCarShares(car.id);closeModal('carModal');await loadSidebarCars();
         if(id){toast('Vehicle updated');if(currentCarId==id)showCar(+id);else route()}
         else{toast('Vehicle added');go('car/'+car.id)}
     }catch(err){toast(err.message,'error')}finally{b.disabled=false;b.textContent=label}
@@ -59,13 +60,15 @@ async function showCar(id){
     const changing=currentCarId!==id;currentCarId=id;
     let car;try{car=await getJSON('/api/cars/'+id)}catch(e){toast('That vehicle was not found.','error');go('dashboard');return}
     if(changing){$('maintSearch').value='';$('maintenanceList').innerHTML='';$('remindersList').innerHTML='';selectedIds.clear();maintEntries=[];updateSelectionUI()}
-    renderCarHero(car);
+    renderCarHero(car);carMenuFor(car);
     showView('car-detail',`<a class="crumb" href="#garage">My Garage</a><span class="crumb-sep">/</span><span>${esc(carName(car))}</span>`);
     currentCarId=id;setActiveSidebarCar(id);
     loadMaintenance();loadReminders();
 }
+// Edit and delete in the vehicle's menu, for those who may: a shared vehicle is its owner's to delete.
+function carMenuFor(car){$('carMenuEdit').hidden=!car.can_edit;$('carMenuDelete').hidden=$('carMenuDeleteSep').hidden=!car.can_delete}
 function renderCarHero(car){
-    const owner=CURRENT_USER.role==='admin'&&car.owner_name;
+    const owner=car.owner_name;
     const photo=car.image?`<img src="/uploads/cars/${attr(car.image)}" alt="" onclick="openLightbox(['/uploads/cars/${attr(car.image)}'],0)">`:noPhoto();
     $('carDetailHero').innerHTML=`
         <div class="car-photo">${photo}</div>
@@ -76,11 +79,11 @@ function renderCarHero(car){
             <div class="panel kpis car-stats" id="carStats"></div>
         </div>`;
 }
-// The VIN, the date of purchase and, for admins, the owner, when known.
+// The VIN, the date of purchase and, for admins or a vehicle shared with the user, the owner, when known.
 function carMeta(car,owner){
     const vin=car.vin?`<span title="VIN">${ic('tag')}<span class="vin">${esc(car.vin)}</span></span>`:'';
     const since=car.purchase_date?`<span>${ic('calendar')}Owned since ${formatDate(car.purchase_date,{month:'long',year:'numeric'})}</span>`:'';
-    return vin+since+(owner?`<span>${ic('account')}${esc(owner)}</span>`:'');
+    return vin+since+(owner?`<span title="Owner">${ic('account')}${esc(owner)}</span>`:'');
 }
 function renderCarStats(entries){
     const el=$('carStats');if(!el)return;

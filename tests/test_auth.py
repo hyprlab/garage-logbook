@@ -38,7 +38,7 @@ def test_me_for_an_admin(admin):
     assert me["username"] == "admin"
     assert "password" not in me
     assert all(me["effective_permissions"].values())
-    assert len(me["effective_permissions"]) == 8
+    assert len(me["effective_permissions"]) == 9
 
 
 def test_me_for_an_editor_has_the_default_permissions(editor):
@@ -52,7 +52,7 @@ def test_me_for_an_editor_has_the_default_permissions(editor):
         "can_edit_records",
         "can_export",
     ]
-    assert [k for k, v in perms.items() if v is False] == ["can_import"]
+    assert sorted(k for k, v in perms.items() if v is False) == ["can_edit_shared_cars", "can_import"]
 
 
 def test_logout_ends_the_session(admin):

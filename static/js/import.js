@@ -36,9 +36,13 @@ async function importRunDryRun(){
         importPreviewData=d;renderDryRunPreview(d);importGoToStep(3)}
     catch(e){toast(e.message,'error')}finally{btn.disabled=false;btn.textContent='Preview import'}
 }
+// The counts over an import preview: rows, ready, and with problems when any are.
+function importSummary(rows,valid){
+    const inv=rows-valid,bad=inv?`<div class="import-summary-stat bad"><span class="val">${n(inv)}</span><span class="lbl">With problems</span></div>`:'';
+    return`<div class="import-summary-stat"><span class="val">${n(rows)}</span><span class="lbl">Rows</span></div><div class="import-summary-stat good"><span class="val">${n(valid)}</span><span class="lbl">Ready to import</span></div>${bad}`;
+}
 function renderDryRunPreview(d){
-    const inv=d.row_count-d.valid_count,bad=inv?`<div class="import-summary-stat bad"><span class="val">${n(inv)}</span><span class="lbl">With problems</span></div>`:'';
-    $('importSummary').innerHTML=`<div class="import-summary-stat"><span class="val">${n(d.row_count)}</span><span class="lbl">Rows</span></div><div class="import-summary-stat good"><span class="val">${n(d.valid_count)}</span><span class="lbl">Ready to import</span></div>${bad}`;
+    $('importSummary').innerHTML=importSummary(d.row_count,d.valid_count);
     const eb=$('importErrors');
     if(d.errors.length){eb.style.display='';$('importErrorCount').textContent=plural(d.errors.length,'warning');$('importErrorsList').innerHTML=d.errors.map(e=>esc(e)).join('<br>')}else eb.style.display='none';
     $('importPreviewHead').innerHTML=['','Row','Title','Type','Date','Odometer','Vendor','Cost','Problems'].map(c=>`<th>${c}</th>`).join('');

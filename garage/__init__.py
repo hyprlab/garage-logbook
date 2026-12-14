@@ -19,10 +19,12 @@ from . import (
     restore_upload,
     security,
     settings,
+    sharing,
     stats,
     turnstile,
     uploads,
     users,
+    vehicle_import,
     vendors,
 )
 from .auth import load_user
@@ -44,6 +46,8 @@ BLUEPRINTS = (
     backup,
     restore_upload,
     importer,
+    vehicle_import,
+    sharing,
     stats,
 )
 

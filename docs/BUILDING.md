@@ -93,11 +93,11 @@ and each module that answers requests is a blueprint.
 | The pages, sign-in and the version | `pages.py` |
 | Cloudflare Turnstile on sign-in | `turnstile.py` |
 | Settings, and converting units | `settings.py`, `units.py` |
-| Vendors, users, vehicles | `vendors.py`, `users.py`, `cars.py` |
+| Vendors, users, vehicles, and sharing vehicles | `vendors.py`, `users.py`, `cars.py`, `sharing.py` |
 | Records, their parts and links | `records.py`, `parts.py`, `links.py` |
 | Uploaded photos and documents | `uploads.py` |
 | Reminders: routes, and when one is due | `reminders.py`, `reminder_rules.py` |
-| CSV export and import | `csv_export.py`, `importer.py` |
+| CSV export, and importing records and vehicles | `csv_export.py`, `importer.py`, `vehicle_import.py` |
 | PDF export: rendering, routes, template filters | `pdf.py`, `pdf_export.py`, `filters.py` |
 | Backup, and restoring one | `backup.py`, `restore.py`, `restore_upload.py` |
 | The dashboard's figures | `stats.py` |

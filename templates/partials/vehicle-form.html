@@ -19,6 +19,11 @@
                 <div class="form-section-title">Photo</div>
                 <div class="drop drop--photo"><input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif" onchange="previewFile(this,'carImagePreview')" aria-label="Vehicle photo"><div class="drop-face" id="carImagePreview"></div></div>
             </div>
+            <div class="form-section admin-only">
+                <div class="form-section-title">Shared with</div>
+                <p class="field-hint">These editors see the vehicle and log its service. It stays its owner's.</p>
+                <div class="rows" id="carShareList"></div>
+            </div>
         </div>
         <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="closeModal('carModal')">Cancel</button><button type="submit" class="btn btn--primary" id="carSubmitBtn">Add vehicle</button></div>
     </form>
