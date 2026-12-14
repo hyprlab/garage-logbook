@@ -167,7 +167,7 @@ def test_update_record_keeps_what_is_left_out(editor, cid):
         editor, cid, odometer="5000", cost="1", parts=parts, labor="25", notes="n", links=[{"url": "a.io"}]
     )
     url = f"/api/maintenance/{rec['id']}"
-    got = editor.put(url, data={"title": "Brakes", "odometer": "", "cost": "999"}).get_json()
+    got = editor.put(url, data={"title": "Brakes", "cost": "999"}).get_json()
     assert (got["title"], got["odometer"], got["notes"], got["cost"]) == ("Brakes", 5000, "n", 75)
     assert (got["labor"], [p["name"] for p in got["parts"]], len(got["links"])) == (25, ["Pads"], 1)
 
@@ -176,7 +176,29 @@ def test_update_record_plain_cost(editor, cid):
     rec = add_record(editor, cid, cost="10")
     url = f"/api/maintenance/{rec['id']}"
     assert editor.put(url, data={"cost": "12.5"}).get_json()["cost"] == 12.5
-    assert editor.put(url, data={"cost": ""}).get_json()["cost"] == 12.5
+    assert editor.put(url, data={"odometer": "8000"}).get_json()["cost"] == 12.5
+
+
+def test_update_record_clears_a_blank_odometer_and_cost(editor, cid):
+    rec = add_record(editor, cid, odometer="5000", cost="10")
+    got = editor.put(f"/api/maintenance/{rec['id']}", data={"odometer": "", "cost": ""}).get_json()
+    assert (got["odometer"], got["cost"]) == (None, None)
+
+
+def test_numbers_that_are_not_numbers_are_refused(editor, cid):
+    rec = add_record(editor, cid)
+    for form, message in (
+        ({"odometer": "abc"}, "Odometer must be a whole number."),
+        ({"odometer": "12.5"}, "Odometer must be a whole number."),
+        ({"cost": "abc"}, "Cost must be a number."),
+        ({"cost": "-3"}, "Cost cannot be negative."),
+    ):
+        r = editor.put(f"/api/maintenance/{rec['id']}", data=form)
+        assert (r.status_code, r.get_json()["error"]) == (400, message), form
+        form = {"title": "x", "maintenance_type": "Repair", "service_date": "2024-01-01", **form}
+        r = editor.post(f"/api/cars/{cid}/maintenance", data=form)
+        assert (r.status_code, r.get_json()["error"]) == (400, message), form
+    assert add_record(editor, cid, odometer="12,000", cost="$1,234.50")["odometer"] == 12000
 
 
 def test_update_record_replaces_parts_and_links(editor, cid):

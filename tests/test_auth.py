@@ -1,5 +1,7 @@
 """Signing in and out, the current user, passwords, and the pages."""
 
+import sys
+
 from conftest import PASSWORD, error, login
 
 
@@ -126,8 +128,12 @@ def test_version_string_is_semver(garage):
     assert major.isdigit() and minor.isdigit() and patch.split("-")[0].isdigit()
 
 
-def test_server_error_is_json_on_the_api(admin):
-    r = admin.post("/api/cars", data={"year": "abc", "make": "Mazda", "model": "MX-5"})
+def test_server_error_is_json_on_the_api(monkeypatch, admin):
+    def broken(raw):
+        raise RuntimeError("broken")
+
+    monkeypatch.setattr(sys.modules["garage.cars"], "read_year", broken)
+    r = admin.post("/api/cars", data={"year": "2015", "make": "Mazda", "model": "MX-5"})
     assert r.status_code == 500
     assert error(r) == "Internal server error"
 

@@ -109,3 +109,11 @@ def test_delete_car_removes_its_files_and_records(editor, data_dir):
     assert not any(f.exists() for f in files)
     assert editor.get(f"/api/cars/{car['id']}").status_code == 404
     assert sql("SELECT id FROM maintenance") == []
+
+
+def test_a_year_that_is_not_a_number_is_refused(editor):
+    r = editor.post("/api/cars", data={"year": "abc", "make": "Mazda", "model": "MX-5"})
+    assert (r.status_code, r.get_json()["error"]) == (400, "Year must be a whole number.")
+    cid = add_car(editor)["id"]
+    r = editor.put(f"/api/cars/{cid}", data={"year": "20x5"})
+    assert (r.status_code, r.get_json()["error"]) == (400, "Year must be a whole number.")

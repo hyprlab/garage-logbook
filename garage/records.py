@@ -8,6 +8,7 @@ from .db import get_db
 from .links import load_links, parse_links_input, save_links
 from .parts import COST_PARTS, NO_EXTRAS, itemized, load_parts, parse_parts_input, parts_total, save_parts
 from .reminder_rules import reset_reminder_baselines
+from .units import parse_money
 from .uploads import remove_upload, save_record_files
 from .web import fail
 
@@ -51,14 +52,33 @@ def record_or_404(conn, mid):
     return row_or_404(conn, "SELECT * FROM maintenance WHERE id=?", mid)
 
 
+def read_odometer(raw):
+    """A whole number of miles or kilometers, None when blank."""
+    raw = "".join(raw.split()).replace(",", "")
+    if not raw:
+        return None
+    if not raw.isdigit():
+        fail("Odometer must be a whole number.")
+    return int(raw)
+
+
+def read_cost(raw):
+    cost, err = parse_money(raw, "Cost")
+    if err:
+        fail(err)
+    return cost
+
+
 def read_record_form(entry=None):
     """The record form's fields, checked. A field left out of the form keeps
-    the entry's value (for an update), except the odometer and cost, which
-    come back blank. Returns (fields, parts, extras, links); parts, extras and
-    links are None when the form leaves them out."""
+    the entry's value (for an update); a field sent blank clears it. Returns
+    (fields, parts, extras, links); parts, extras and links are None when the
+    form leaves them out."""
     form = request.form
     fields = {k: form.get(k, (entry[k] or "") if entry else "").strip() for k in TEXT_FIELDS}
-    fields["odometer"], fields["cost"] = form.get("odometer", "").strip(), form.get("cost", "").strip()
+    for key, read in (("odometer", read_odometer), ("cost", read_cost)):
+        raw = form.get(key)
+        fields[key] = entry[key] if raw is None and entry else read(raw or "")
     if not fields["title"] or not fields["maintenance_type"] or not fields["service_date"]:
         fail("Title, type, date required")
     if fields["maintenance_type"] not in TYPES:
@@ -119,10 +139,8 @@ def add_maintenance(cid):
     car_or_404(conn, cid)
     f, parts, extras, links = read_record_form()
     parts, extras = parts or [], extras or dict(NO_EXTRAS)
-    cost = (
-        parts_total(parts, extras) if itemized(parts, extras) else (float(f["cost"]) if f["cost"] else None)
-    )
-    odo = int(f["odometer"]) if f["odometer"] else None
+    cost = parts_total(parts, extras) if itemized(parts, extras) else f["cost"]
+    odo = f["odometer"]
     mid = insert_record(conn, cid, record_values(f, odo, cost, extras))
     if parts:
         save_parts(conn, mid, parts)
@@ -147,7 +165,7 @@ def update_maintenance(mid):
     f, parts, extras, links = read_record_form(entry)
     if links is not None:
         save_links(conn, "maintenance", mid, links)
-    cost = float(f["cost"]) if f["cost"] else entry["cost"]
+    cost = f["cost"]
     if parts is None:  # no parts list sent: parts, labor, shipping and tax stay as they are
         extras = {k: entry[k] for k in COST_PARTS}
         if itemized(load_parts(conn, mid), extras):
@@ -156,7 +174,7 @@ def update_maintenance(mid):
         if itemized(parts, extras):
             cost = parts_total(parts, extras)
         save_parts(conn, mid, parts)
-    odo = int(f["odometer"]) if f["odometer"] else entry["odometer"]
+    odo = f["odometer"]
     assignments = ",".join(f"{c}=?" for c in COLUMNS.split(",")[1:])
     conn.execute(
         f"UPDATE maintenance SET {assignments} WHERE id=?", (*record_values(f, odo, cost, extras), mid)

@@ -11,6 +11,13 @@ from .web import fail
 bp = Blueprint("cars", __name__)
 
 
+def read_year(raw):
+    raw = str(raw).strip()
+    if not raw.isdigit():
+        fail("Year must be a whole number.")
+    return int(raw)
+
+
 def search_clause(prefix=""):
     """Year, make, model or VIN containing the search."""
     return "(" + " OR ".join(f"{prefix}{col} LIKE ?" for col in ("year", "make", "model", "vin")) + ")"
@@ -72,7 +79,7 @@ def add_car():
     conn = get_db()
     cur = conn.execute(
         "INSERT INTO cars (user_id,year,make,model,vin,image,purchase_date) VALUES (?,?,?,?,?,?,?)",
-        (g.user["id"], int(year), make, model, vin or None, image, pd or None),
+        (g.user["id"], read_year(year), make, model, vin or None, image, pd or None),
     )
     conn.commit()
     car = dict(conn.execute("SELECT * FROM cars WHERE id=?", (cur.lastrowid,)).fetchone())
@@ -111,7 +118,7 @@ def update_car(cid):
         image = save_upload(request.files["image"], "cars")
     conn.execute(
         "UPDATE cars SET year=?,make=?,model=?,vin=?,image=?,purchase_date=? WHERE id=?",
-        (int(year), make, model, vin or None, image, pd or None, cid),
+        (read_year(year), make, model, vin or None, image, pd or None, cid),
     )
     conn.commit()
     updated = dict(conn.execute("SELECT * FROM cars WHERE id=?", (cid,)).fetchone())
