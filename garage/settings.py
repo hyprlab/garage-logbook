@@ -6,12 +6,12 @@ touched, even by an admin."""
 
 import json
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, g, jsonify
 
 from .auth import get_user_perms, login_required
 from .db import get_db
 from .units import CURRENCY_CODES, DISTANCE_UNITS, saved_settings, user_units
-from .web import fail
+from .web import fail, json_body, text
 
 bp = Blueprint("settings", __name__)
 
@@ -33,9 +33,9 @@ OWNED_RECORD = (
 
 
 def check_units(data):
-    if "currency" in data and data["currency"] not in CURRENCY_CODES:
+    if "currency" in data and text(data, "currency") not in CURRENCY_CODES:
         fail("Unknown currency")
-    if "distance_unit" in data and data["distance_unit"] not in DISTANCE_UNITS:
+    if "distance_unit" in data and text(data, "distance_unit") not in DISTANCE_UNITS:
         fail("Unknown distance unit")
 
 
@@ -50,14 +50,11 @@ def store_settings(conn, uid, settings, exists):
 @login_required
 def get_settings():
     conn = get_db()
-    row = conn.execute("SELECT settings FROM user_settings WHERE user_id=?", (g.user["id"],)).fetchone()
+    settings = {**DEFAULTS, **saved_settings(conn, g.user["id"])}
     conn.close()
-    settings = dict(DEFAULTS)
-    if row:
-        settings.update(json.loads(row["settings"]))
-    if settings["currency"] not in CURRENCY_CODES:
+    if not isinstance(settings["currency"], str) or settings["currency"] not in CURRENCY_CODES:
         settings["currency"] = "USD"
-    if settings["distance_unit"] not in DISTANCE_UNITS:
+    if not isinstance(settings["distance_unit"], str) or settings["distance_unit"] not in DISTANCE_UNITS:
         settings["distance_unit"] = "mi"
     return jsonify(settings)
 
@@ -65,11 +62,13 @@ def get_settings():
 @bp.route("/api/settings", methods=["PUT"])
 @login_required
 def save_settings():
-    data = request.get_json() or {}
+    """Save the settings sent, keeping any saved before that this request
+    leaves out."""
+    data = json_body()
     check_units(data)
     conn = get_db()
     existing = conn.execute("SELECT user_id FROM user_settings WHERE user_id=?", (g.user["id"],)).fetchone()
-    store_settings(conn, g.user["id"], data, existing)
+    store_settings(conn, g.user["id"], {**saved_settings(conn, g.user["id"]), **data}, existing)
     conn.commit()
     conn.close()
     return jsonify({"success": True})
@@ -157,8 +156,8 @@ def convert_distance(conn, uid, f):
 def change_units():
     """Save the currency and distance unit, converting the user's logged values
     if asked, all in one transaction."""
-    d = request.get_json() or {}
-    cur, du = d.get("currency"), d.get("distance_unit")
+    d = json_body()
+    cur, du = text(d, "currency"), text(d, "distance_unit")
     if cur not in CURRENCY_CODES:
         fail("Unknown currency")
     if du not in DISTANCE_UNITS:

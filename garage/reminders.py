@@ -13,7 +13,7 @@ from .reminder_rules import (
     reminder_sort_key,
     reminder_status,
 )
-from .web import fail
+from .web import fail, json_body
 
 bp = Blueprint("reminders", __name__)
 
@@ -31,7 +31,7 @@ FIELDS = (
 
 def read_reminder_form(base=None):
     """(fields, links) from the request, JSON or a form; bad input ends it."""
-    data = request.get_json(silent=True) or request.form
+    data = json_body() if request.is_json else request.form
     f, err = parse_reminder_input(data, base)
     if not err:
         links, err = parse_links_input(data.get("links"))

@@ -12,7 +12,7 @@ from flask import Blueprint, jsonify, request
 
 from .auth import role_required
 from .db import get_db
-from .web import fail
+from .web import fail, json_body
 
 bp = Blueprint("turnstile", __name__, cli_group=None)
 
@@ -100,7 +100,7 @@ def get_turnstile():
 def put_turnstile():
     """Save the keys and turn the check on, once a check made in Settings with
     those keys has passed. A blank secret keeps the saved one."""
-    d = request.get_json(silent=True) or {}
+    d = json_body()
     site, secret = str(d.get("site_key") or "").strip(), str(d.get("secret_key") or "").strip()
     conn = get_db()
     if not secret:

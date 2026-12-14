@@ -13,7 +13,7 @@ from flask import Blueprint, g, jsonify, request
 from .auth import can_access_car, perm_required
 from .db import get_db
 from .records import TYPES
-from .web import fail
+from .web import fail, json_body
 
 bp = Blueprint("importer", __name__)
 
@@ -185,10 +185,12 @@ def commit_values(car_id, r):
 @bp.route("/api/import/commit", methods=["POST"])
 @perm_required("can_import")
 def csv_commit():
-    data = request.get_json() or {}
+    data = json_body()
     car_id, rows = data.get("car_id"), data.get("rows", [])
     if not car_id or not rows:
         fail("Car ID and rows required")
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        fail("rows must be a list of objects.")
     conn = get_db()
     if not can_access_car(conn, car_id, g.user):
         fail("Not found", 404)

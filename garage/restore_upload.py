@@ -25,7 +25,7 @@ from .restore import (
     restore_status,
     run_restore,
 )
-from .web import fail
+from .web import fail, json_body
 
 bp = Blueprint("restore_upload", __name__)
 
@@ -50,7 +50,7 @@ def upload_path(rid):
 @bp.route("/api/backup/restore", methods=["POST"])
 @role_required("admin")
 def restore_start():
-    d = request.get_json(silent=True) or {}
+    d = json_body()
     try:
         size = int(d.get("size"))
     except (TypeError, ValueError):

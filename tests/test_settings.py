@@ -23,14 +23,15 @@ def test_settings_defaults(editor):
     assert editor.get("/api/settings").get_json() == DEFAULTS
 
 
-def test_settings_are_replaced_whole_and_merged_over_defaults(editor):
+def test_settings_are_merged_over_what_was_saved_and_the_defaults(editor):
     assert editor.put("/api/settings", json={"currency": "EUR", "show_cost": False}).get_json() == {
         "success": True
     }
     got = editor.get("/api/settings").get_json()
     assert got == {**DEFAULTS, "currency": "EUR", "show_cost": False}
     editor.put("/api/settings", json={"theme": "light"})
-    assert editor.get("/api/settings").get_json() == {**DEFAULTS, "theme": "light"}
+    got = editor.get("/api/settings").get_json()
+    assert got == {**DEFAULTS, "currency": "EUR", "show_cost": False, "theme": "light"}
 
 
 def test_settings_refuse_unknown_units(editor):

@@ -7,6 +7,7 @@ All notable changes to Garage Logbook are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- Saving one setting no longer drops other settings saved before it
 - Clearing a record's odometer or cost and saving now clears it; before, the old value came back
 - A year, odometer or cost that is not a number is refused with a message saying so, instead of a server error
 - Another website can no longer make changes in Garage Logbook through a signed-in browser. Requests that change something are refused unless they come from Garage Logbook's own pages, and the sign-in cookie is no longer sent with other sites' requests

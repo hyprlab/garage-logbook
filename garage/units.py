@@ -29,12 +29,14 @@ CURRENCY_CODES = {c for c, _ in CURRENCIES}
 
 
 def saved_settings(conn, uid):
-    """What a user saved in Settings, {} when nothing (readable) is saved."""
+    """What a user saved in Settings, {} when nothing (readable) is saved or
+    what is saved is not an object."""
     row = conn.execute("SELECT settings FROM user_settings WHERE user_id=?", (uid,)).fetchone()
     try:
-        return json.loads(row["settings"]) if row else {}
+        saved = json.loads(row["settings"]) if row else {}
     except (ValueError, TypeError):
         return {}
+    return saved if isinstance(saved, dict) else {}
 
 
 def user_units(conn, uid):
@@ -42,7 +44,8 @@ def user_units(conn, uid):
     US dollars and miles."""
     s = saved_settings(conn, uid)
     cur, du = s.get("currency"), s.get("distance_unit")
-    return (cur if cur in CURRENCY_CODES else "USD"), (du if du in DISTANCE_UNITS else "mi")
+    cur = cur if isinstance(cur, str) and cur in CURRENCY_CODES else "USD"
+    return cur, (du if isinstance(du, str) and du in DISTANCE_UNITS else "mi")
 
 
 def format_money(v, code="USD"):

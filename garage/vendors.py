@@ -4,11 +4,11 @@ records."""
 
 import unicodedata
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, g, jsonify
 
 from .auth import login_required
 from .db import get_db
-from .web import fail
+from .web import fail, json_body, text
 
 bp = Blueprint("vendors", __name__)
 
@@ -59,7 +59,7 @@ def seed_vendors_from_records(conn):
 
 def parse_vendor_name():
     """(name, key) from the request body; a bad name ends the request."""
-    name = clean_vendor_name((request.get_json() or {}).get("name"))
+    name = clean_vendor_name(text(json_body(), "name"))
     if not name:
         fail("Vendor name required")
     if len(name) > VENDOR_NAME_MAX:

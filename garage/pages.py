@@ -1,12 +1,12 @@
 """The two pages, the version, and the sign-in API behind the login page."""
 
-from flask import Blueprint, current_app, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, g, jsonify, redirect, render_template, session, url_for
 
 from .auth import get_user_perms, hash_password, login_required, session_epoch, verify_password
 from .db import get_db
 from .turnstile import turnstile_check, turnstile_config
 from .units import CURRENCIES, saved_settings
-from .web import fail
+from .web import fail, json_body, text
 
 bp = Blueprint("pages", __name__)
 
@@ -49,8 +49,8 @@ def api_version():
 
 @bp.route("/api/auth/login", methods=["POST"])
 def api_login():
-    data = request.get_json() or {}
-    u, p = data.get("username", "").strip(), data.get("password", "")
+    data = json_body()
+    u, p = text(data, "username").strip(), text(data, "password")
     if not u or not p:
         fail("Username and password required")
     conn = get_db()
@@ -96,8 +96,8 @@ def api_me():
 @bp.route("/api/auth/change-password", methods=["POST"])
 @login_required
 def api_change_password():
-    data = request.get_json() or {}
-    cur, new = data.get("current_password", ""), data.get("new_password", "")
+    data = json_body()
+    cur, new = text(data, "current_password"), text(data, "new_password")
     if not cur or not new:
         fail("Both passwords required")
     if len(new) < 4:
