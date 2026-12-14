@@ -23,7 +23,7 @@ def clean_vendor_name(name):
 def vendor_key(name):
     """Matching key for vendor names. Ignores case, accents, spacing and
     punctuation, and treats '&' as 'and', so 'AutoZone', 'Auto Zone' and
-    'autozone.' are one vendor. static/js/app.js has the same rule."""
+    'autozone.' are one vendor. static/js/vendors.js has the same rule."""
     s = unicodedata.normalize("NFKD", name or "")
     s = "".join(c for c in s if not unicodedata.combining(c)).lower().replace("&", "and")
     return "".join(c for c in s if c.isalnum())
