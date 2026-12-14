@@ -25,9 +25,8 @@ def load_app(monkeypatch, data_dir: Path):
     monkeypatch.setenv("DATABASE_PATH", str(data_dir / "garage_logbook.db"))
     monkeypatch.setenv("UPLOAD_FOLDER", str(data_dir / "uploads"))
     monkeypatch.setenv("SECRET_KEY", "test-secret")
-    for name, module in list(sys.modules.items()):
-        path = Path(getattr(module, "__file__", None) or "/").resolve()
-        if ROOT in path.parents and TESTS not in path.parents:
+    for name in list(sys.modules):
+        if name in ("app", "garage") or name.startswith("garage."):
             del sys.modules[name]
     return importlib.import_module("app")
 
