@@ -38,11 +38,15 @@ every clone and every worktree.
 - Match the surrounding code: comments say *why*, not *what*. The server is
   the `garage/` package, one module per concern
   ([which](BUILDING.md#what-is-where)); `app.py` only starts it and carries
-  the version. The client is `static/js/app.js`, the styles
-  `static/css/style.css`.
+  the version. The client is `static/js/`, one script per concern, loaded in
+  order by `templates/index.html`; the styles `static/css/`, one stylesheet
+  per part; the pages `templates/`, built from `templates/partials/`.
 - A change to the server keeps its tests passing and adds tests for what it
   changes: `.venv/bin/python -m pytest -q`, after
   `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.
+- `tools/check.sh` runs everything a change must pass: ruff, the code shape
+  budgets (`tools/check-code.py`, set in `pyproject.toml`), the docs check,
+  the commit messages, the tests and a Docker build.
 - A user-visible change adds a line to the "## Unreleased" section of
   [CHANGELOG.md](../CHANGELOG.md) ([how](RELEASING.md#channels-and-cadence)).
 - There's no CLA. By opening a pull request you agree your contribution ships

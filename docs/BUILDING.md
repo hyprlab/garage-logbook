@@ -70,12 +70,13 @@ garage-logbook/
 ├── .env.example           # the environment template
 ├── CHANGELOG.md           # every release
 ├── templates/
-│   ├── index.html         # the app
+│   ├── index.html         # the app, assembled from partials/
 │   ├── login.html         # the sign-in page
-│   └── pdf.html           # the PDF export, rendered by WeasyPrint
+│   ├── pdf.html           # the PDF export, rendered by WeasyPrint
+│   └── partials/          # the parts of the app and the PDF: views, panels, dialogs
 ├── static/
-│   ├── js/app.js          # the client
-│   ├── css/style.css      # light and dark themes
+│   ├── js/                # the client, one script per concern
+│   ├── css/               # the styles, one file per part; tokens.css has both themes
 │   └── fonts/             # Inter, and its license
 ├── tools/                 # release scripts, git hooks, the docs checker
 ├── docs/                  # the documentation
