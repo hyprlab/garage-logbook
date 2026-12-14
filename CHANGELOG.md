@@ -7,6 +7,7 @@ All notable changes to Garage Logbook are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- Another website can no longer make changes in Garage Logbook through a signed-in browser. Requests that change something are refused unless they come from Garage Logbook's own pages, and the sign-in cookie is no longer sent with other sites' requests
 - Installs that started before the Inspection record type can save parts and links again. An upgrade step had left those tables pointing at a table that no longer exists, so adding a part or a link failed
 
 ## [1.6.1] - 2026-12-14

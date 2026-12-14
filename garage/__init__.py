@@ -17,6 +17,7 @@ from . import (
     records,
     reminders,
     restore_upload,
+    security,
     settings,
     stats,
     turnstile,
@@ -57,6 +58,7 @@ def create_app(version):
     app.config["UPLOAD_FOLDER"] = os.environ.get("UPLOAD_FOLDER", os.path.join(ROOT, "static", "uploads"))
     app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
     errors.register(app)
+    security.register(app)
     filters.register(app)
     app.before_request(load_user)
     app.teardown_request(close_db_conns)
