@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.6.1] - 2026-12-14
+
 ### Fixed
 - Photos, receipts and vehicle pictures open only for the vehicle's owner and admins, and only they can delete a record's photo. Before, any signed-in user could open another user's file by its address or delete another user's photo by its number
 

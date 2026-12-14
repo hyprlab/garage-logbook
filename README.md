@@ -377,4 +377,4 @@ See the [LICENSE](LICENSE) file for the full text.
 
 Garage Logbook is developed by [Hyprlab](https://hyprlab.co)
 
-Current version: **1.6.0**
+Current version: **1.6.1**
