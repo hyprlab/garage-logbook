@@ -45,10 +45,61 @@ function applyUnits(){
     document.querySelectorAll('[data-dist]').forEach(el=>{el.textContent=distWord()});
     document.querySelectorAll('[data-money]').forEach(el=>{el.placeholder=moneyIn(0)});
 }
-function setUnits(){
-    Object.assign(userSettings,{currency:$('settingCurrency').value,distance_unit:$('settingDistance').value});
-    applyUnits();saveSettings();route();
+
+// ————— Changing units: convert what is logged, or only relabel it —————
+// Converting changes the user's own vehicles on the server: distances by
+// 1.609344, amounts by a rate the user types. With nothing logged, or without
+// permission to edit records, the change is a relabel.
+let unitsChange=null;
+function curName(code){const o=$('settingCurrency').querySelector(`option[value="${code}"]`);return o?o.textContent.replace(/\s*\([A-Z]{3}\)$/,''):code}
+function fmtIn(code,v){return new Intl.NumberFormat('en-US',{style:'currency',currency:code}).format(v)}
+async function setUnits(){
+    const cur=$('settingCurrency').value,du=$('settingDistance').value;
+    const kind=cur!==U.cur?'currency':du!==U.dist?'distance':null;if(!kind)return;
+    let sum={vehicles:0,records:0,reminders:0,others:0};
+    try{sum=await getJSON('/api/settings/units')}catch(e){}
+    unitsChange={kind,cur,du,sum};
+    if(!sum.records&&!sum.reminders)return submitUnits(false);
+    const canConvert=hasPerm('can_edit_records');
+    $('unitsTitle').textContent=kind==='currency'?`Change to ${curName(cur)}`:`Change to ${DIST_WORDS[du]}`;
+    const what=[sum.records&&plural(sum.records,'record'),sum.reminders&&plural(sum.reminders,'reminder')].filter(Boolean).join(' and ');
+    $('unitsIntro').textContent=`Your ${sum.vehicles===1?'vehicle has':plural(sum.vehicles,'vehicle')+' have'} ${what} logged in ${kind==='currency'?U.cur:DIST_WORDS[U.dist]}. Convert their values, or keep the numbers and change only the label?`
+        +(sum.others?` Other users' vehicles are not changed.`:'');
+    $('unitsModes').hidden=!canConvert;
+    document.querySelector(`[name="units_mode"][value="${canConvert?'convert':'relabel'}"]`).checked=true;
+    $('unitsRate').value='';$('unitsRatePre').textContent=`1 ${U.cur} =`;$('unitsRatePost').textContent=cur;
+    openModal('unitsModal');renderUnitsModal();
+    if(canConvert&&kind==='currency')$('unitsRate').focus();
 }
+function renderUnitsModal(){
+    const c=unitsChange;if(!c)return;
+    const convert=document.querySelector('[name="units_mode"]:checked').value==='convert',rate=+$('unitsRate').value;
+    $('unitsRateField').hidden=!(convert&&c.kind==='currency');
+    let hint;
+    if(c.kind==='distance'){const f=c.du==='km'?1.609344:1/1.609344;
+        hint=convert?`Odometer readings and mileage intervals are ${c.du==='km'?'multiplied':'divided'} by 1.609344 and rounded to whole ${DIST_WORDS[c.du]}: ${dist(5000)} becomes ${n(Math.round(5000*f))} ${c.du}.`
+            :`The numbers stay as they are: ${dist(5000)} becomes ${n(5000)} ${c.du}. Choose this if they were entered in ${DIST_WORDS[c.du]}.`}
+    else hint=convert?(rate>0?`Every cost, part, labor, shipping, tax and estimate is multiplied by the rate: ${money(100)} becomes ${fmtIn(c.cur,100*rate)}.`:`Enter what one ${U.cur} is worth in ${c.cur}. The same rate applies to every amount, old and new.`)
+        :`The amounts stay as they are: ${money(100)} becomes ${fmtIn(c.cur,100)}. Choose this if they were entered in ${c.cur}.`;
+    if(!hasPerm('can_edit_records'))hint+=' Converting needs permission to edit records.';
+    $('unitsHint').textContent=hint;
+    const b=$('unitsSubmit');b.textContent=convert?'Convert':'Relabel';b.disabled=convert&&c.kind==='currency'&&!(rate>0);
+}
+async function submitUnits(fromModal){
+    const c=unitsChange;if(!c)return;
+    const convert=fromModal&&document.querySelector('[name="units_mode"]:checked').value==='convert';
+    const body={currency:c.cur,distance_unit:c.du,convert_currency:convert&&c.kind==='currency',convert_distance:convert&&c.kind==='distance',rate:$('unitsRate').value};
+    const b=$('unitsSubmit');b.disabled=true;
+    try{
+        const r=await api('/api/settings/units',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(!r.ok)throw new Error(await errorOf(r,'The units could not be changed.'));
+        Object.assign(userSettings,{currency:c.cur,distance_unit:c.du});applyUnits();unitsChange=null;
+        closeModal('unitsModal');if(convert)toast(c.kind==='currency'?`Amounts converted to ${c.cur}`:`Distances converted to ${DIST_WORDS[c.du]}`);
+        route();
+    }catch(e){toast(e.message,'error');if(!fromModal)revertUnitSelects()}
+    finally{b.disabled=false}
+}
+function revertUnitSelects(){$('settingCurrency').value=U.cur;$('settingDistance').value=U.dist}
 function plural(k,one,many){return`${n(k)} ${k===1?one:(many||one+'s')}`}
 function typeClass(t){return't-'+String(t||'maintenance').toLowerCase()}
 function debounce(fn,ms=300){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
@@ -194,6 +245,7 @@ function closeModal(id){
     const el=$(id);if(!el||!el.classList.contains('is-open'))return;
     const i=modalStack.lastIndexOf(id);if(i>=0)modalStack.splice(i,1);
     if(id==='recordPanel'&&/\/record\/\d+$/.test(location.hash))history.replaceState(null,'',location.hash.replace(/\/record\/\d+$/,''));
+    if(id==='unitsModal'){unitsChange=null;revertUnitSelects()}
     const done=()=>{el.classList.remove('is-open','is-closing');if(!modalStack.length)document.documentElement.style.overflow=''};
     if(el.classList.contains('overlay--side')&&!reducedMotion()){el.classList.add('is-closing');el._closeTimer=setTimeout(done,270)}
     else done();

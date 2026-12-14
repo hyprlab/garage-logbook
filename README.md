@@ -29,7 +29,7 @@ Built and maintained by [Hyprlab](https://hyprlab.co)
 - **First-Login Security**: Default admin account is forced to change password on first login
 - **Image Gallery**: Upload multiple photos per maintenance record with a lightbox viewer
 - **Light & Dark Theme**: Light, dark, or follow the system, from Settings or the sidebar, saved per-user
-- **Currency and Units**: Each user picks the currency, from every one in use today, and miles or kilometers, in Settings, Units. Both are labels: nothing is converted
+- **Currency and Units**: Each user picks the currency, from every one in use today, and miles or kilometers, in Settings, Units. Changing either can convert the values already logged, distances exactly and amounts at an exchange rate you enter, or only relabel them
 - **Per-User Settings**: Each user can customize their dashboard preferences and theme
 - **Mobile Responsive**: Works on desktop, tablet, and mobile
 - **Docker Ready**: Ships as a Docker image with persistent volume storage

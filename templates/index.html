@@ -288,7 +288,7 @@ const APP_VERSION="{{version}}";
             </section>
 
             <section class="settings-pane" data-pane="units" data-title="Units">
-                <p class="pane-intro">How amounts and distances are shown, here and in exported PDFs. Changing either relabels what is already logged: nothing is converted.</p>
+                <p class="pane-intro">How amounts and distances are shown, here and in exported PDFs. When you change either, you can convert what is already logged on your vehicles or keep the numbers and change only the label.</p>
                 <div class="rows">
                     <label class="row-set"><span class="row-set-text"><span class="row-set-title">Currency</span><span class="row-set-sub">For costs, totals and estimates</span></span><select class="select row-set-select" id="settingCurrency" onchange="setUnits()">{% for code, name in currencies %}<option value="{{ code }}">{{ name }} ({{ code }})</option>{% endfor %}</select></label>
                     <label class="row-set"><span class="row-set-text"><span class="row-set-title">Distance</span><span class="row-set-sub">For odometer readings and reminder intervals</span></span><select class="select row-set-select" id="settingDistance" onchange="setUnits()"><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
@@ -540,6 +540,21 @@ const APP_VERSION="{{version}}";
 </div>
 
 <!-- ————— Users ————— -->
+<div class="overlay" id="unitsModal" role="dialog" aria-modal="true" aria-labelledby="unitsTitle">
+<div class="modal">
+    <div class="modal-head"><h2 id="unitsTitle">Change units</h2><button class="iconbtn" onclick="closeModal('unitsModal')" aria-label="Close">{{ i('close') }}</button></div>
+    <div class="modal-body">
+        <p class="field-hint" id="unitsIntro"></p>
+        <div class="seg seg--block" id="unitsModes" role="radiogroup" aria-label="What happens to the logged values">
+            <label><input type="radio" name="units_mode" value="convert" checked onchange="renderUnitsModal()"><span>Convert values</span></label>
+            <label><input type="radio" name="units_mode" value="relabel" onchange="renderUnitsModal()"><span>Relabel only</span></label>
+        </div>
+        <label class="field" id="unitsRateField"><span class="field-label">Exchange rate</span><span class="affix"><span class="affix-pre" id="unitsRatePre"></span><input type="number" id="unitsRate" min="0" step="any" oninput="renderUnitsModal()" aria-label="Exchange rate"><span class="affix-post" id="unitsRatePost"></span></span></label>
+        <p class="field-hint" id="unitsHint"></p>
+    </div>
+    <div class="modal-foot"><button class="btn btn--ghost" onclick="closeModal('unitsModal')">Cancel</button><button class="btn btn--primary" id="unitsSubmit" onclick="submitUnits(true)">Convert</button></div>
+</div>
+</div>
 <div class="overlay" id="addUserModal" role="dialog" aria-modal="true" aria-labelledby="addUserTitle">
 <div class="modal">
     <div class="modal-head"><h2 id="addUserTitle">Add user</h2><button class="iconbtn" onclick="closeModal('addUserModal')" aria-label="Close">{{ i('close') }}</button></div>
