@@ -36,6 +36,15 @@ def find_cars(conn, q):
     ).fetchall()
 
 
+def car_out(conn, car):
+    """A vehicle as the API returns it; for an admin, with its owner's name."""
+    c = dict(car)
+    if g.user["role"] == "admin":
+        owner = conn.execute("SELECT display_name FROM users WHERE id=?", (c["user_id"],)).fetchone()
+        c["owner_name"] = owner["display_name"] if owner else None
+    return c
+
+
 def car_card(conn, car):
     """A vehicle as its card shows it: record count, total cost, latest
     odometer, and its upcoming reminders."""
@@ -91,9 +100,9 @@ def add_car():
 @login_required
 def get_car(cid):
     conn = get_db()
-    car = car_or_404(conn, cid)
+    car = car_out(conn, car_or_404(conn, cid))
     conn.close()
-    return jsonify(dict(car))
+    return jsonify(car)
 
 
 @bp.route("/api/cars/<int:cid>", methods=["PUT"])
@@ -121,7 +130,7 @@ def update_car(cid):
         (read_year(year), make, model, vin or None, image, pd or None, cid),
     )
     conn.commit()
-    updated = dict(conn.execute("SELECT * FROM cars WHERE id=?", (cid,)).fetchone())
+    updated = car_out(conn, conn.execute("SELECT * FROM cars WHERE id=?", (cid,)).fetchone())
     conn.close()
     return jsonify(updated)
 

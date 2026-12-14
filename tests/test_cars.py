@@ -117,3 +117,10 @@ def test_a_year_that_is_not_a_number_is_refused(editor):
     cid = add_car(editor)["id"]
     r = editor.put(f"/api/cars/{cid}", data={"year": "20x5"})
     assert (r.status_code, r.get_json()["error"]) == (400, "Year must be a whole number.")
+
+
+def test_an_admin_sees_a_vehicle_s_owner_on_its_own(admin, editor):
+    cid = add_car(editor)["id"]
+    assert admin.get(f"/api/cars/{cid}").get_json()["owner_name"] == "Ed"
+    assert admin.put(f"/api/cars/{cid}", data={"make": "Mazda"}).get_json()["owner_name"] == "Ed"
+    assert "owner_name" not in editor.get(f"/api/cars/{cid}").get_json()

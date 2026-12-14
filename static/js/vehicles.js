@@ -65,7 +65,7 @@ async function showCar(id){
     loadMaintenance();loadReminders();
 }
 function renderCarHero(car){
-    const owner=CURRENT_USER.role==='admin'&&carsCache.find(c=>c.id===car.id)?.owner_name;
+    const owner=CURRENT_USER.role==='admin'&&car.owner_name;
     const photo=car.image?`<img src="/uploads/cars/${attr(car.image)}" alt="" onclick="openLightbox(['/uploads/cars/${attr(car.image)}'],0)">`:noPhoto();
     $('carDetailHero').innerHTML=`
         <div class="car-photo">${photo}</div>
