@@ -5,7 +5,8 @@ scripts and OpenType features a service record needs.
 WeasyPrint subsets every font for every PDF it writes. From the variable font
 that took over three seconds a PDF, nearly all of it reading Inter's kerning
 tables; from these it takes under one. Run at image build time (see the
-Dockerfile); app.py falls back to the variable font when they are missing.
+Dockerfile); the PDF export (garage/pdf.py) falls back to the variable font
+when they are missing.
 
     python3 tools/build-pdf-fonts.py   # writes static/fonts/pdf/Inter-<weight>.ttf
 """

@@ -61,7 +61,9 @@ the project directory.
 
 ```
 garage-logbook/
-├── app.py                 # the whole server: Flask, SQLite, the PDF export
+├── app.py                 # the entry point, and the version
+├── garage/                # the server, one module per concern (below)
+├── tests/                 # the server's tests (pytest)
 ├── requirements.txt       # Python dependencies
 ├── Dockerfile             # the image
 ├── docker-compose.yml     # runs the published image
@@ -79,3 +81,23 @@ garage-logbook/
 ├── docs/                  # the documentation
 └── data/repo/             # artwork for the README
 ```
+
+The server, `garage/`: `create_app()` in `__init__.py` builds the Flask app,
+and each module that answers requests is a blueprint.
+
+| Concern | Module |
+|---|---|
+| Database: connection, tables, migrations | `db.py`, `schema.py`, `migrations.py` |
+| Passwords, sessions, roles, permissions, ownership | `auth.py` |
+| The pages, sign-in and the version | `pages.py` |
+| Cloudflare Turnstile on sign-in | `turnstile.py` |
+| Settings, and converting units | `settings.py`, `units.py` |
+| Vendors, users, vehicles | `vendors.py`, `users.py`, `cars.py` |
+| Records, their parts and links | `records.py`, `parts.py`, `links.py` |
+| Uploaded photos and documents | `uploads.py` |
+| Reminders: routes, and when one is due | `reminders.py`, `reminder_rules.py` |
+| CSV export and import | `csv_export.py`, `importer.py` |
+| PDF export: rendering, routes, template filters | `pdf.py`, `pdf_export.py`, `filters.py` |
+| Backup, and restoring one | `backup.py`, `restore.py`, `restore_upload.py` |
+| The dashboard's figures | `stats.py` |
+| Error pages, and small reply helpers | `errors.py`, `web.py` |

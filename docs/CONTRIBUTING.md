@@ -36,7 +36,13 @@ every clone and every worktree.
 - Rebuild and try it in the browser before opening the pull request, in the
   light and the dark theme, and at a phone's width if it touches the layout.
 - Match the surrounding code: comments say *why*, not *what*. The server is
-  `app.py`, the client `static/js/app.js`, the styles `static/css/style.css`.
+  the `garage/` package, one module per concern
+  ([which](BUILDING.md#what-is-where)); `app.py` only starts it and carries
+  the version. The client is `static/js/app.js`, the styles
+  `static/css/style.css`.
+- A change to the server keeps its tests passing and adds tests for what it
+  changes: `.venv/bin/python -m pytest -q`, after
+  `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.
 - A user-visible change adds a line to the "## Unreleased" section of
   [CHANGELOG.md](../CHANGELOG.md) ([how](RELEASING.md#channels-and-cadence)).
 - There's no CLA. By opening a pull request you agree your contribution ships
