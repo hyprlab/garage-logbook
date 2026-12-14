@@ -1,9 +1,9 @@
 /* ————— Settings ————— */
 /* Two panes: a rail of sections styled like the sidebar, and the chosen
    section. The window keeps its size between sections; each pane scrolls.
-   An import preview widens it to the whole viewport, for the table. */
-.settings-modal { width: min(900px, 100%); height: min(680px, calc(100dvh - 48px)); max-height: none; overflow: hidden; transition: width .25s var(--ease-out); }
-.settings-modal.is-wide { width: 100%; }
+   An import preview grows it to fill the viewport, for the table. */
+.settings-modal { width: min(900px, 100%); height: min(680px, calc(100dvh - 48px)); max-height: none; overflow: hidden; transition: width .3s var(--ease-out), height .3s var(--ease-out); }
+.settings-modal.is-wide { width: 100%; height: 100%; }
 .settings { display: grid; grid-template-columns: 228px minmax(0, 1fr); flex: 1; min-height: 0; }
 .settings-nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); --rail: 12px; padding: 18px var(--rail) 12px; border-radius: 18px 0 0 18px; }
 html[data-theme="light"] .settings-nav { background: var(--raised); }

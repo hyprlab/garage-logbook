@@ -12,7 +12,7 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ### Changed
 - Settings, Import CSV is now called Import records, beside the new Import vehicles; the permission of the same name is renamed with it
-- An import preview widens the settings window to the full width of the screen, so every column, including why a row has a problem, is in view
+- An import preview grows the settings window to fill the screen, so every column, including why a row has a problem, is in view
 
 ### Fixed
 - Importing records from CSV refuses a date that does not exist, such as 13/40/2024, instead of saving it
