@@ -101,7 +101,7 @@ tests every release and signs off on everything that ships. The app itself
 contains no AI and makes no requests to AI services.
 
 The app icon was made by [Jason M.](https://github.com/hyprlab), the
-maintainer, without generative AI.
+maintainer.
 
 Bug reports and pull requests are welcome whether or not AI tools were
 involved, and everything merged is reviewed by a person.
