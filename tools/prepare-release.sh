@@ -27,7 +27,7 @@ CHANGELOG=CHANGELOG.md
 [ "$(git config core.hooksPath)" = "tools/git-hooks" ] || { echo "Run: git config core.hooksPath tools/git-hooks" >&2; exit 1; }
 # A stable-X.Y branch cut from an older tag may predate the checker.
 if [ -f tools/check-docs.py ]; then
-    python3 tools/check-docs.py >/dev/null || { python3 tools/check-docs.py >&2; echo "Fix the documentation before releasing." >&2; exit 1; }
+    python3 tools/check-docs.py >/dev/null || { python3 tools/check-docs.py >&2 || true; echo "Fix the documentation before releasing." >&2; exit 1; }
 fi
 
 branch=$(git symbolic-ref --short HEAD)
