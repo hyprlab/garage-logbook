@@ -21,7 +21,7 @@ from fontTools.varLib import instancer
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "static", "fonts")
 SOURCE = os.path.join(ROOT, "InterVariable.woff2")
 OUT = os.path.join(ROOT, "pdf")
-WEIGHTS = (400, 600, 700, 800)  # keep in step with the @font-face rules in templates/pdf.html
+WEIGHTS = (400, 600, 700, 800)  # keep in step with the @font-face rules in templates/partials/pdf/styles.html
 
 # Latin with its extensions, Greek, Cyrillic, punctuation, currency, arrows,
 # math, box drawing and dingbats: anything a note is likely to hold.
