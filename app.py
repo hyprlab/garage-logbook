@@ -27,7 +27,7 @@ from flask import (Flask, render_template, request, jsonify,
                    has_request_context)
 from jinja2 import pass_context
 
-APP_VERSION = '1.6.0'
+APP_VERSION = '1.6.1'
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'change-this-to-a-random-secret-key-in-production')
