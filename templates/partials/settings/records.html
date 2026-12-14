@@ -14,6 +14,6 @@
 
             <section class="settings-pane" data-pane="vehicle-import" data-title="Import vehicles">
                 {% call import_wizard('vehicles', 'One row per vehicle, with a header row', 'Match each field to a column in your file. Year, make and model are required. Owner and Shared with take usernames, and a vehicle with no owner is yours.', 'Open My Garage') %}
-                <p class="pane-intro" style="margin:0">Add several vehicles at once from a spreadsheet saved as CSV, with the column names in its first row. Next you choose which column holds what, then check every row before anything is added.</p>
+                <p class="pane-intro" style="margin:0">Import multiple vehicles from a CSV file. The first row must contain column names.</p>
                 {% endcall %}
             </section>
