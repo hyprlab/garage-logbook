@@ -15,7 +15,11 @@ manual, and docs/ from drifting:
 Run it after touching any .md; tools/prepare-release.sh runs it too. It
 prints what is wrong and exits non-zero, or says everything is in order.
 """
-import pathlib, re, subprocess, sys
+
+import pathlib
+import re
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -113,8 +117,7 @@ def check_readme_length() -> None:
     if lines > README_MAX_LINES:
         problem(
             "README.md",
-            f"{lines} lines, over the {README_MAX_LINES}-line budget: "
-            "the detail probably belongs in docs/",
+            f"{lines} lines, over the {README_MAX_LINES}-line budget: the detail probably belongs in docs/",
         )
 
 
