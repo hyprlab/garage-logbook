@@ -1,0 +1,51 @@
+{% from "partials/macros.html" import i -%}
+<!-- ————— Settings ————— -->
+{% set settings_sections = [
+    ('dashboard', 'Dashboard', 'Preferences', 'layout', ''),
+    ('appearance', 'Appearance', 'Preferences', 'palette', ''),
+    ('units', 'Units', 'Preferences', 'gauge', ''),
+    ('vendors', 'Vendors', 'Records', 'store', ''),
+    ('import', 'Import CSV', 'Records', 'upload', 'perm-can_import'),
+    ('account', 'Account', 'Account', 'account', ''),
+    ('users', 'Users', 'Account', 'users', 'admin-only'),
+    ('signin', 'Sign-in protection', 'Account', 'key', 'admin-only'),
+    ('backup', 'Backup and restore', 'Account', 'download', 'admin-only'),
+] %}
+<div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="modal settings-modal">
+    <div class="settings">
+        <aside class="settings-nav">
+            <div class="settings-nav-head">
+                <h2 class="settings-nav-title" id="settingsTitle">Settings</h2>
+                <button class="iconbtn settings-nav-close" onclick="closeModal('settingsModal')" aria-label="Close">{{ i('close') }}</button>
+            </div>
+            <div class="settings-nav-list" role="tablist" aria-orientation="vertical">
+                {% set ns = namespace(group=None) %}
+                {% for id, label, group, icon_name, cls in settings_sections %}
+                    {% if group != ns.group %}<p class="settings-nav-label">{{ group }}</p>{% set ns.group = group %}{% endif %}
+                    <button type="button" class="settings-navitem {{ cls }}" role="tab" data-section="{{ id }}" onclick="switchSettingsTab('{{ id }}')">{{ i(icon_name) }}<span>{{ label }}</span>{{ i('chevron-right', 'chev') }}</button>
+                {% endfor %}
+            </div>
+            <div class="settings-nav-foot">
+                <button type="button" class="settings-navitem" role="tab" data-section="about" onclick="switchSettingsTab('about')">{{ i('about') }}<span>About</span>{{ i('chevron-right', 'chev') }}</button>
+                <p class="settings-nav-version">Garage Logbook {{ version }}</p>
+            </div>
+        </aside>
+        <div class="settings-main">
+            <header class="settings-head">
+                <button class="iconbtn settings-back" onclick="settingsBack()" aria-label="All settings">{{ i('back') }}</button>
+                <h3 class="settings-head-title" id="settingsSectionTitle">Dashboard</h3>
+                <button class="iconbtn" onclick="closeModal('settingsModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button>
+            </header>
+
+            {% include "partials/settings/preferences.html" %}
+
+            {% include "partials/settings/records.html" %}
+
+            {% include "partials/settings/account.html" %}
+
+            {% include "partials/settings/about.html" %}
+        </div>
+    </div>
+</div>
+</div>

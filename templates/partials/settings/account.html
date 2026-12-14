@@ -1,0 +1,45 @@
+{% from "partials/macros.html" import i -%}
+            <section class="settings-pane" data-pane="account" data-title="Account">
+                <div class="profile"><span class="avatar" id="profileAvatar"></span><div><div class="profile-name" id="profileName"></div><div class="profile-sub" id="profileSub"></div></div></div>
+                <div class="pane-group-title">Change password</div>
+                <div class="stack">
+                    <label class="field"><span class="field-label">Current password</span><input type="password" id="currentPw" autocomplete="current-password"></label>
+                    <label class="field"><span class="field-label">New password</span><input type="password" id="newPw" autocomplete="new-password"><span class="field-hint">At least 4 characters.</span></label>
+                    <label class="field"><span class="field-label">Confirm new password</span><input type="password" id="confirmPw" autocomplete="new-password"></label>
+                    <div><button class="btn btn--primary" onclick="changePassword()">Update password</button></div>
+                </div>
+            </section>
+
+            <section class="settings-pane" data-pane="users" data-title="Users">
+                <div class="section-head" style="align-items:center">
+                    <p class="pane-intro" style="margin:0">Admins see every vehicle and manage users. Editors see their own vehicles, with the permissions you choose.</p>
+                    <button class="btn btn--primary btn--sm" onclick="openModal('addUserModal')" style="flex:none">{{ i('plus') }}Add user</button>
+                </div>
+                <div id="usersList" class="manage-list" style="margin-top:14px"></div>
+            </section>
+
+            <section class="settings-pane" data-pane="signin" data-title="Sign-in protection">
+                <p class="pane-intro">Add a Cloudflare Turnstile check to the sign-in page, so automated sign-in attempts are stopped before a password is checked. In the Cloudflare dashboard, add a Turnstile widget for this site's domain, then enter its keys here.</p>
+                <div class="ts-status" id="tsStatus"></div>
+                <div class="stack">
+                    <label class="field"><span class="field-label">Site key</span><input type="text" id="tsSiteKey" autocomplete="off" spellcheck="false" maxlength="100" oninput="tsKeysChanged()"></label>
+                    <label class="field"><span class="field-label">Secret key</span><input type="password" id="tsSecretKey" autocomplete="new-password" spellcheck="false" maxlength="100" oninput="tsKeysChanged()"><span class="field-hint" id="tsSecretHint"></span></label>
+                    <div class="field" id="tsTestBlock" hidden><span class="field-label">Test the keys</span><div id="tsWidget" class="ts-widget"></div><span class="field-hint">Turns on once this check passes, so keys that do not work for this domain cannot lock anyone out.</span></div>
+                </div>
+                <div class="import-actions">
+                    <button class="btn btn--ghost" id="tsOffBtn" onclick="turnstileOff()" hidden>Turn off</button>
+                    <button class="btn btn--primary" id="tsTestBtn" onclick="turnstileTest()">Test and turn on</button>
+                </div>
+                <p class="field-hint ts-recover">If the keys stop working and no one can sign in, turn the check off from the server with <code>docker exec garage-logbook flask --app app turnstile-off</code></p>
+            </section>
+
+            <section class="settings-pane" data-pane="backup" data-title="Backup and restore">
+                <p class="pane-intro">A backup holds this whole install: every user, vehicle, record and reminder, with their photos and receipts. Restore it on another install to move there.</p>
+                <div class="pane-group-title">Download a backup</div>
+                <p class="backup-summary" id="backupSummary"></p>
+                <div><button class="btn btn--primary" id="backupBtn" onclick="downloadBackup()">{{ i('download') }}Download backup</button></div>
+                <div class="pane-group-title backup-restore-title">Restore a backup</div>
+                <p class="pane-intro">Restoring replaces everything in this install with what is in the backup. Everyone is signed out and signs in again with the accounts from the backup. Sign-in protection is turned off, to turn on again for this site. A backup made by a newer version needs this install updated first.</p>
+                <div class="drop"><input type="file" id="restoreFile" accept=".zip,application/zip" onchange="onRestoreFile(this)" aria-label="Backup file"><div class="drop-face" id="restoreLabel"></div></div>
+                <div class="import-actions"><button class="btn btn--danger" id="restoreBtn" onclick="restoreBackup()" disabled>Restore backup</button></div>
+            </section>

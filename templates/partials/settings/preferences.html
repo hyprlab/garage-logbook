@@ -1,0 +1,27 @@
+{#- Settings: Dashboard, Appearance and Units. -#}
+            <section class="settings-pane" data-pane="dashboard" data-title="Dashboard">
+                <p class="pane-intro">Choose which totals appear in the strip at the top of the dashboard. The period they cover is set from the dashboard's top bar.</p>
+                <div class="rows">
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Spent</span><span class="row-set-sub">Total cost of service records in the period</span></span><span class="switch"><input type="checkbox" id="settingShowCost" onchange="saveSettingsDebounced()"><span></span></span></label>
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Service records</span><span class="row-set-sub">How many records were logged in the period</span></span><span class="switch"><input type="checkbox" id="settingShowRecords" onchange="saveSettingsDebounced()"><span></span></span></label>
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Vehicles</span><span class="row-set-sub">How many vehicles are in the garage</span></span><span class="switch"><input type="checkbox" id="settingShowVehicles" onchange="saveSettingsDebounced()"><span></span></span></label>
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Service due</span><span class="row-set-sub">Reminders that are overdue or coming up soon</span></span><span class="switch"><input type="checkbox" id="settingShowDue" onchange="saveSettingsDebounced()"><span></span></span></label>
+                </div>
+            </section>
+
+            <section class="settings-pane" data-pane="appearance" data-title="Appearance">
+                <div class="pane-group-title">Theme</div>
+                <div class="theme-picker" role="radiogroup" aria-label="Theme">
+                    <label class="theme-opt"><input type="radio" name="theme" value="light" onchange="setTheme(this.value)"><span class="theme-card"><span class="theme-swatch theme-swatch--light"><i></i><i></i></span><span>Light</span></span></label>
+                    <label class="theme-opt"><input type="radio" name="theme" value="dark" onchange="setTheme(this.value)"><span class="theme-card"><span class="theme-swatch theme-swatch--dark"><i></i><i></i></span><span>Dark</span></span></label>
+                    <label class="theme-opt"><input type="radio" name="theme" value="system" onchange="setTheme(this.value)"><span class="theme-card"><span class="theme-swatch theme-swatch--system"></span><span>System</span></span></label>
+                </div>
+            </section>
+
+            <section class="settings-pane" data-pane="units" data-title="Units">
+                <p class="pane-intro">How amounts and distances are shown, here and in exported PDFs. When you change either, you can convert what is already logged on your vehicles or keep the numbers and change only the label.</p>
+                <div class="rows">
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Currency</span><span class="row-set-sub">For costs, totals and estimates</span></span><select class="select row-set-select" id="settingCurrency" onchange="setUnits()">{% for code, name in currencies %}<option value="{{ code }}">{{ name }} ({{ code }})</option>{% endfor %}</select></label>
+                    <label class="row-set"><span class="row-set-text"><span class="row-set-title">Distance</span><span class="row-set-sub">For odometer readings and reminder intervals</span></span><select class="select row-set-select" id="settingDistance" onchange="setUnits()"><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
+                </div>
+            </section>

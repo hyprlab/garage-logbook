@@ -1,0 +1,5 @@
+{# What every part of the page shares. Import with
+   {% from "partials/macros.html" import i %}: included templates do not
+   see the macros of the page that includes them. #}
+{# An icon from the sprite in partials/icons.html. #}
+{% macro i(name, cls='') %}<svg class="i {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}

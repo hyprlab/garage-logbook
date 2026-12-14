@@ -1,0 +1,52 @@
+{% from "partials/macros.html" import i -%}
+    <header class="topbar">
+        <button class="iconbtn topbar-menu" onclick="toggleSidebar(true)" aria-label="Open menu">{{ i('menu') }}</button>
+        <h1 class="context-title" id="contextTitle">Dashboard</h1>
+
+        <div class="topbar-actions" data-for="dashboard">
+            <div class="menu" id="rangeMenu">
+                <button class="menubtn" aria-haspopup="true" aria-expanded="false">{{ i('calendar') }}<span id="rangeLabel">All time</span>{{ i('chevron-down', 'chev') }}</button>
+                <div class="menupop" role="menu" hidden>
+                    <p class="menupop-head">Totals cover</p>
+                    <button class="menuopt" role="menuitem" data-range="all"><span>All time</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" role="menuitem" data-range="year"><span>This year</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" role="menuitem" data-range="month"><span>This month</span>{{ i('tick', 'tick') }}</button>
+                </div>
+            </div>
+            <button class="btn btn--primary perm-can_add_records" id="dashAddRecord" onclick="openRecordPanel()" title="Add a service record">{{ i('plus') }}<span class="btn-label">Add record</span></button>
+        </div>
+
+        <div class="topbar-actions" data-for="garage">
+            <label class="search">{{ i('search') }}<input type="search" id="carSearch" placeholder="Search vehicles" aria-label="Search vehicles" oninput="debouncedSearchCars()"><kbd>/</kbd></label>
+            <button class="btn btn--primary perm-can_add_cars" onclick="openCarModal()">{{ i('plus') }}<span class="btn-label">Add vehicle</span></button>
+        </div>
+
+        <div class="topbar-actions" data-for="car-detail">
+            <label class="search">{{ i('search') }}<input type="search" id="maintSearch" placeholder="Search records" aria-label="Search records" oninput="debouncedSearchMaintenance()"><kbd>/</kbd></label>
+            <div class="menu" id="sortMenu">
+                <button class="menubtn" aria-haspopup="true" aria-expanded="false" title="Sort records">{{ i('sort') }}<span class="btn-label" id="sortLabel">Newest</span>{{ i('chevron-down', 'chev') }}</button>
+                <div class="menupop" role="menu" hidden>
+                    <p class="menupop-head">Sort records by</p>
+                    <button class="menuopt" data-sort="date_desc"><span>Newest</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" data-sort="date_asc"><span>Oldest</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" data-sort="cost_desc"><span>Highest cost</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" data-sort="cost_asc"><span>Lowest cost</span>{{ i('tick', 'tick') }}</button>
+                    <button class="menuopt" data-sort="odo_desc"><span>Highest mileage</span>{{ i('tick', 'tick') }}</button>
+                </div>
+            </div>
+            <div class="menu" id="carMenu">
+                <button class="menubtn menubtn--icon" aria-haspopup="true" aria-expanded="false" aria-label="More actions" title="More actions">{{ i('more') }}</button>
+                <div class="menupop" role="menu" hidden>
+                    <button class="menuopt perm-can_edit_cars" onclick="openCarModal(currentCarId)">{{ i('edit') }}<span>Edit vehicle</span></button>
+                    <button class="menuopt perm-can_add_records" onclick="openReminderModal()">{{ i('bell') }}<span>Add reminder</span></button>
+                    <div class="menusep perm-can_import"></div>
+                    <button class="menuopt perm-can_import" onclick="openImportForCar()">{{ i('upload') }}<span>Import records from CSV</span></button>
+                    <button class="menuopt perm-can_export" onclick="exportAllPdf()">{{ i('file') }}<span>Export all records as one PDF</span></button>
+                    <button class="menuopt perm-can_export" onclick="exportCarCSV()">{{ i('download') }}<span>Export records as CSV</span></button>
+                    <div class="menusep perm-can_delete_cars"></div>
+                    <button class="menuopt menuopt--danger perm-can_delete_cars" onclick="deleteCurrentCar()">{{ i('delete') }}<span>Delete vehicle</span></button>
+                </div>
+            </div>
+            <button class="btn btn--primary perm-can_add_records" onclick="openRecordPanel()">{{ i('plus') }}<span class="btn-label">Add record</span></button>
+        </div>
+    </header>

@@ -1,0 +1,26 @@
+{% from "partials/macros.html" import i -%}
+<!-- ————— Vehicle ————— -->
+<div class="overlay overlay--side" id="carModal" role="dialog" aria-modal="true" aria-labelledby="carModalTitle">
+<div class="slideout">
+    <div class="modal-head"><h2 id="carModalTitle">Add vehicle</h2><button class="iconbtn" onclick="closeModal('carModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
+    <form id="carForm" onsubmit="submitCar(event)" style="display:contents">
+        <input type="hidden" name="car_id">
+        <div class="modal-body">
+            <div class="form-grid form-grid--ymm">
+                <label class="field"><span class="field-label">Year <span class="req">*</span></span><input type="number" name="year" min="1900" max="2099" required placeholder="2012"></label>
+                <label class="field"><span class="field-label">Make <span class="req">*</span></span><input type="text" name="make" required placeholder="Toyota" autocomplete="off"></label>
+                <label class="field"><span class="field-label">Model <span class="req">*</span></span><input type="text" name="model" required placeholder="Tacoma" autocomplete="off"></label>
+            </div>
+            <div class="form-grid">
+                <label class="field"><span class="field-label">VIN <span class="opt">optional</span></span><input type="text" name="vin" maxlength="17" autocomplete="off" style="text-transform:uppercase"></label>
+                <label class="field"><span class="field-label">Purchase date <span class="opt">optional</span></span><input type="date" name="purchase_date"></label>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title">Photo</div>
+                <div class="drop drop--photo"><input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif" onchange="previewFile(this,'carImagePreview')" aria-label="Vehicle photo"><div class="drop-face" id="carImagePreview"></div></div>
+            </div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="closeModal('carModal')">Cancel</button><button type="submit" class="btn btn--primary" id="carSubmitBtn">Add vehicle</button></div>
+    </form>
+</div>
+</div>

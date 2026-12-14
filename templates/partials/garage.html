@@ -1,0 +1,30 @@
+{% from "partials/macros.html" import i -%}
+        <!-- Garage -->
+        <section id="view-garage" class="view">
+            <div id="carGrid" class="fleet"></div>
+        </section>
+
+        <!-- Vehicle -->
+        <section id="view-car-detail" class="view">
+            <div class="car-hero" id="carDetailHero"></div>
+            <div class="car-cols">
+                <section class="panel records-panel" aria-labelledby="recordsTitle">
+                    <div class="panel-head" style="padding-bottom:6px"><h2 class="section-title" id="recordsTitle">Service records</h2><span class="section-sub" id="recordsCount"></span></div>
+                    <div class="rtable" id="maintenanceList"></div>
+                </section>
+                <section class="panel" aria-labelledby="remTitle">
+                    <div class="panel-head" style="padding-bottom:6px">
+                        <h2 class="section-title" id="remTitle">Service reminders</h2>
+                        <button class="btn btn--ghost btn--sm perm-can_add_records" onclick="openReminderModal()">{{ i('plus') }}Add</button>
+                    </div>
+                    <div class="rems" id="remindersList"></div>
+                </section>
+            </div>
+            <div class="selbar" id="selBar" role="region" aria-label="Selected records" hidden>
+                <span class="selbar-count" id="selCount" aria-live="polite"></span>
+                <button class="selbar-link" id="selAllBtn" onclick="selectAllRecords(true)"></button>
+                <span class="selbar-sep"></span>
+                <button class="btn btn--primary btn--sm" id="selExportBtn" onclick="exportRecordPdfs([...selectedIds],this)" title="One PDF for each selected record">{{ i('file') }}<span id="selExportLabel">Export PDF</span></button>
+                <button class="iconbtn iconbtn--sm" onclick="clearSelection()" aria-label="Clear selection" title="Clear selection (Esc)">{{ i('close') }}</button>
+            </div>
+        </section>

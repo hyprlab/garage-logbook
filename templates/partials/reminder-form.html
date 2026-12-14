@@ -1,0 +1,36 @@
+{% from "partials/macros.html" import i -%}
+<!-- ————— Reminder: add and edit ————— -->
+<div class="overlay overlay--side" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+<div class="slideout">
+    <div class="modal-head"><h2 id="reminderModalTitle">Add reminder</h2><button class="iconbtn" onclick="closeModal('reminderModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
+    <form id="reminderForm" onsubmit="submitReminder(event)" style="display:contents">
+        <input type="hidden" name="id">
+        <div class="modal-body">
+            <label class="field"><span class="field-label">Service <span class="req">*</span></span><input type="text" name="title" required placeholder="Transmission fluid" autocomplete="off"><span class="field-hint">Log a record with this same title and the next due point moves forward on its own.</span></label>
+            <div class="field"><span class="field-label">Count down by</span>
+                <div class="seg seg--block" role="radiogroup" aria-label="Count down by">
+                    <label><input type="radio" name="interval_mode" value="miles" checked onchange="setReminderMode(false)"><span>Mileage</span></label>
+                    <label><input type="radio" name="interval_mode" value="time" onchange="setReminderMode(true)"><span>Time</span></label>
+                </div>
+            </div>
+            <div class="form-grid">
+                <label class="field" data-mode="miles"><span class="field-label">Every <span class="req">*</span></span><span class="affix"><input type="number" name="interval_miles" min="1" step="1" required placeholder="30000"><span class="affix-post" data-dist>miles</span></span></label>
+                <label class="field" data-mode="miles"><span class="field-label">Last done at <span class="opt">optional</span></span><span class="affix"><input type="number" name="last_done_odometer" min="0" step="1"><span class="affix-post" data-dist>miles</span></span></label>
+                <label class="field hidden" data-mode="time"><span class="field-label">Every <span class="req">*</span></span><span class="affix"><input type="number" name="interval_months" min="1" step="1" required placeholder="12" disabled><span class="affix-post">months</span></span></label>
+                <label class="field hidden" data-mode="time"><span class="field-label">Last done on <span class="opt">optional</span></span><input type="date" name="last_done_date" disabled></label>
+                <span class="field-hint span-2" style="margin-top:-8px">The last-done value is only used until a matching service record exists.</span>
+            </div>
+            <div class="form-grid">
+                <label class="field"><span class="field-label">Estimated cost <span class="opt">optional</span></span><span class="affix"><span class="affix-pre" data-cur>$</span><input type="number" name="estimated_cost" min="0" step="any" placeholder="0.00" data-money></span></label>
+            </div>
+            <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="4"></textarea></label>
+            <div class="form-section">
+                <div><div class="form-section-title">Links</div><div class="field-hint">Parts links, diagrams, manuals, or how-to videos</div></div>
+                <div class="links-edit" id="reminderLinks"></div>
+                <div><button type="button" class="btn btn--ghost btn--sm parts-add" onclick="addLinkRow('reminderLinks',null,true)">{{ i('plus') }}Add link</button></div>
+            </div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="closeModal('reminderModal')">Cancel</button><button type="submit" class="btn btn--primary" id="reminderSubmitBtn">Add reminder</button></div>
+    </form>
+</div>
+</div>

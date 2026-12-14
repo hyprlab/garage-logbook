@@ -1,0 +1,27 @@
+{% from "partials/macros.html" import i -%}
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+        <a class="brand" href="#dashboard"><img src="/static/garage-logbook_logo.png" alt=""><span class="wordmark">Garage Logbook</span></a>
+        <button class="iconbtn sidebar-close" onclick="toggleSidebar(false)" aria-label="Close menu">{{ i('close') }}</button>
+    </div>
+    <div class="sidebar-scroll">
+        <nav class="nav-primary" aria-label="Pages">
+            <a class="navitem" data-view="dashboard" href="#dashboard">{{ i('dashboard') }}<span>Dashboard</span></a>
+            <a class="navitem" data-view="garage" href="#garage">{{ i('garage') }}<span>My Garage</span><span class="count" id="navCarCount"></span></a>
+        </nav>
+        <div class="sidebar-label">
+            <span>Vehicles</span>
+            <button class="iconbtn iconbtn--sm perm-can_add_cars" onclick="openCarModal()" aria-label="Add vehicle" title="Add vehicle">{{ i('plus') }}</button>
+        </div>
+        <ul class="sidelist" id="sidebarCars"></ul>
+    </div>
+    <div class="sidebar-foot">
+        <button type="button" class="user" onclick="openSettings('account')" title="Account settings">
+            <span class="avatar" id="userAvatar"></span>
+            <span class="user-meta"><span class="user-name" id="userName"></span><span class="user-role" id="userRole"></span></span>
+        </button>
+        <button class="iconbtn" onclick="toggleTheme()" aria-label="Switch theme" title="Switch theme">{{ i('sun', 'icon-sun') }}{{ i('moon', 'icon-moon') }}</button>
+        <button class="iconbtn" onclick="openSettings()" aria-label="Settings" title="Settings">{{ i('settings') }}</button>
+        <button class="iconbtn" onclick="doLogout()" aria-label="Sign out" title="Sign out">{{ i('sign-out') }}</button>
+    </div>
+</aside>

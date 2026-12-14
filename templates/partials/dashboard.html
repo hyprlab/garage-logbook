@@ -1,0 +1,48 @@
+{% from "partials/macros.html" import i -%}
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view">
+            <div class="dash" id="dash">
+                <div class="panel kpis" id="kpis"></div>
+                <div class="dash-row dash-row--fill">
+                    <section class="panel panel--chart" aria-labelledby="spendTitle">
+                        <div class="panel-head">
+                            <div>
+                                <h2 class="section-title" id="spendTitle">Spending, last 12 months</h2>
+                                <div class="chart-sub" id="spendSub"></div>
+                            </div>
+                            <div class="chart-total" id="spendTotal"></div>
+                        </div>
+                        <div class="panel-body"><div class="chart" id="spendChart"></div></div>
+                    </section>
+                    <section class="panel" aria-labelledby="attnTitle" id="upcomingBlock">
+                        <div class="panel-head" style="padding-bottom:10px">
+                            <h2 class="section-title" id="attnTitle">Coming up</h2>
+                            <span class="section-sub" id="attnCount"></span>
+                        </div>
+                        <div class="attn" id="upcomingList"></div>
+                    </section>
+                </div>
+                <div class="dash-row">
+                    <section class="panel" aria-labelledby="recentTitle">
+                        <div class="panel-head" style="padding-bottom:6px"><h2 class="section-title" id="recentTitle">Recent service</h2></div>
+                        <div class="rtable" id="recentActivity"></div>
+                    </section>
+                    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+                        <section class="panel" aria-labelledby="typeTitle">
+                            <div class="panel-head"><h2 class="section-title" id="typeTitle">Spending by type</h2><span class="section-sub" id="typeRange"></span></div>
+                            <div class="panel-body" id="typeBreakdown"></div>
+                        </section>
+                        <section class="panel" aria-labelledby="vehTitle">
+                            <div class="panel-head" style="padding-bottom:6px"><h2 class="section-title" id="vehTitle">Vehicles</h2><a class="section-link" href="#garage">My Garage</a></div>
+                            <div id="dashVehicles"></div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+            <div class="empty empty--page" id="dashEmpty" hidden>
+                <img src="/static/garage-logbook_logo.png" alt="">
+                <h2 class="empty-title">Start your logbook</h2>
+                <p class="empty-text">Add a vehicle, then log each service, repair and upgrade against it. Totals, reminders and spending show up here as records come in.</p>
+                <button class="btn btn--primary perm-can_add_cars" onclick="openCarModal()">{{ i('plus') }}Add a vehicle</button>
+            </div>
+        </section>
