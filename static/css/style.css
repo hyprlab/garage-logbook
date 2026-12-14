@@ -885,6 +885,7 @@ html[data-theme="light"] .settings-nav { background: var(--raised); }
 .row-set-text { flex: 1; min-width: 0; }
 .row-set-title { display: block; font-size: 14px; font-weight: 580; }
 .row-set-sub { display: block; font-size: 12.5px; color: var(--faint); margin-top: 1px; }
+.row-set-select { width: auto; max-width: 55%; flex: 0 1 auto; }
 
 .theme-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; }
 .theme-opt { position: relative; }

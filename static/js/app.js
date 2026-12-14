@@ -2,7 +2,7 @@
 
 let currentCarId=null,currentView=null,maintSort='date_desc',carsCache=[],pendingRecordId=null;
 let lightboxImages=[],lightboxIndex=0;
-let userSettings={dashboard_range:'all',show_vehicles:true,show_records:true,show_cost:true,show_due:true,theme:'dark'};
+let userSettings={dashboard_range:'all',show_vehicles:true,show_records:true,show_cost:true,show_due:true,theme:'dark',currency:'USD',distance_unit:'mi'};
 const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can_delete_cars:'Delete vehicles',can_add_records:'Add records',can_edit_records:'Edit records',can_delete_records:'Delete records',can_import:'Import CSV',can_export:'Export records'};
 const RANGE_LABELS={all:'All time',year:'This year',month:'This month'};
 const TYPES=['Maintenance','Repair','Upgrade','Inspection'];
@@ -14,7 +14,7 @@ const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.addEventListener('DOMContentLoaded',()=>{
     applyPermVisibility();populateUserMenu();initMenus();
     document.querySelectorAll('[data-vendor-combo]').forEach(initVendorCombo);loadVendors();initPartsForm();initLinkLists();
-    loadSettings().then(()=>{applyTheme();syncRangeMenu();route();loadSidebarCars()});
+    loadSettings().then(()=>{applyTheme();applyUnits();syncRangeMenu();route();loadSidebarCars()});
     window.addEventListener('hashchange',route);
     if(CURRENT_USER.must_change_password)openModal('forceChangePwModal');
 });
@@ -25,9 +25,30 @@ function attr(s){return esc(s).replace(/"/g,'&quot;')}
 function formatDate(s,opts){if(!s)return'—';const d=new Date(s+(s.includes('T')?'':'T00:00:00'));return d.toLocaleDateString('en-US',opts||{year:'numeric',month:'short',day:'numeric'})}
 function shortDate(s){if(!s)return'—';const d=new Date(s+'T00:00:00'),now=new Date();return d.toLocaleDateString('en-US',d.getFullYear()===now.getFullYear()?{month:'short',day:'numeric'}:{year:'numeric',month:'short',day:'numeric'})}
 function n(v){return Number(v).toLocaleString('en-US')}
-function money(v,dec=2){return'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
-function moneySplit(v){const s=money(v),i=s.lastIndexOf('.');return i<0?s:`${s.slice(0,i)}<small>${s.slice(i)}</small>`}
-function moneyAxis(v){return v>=10000?'$'+Math.round(v/1000)+'K':v>=1000?'$'+(v/1000).toFixed(1).replace(/\.0$/,'')+'K':'$'+Math.round(v)}
+function money(v,dec=U.digits){return curFmt(dec).format(Number(v||0))}
+function moneySplit(v){const s=money(v),i=s.lastIndexOf('.');return i<0||!U.digits?s:`${s.slice(0,i)}<small>${s.slice(i)}</small>`}
+function moneyAxis(v){return new Intl.NumberFormat('en-US',{style:'currency',currency:U.cur,notation:'compact',minimumFractionDigits:0,maximumFractionDigits:v<1000?0:1}).format(v)}
+function moneyIn(v){return(+v).toFixed(U.digits)}
+
+// ————— Units: the user's currency and distance unit. Labels only: amounts
+// and odometer readings are stored as typed, never converted. —————
+const U={cur:'USD',digits:2,sym:'$',dist:'mi',fmts:{}};
+const DIST_WORDS={mi:'miles',km:'kilometers'};
+function curFmt(dec){return U.fmts[dec]||(U.fmts[dec]=new Intl.NumberFormat('en-US',{style:'currency',currency:U.cur,minimumFractionDigits:dec,maximumFractionDigits:dec}))}
+function distWord(cap){const w=DIST_WORDS[U.dist];return cap?w[0].toUpperCase()+w.slice(1):w}
+function dist(v){return`${n(v)} ${U.dist}`}
+function applyUnits(){
+    U.dist=userSettings.distance_unit==='km'?'km':'mi';U.cur=userSettings.currency||'USD';U.fmts={};
+    try{U.digits=new Intl.NumberFormat('en-US',{style:'currency',currency:U.cur}).resolvedOptions().maximumFractionDigits}catch(e){U.cur='USD';U.digits=2}
+    U.sym=curFmt(U.digits).formatToParts(0).find(p=>p.type==='currency').value;
+    document.querySelectorAll('[data-cur]').forEach(el=>{el.textContent=U.sym});
+    document.querySelectorAll('[data-dist]').forEach(el=>{el.textContent=distWord()});
+    document.querySelectorAll('[data-money]').forEach(el=>{el.placeholder=moneyIn(0)});
+}
+function setUnits(){
+    Object.assign(userSettings,{currency:$('settingCurrency').value,distance_unit:$('settingDistance').value});
+    applyUnits();saveSettings();route();
+}
 function plural(k,one,many){return`${n(k)} ${k===1?one:(many||one+'s')}`}
 function typeClass(t){return't-'+String(t||'maintenance').toLowerCase()}
 function debounce(fn,ms=300){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
@@ -105,6 +126,7 @@ function loadSettingsUI(){
     $('settingShowRecords').checked=userSettings.show_records!==false;
     $('settingShowCost').checked=userSettings.show_cost!==false;
     $('settingShowDue').checked=userSettings.show_due!==false;
+    $('settingCurrency').value=U.cur;$('settingDistance').value=U.dist;
     applyTheme();
 }
 const saveSettingsDebounced=debounce(()=>{
@@ -228,23 +250,23 @@ function reminderCountdown(r){
         const mo=Math.round(a/MONTH_DAYS);return{big:n(mo),lbl:mo===1?'month left':'months left'};
     }
     const rem=r.miles_remaining;if(rem==null)return{big:'—',lbl:'no starting point'};
-    if(rem<=0)return{big:n(Math.abs(rem)),lbl:'miles overdue'};
-    return{big:n(rem),lbl:'miles left'};
+    if(rem<=0)return{big:n(Math.abs(rem)),lbl:`${U.dist==='km'?'km':'miles'} overdue`};
+    return{big:n(rem),lbl:`${U.dist==='km'?'km':'miles'} left`};
 }
 function reminderShort(r){
     if(r.interval_type==='time'){const d=r.days_remaining;if(d==null)return'—';const a=Math.abs(d);return(a<60?plural(a,'day'):Math.round(a/MONTH_DAYS)+' mo')+(d<=0?' over':'')}
-    const m=r.miles_remaining;if(m==null)return'—';return n(Math.abs(m))+' mi'+(m<=0?' over':'');
+    const m=r.miles_remaining;if(m==null)return'—';return dist(Math.abs(m))+(m<=0?' over':'');
 }
 function reminderSub(r){
     if(r.interval_type==='time'){
         const mo=Number(r.interval_months)||0,every=`Every ${plural(mo,'month')}`;
         return r.next_due_date?`${every}, next on ${formatDate(r.next_due_date)}`:`${every}. Log a matching record or set a last-done date.`;
     }
-    const every=`Every ${n(r.interval_miles)} mi`;
-    return r.next_due_odometer!=null?`${every}, next at ${n(r.next_due_odometer)} mi`:`${every}. Log a matching record or set a last-done mileage.`;
+    const every=`Every ${dist(r.interval_miles)}`;
+    return r.next_due_odometer!=null?`${every}, next at ${dist(r.next_due_odometer)}`:`${every}. Log a matching record or set a last-done mileage.`;
 }
-// A reminder's estimated cost, in whole dollars when it has no cents.
-function reminderEstimate(r){const v=r.estimated_cost;return v==null?'':`Est. ${money(v,Number.isInteger(+v)?0:2)}`}
+// A reminder's estimated cost, in whole units when it has no cents.
+function reminderEstimate(r){const v=r.estimated_cost;return v==null?'':`Est. ${money(v,Number.isInteger(+v)?0:U.digits)}`}
 function meter(r){const f=r.remaining_fraction;if(f==null)return'';const pct=Math.max(2,Math.min(100,Math.round((1-f)*100)));return`<div class="meter"><span style="width:${pct}%"></span></div>`}
 
 // ————— Dashboard —————
@@ -321,11 +343,11 @@ function renderUpcoming(up){
     const over=up.overdue||0,soon=up.due_soon||0;
     // What the overdue and due-soon work is estimated to cost, when any of it has an estimate.
     const due=all.filter(r=>r.status==='overdue'||r.status==='due_soon'),est=due.reduce((a,r)=>a+(+r.estimated_cost||0),0);
-    const foot=due.some(r=>r.estimated_cost!=null)?`<div class="attn-foot"><span>Estimated for overdue and due soon</span><b>${money(est,Number.isInteger(est)?0:2)}</b></div>`:'';
+    const foot=due.some(r=>r.estimated_cost!=null)?`<div class="attn-foot"><span>Estimated for overdue and due soon</span><b>${money(est,Number.isInteger(est)?0:U.digits)}</b></div>`:'';
     $('attnCount').textContent=all.length?(over||soon?[over&&`${n(over)} overdue`,soon&&`${n(soon)} due soon`].filter(Boolean).join(', '):`${plural(all.length,'reminder')}`):'';
     $('upcomingList').innerHTML=list.length?list.map(r=>{const{big,lbl}=reminderCountdown(r);
         return`<button class="attn-item s-${r.status}" onclick="go('car/${r.car_id}')"><span class="dot"></span><span class="attn-title">${esc(r.title)}</span><span class="attn-val">${big}</span><span class="attn-car">${esc(r.car_name)}${r.estimated_cost!=null?` · ${reminderEstimate(r)}`:''}</span><span class="attn-lbl">${lbl}</span></button>`}).join('')+foot
-        :`<div class="empty"><p class="empty-title">Nothing coming up</p><p class="empty-text">Add a reminder on a vehicle's page, such as an oil change every 5,000 miles, and it counts down here.</p></div>`;
+        :`<div class="empty"><p class="empty-title">Nothing coming up</p><p class="empty-text">Add a reminder on a vehicle's page, such as an oil change every ${U.dist==='km'?'10,000 kilometers':'5,000 miles'}, and it counts down here.</p></div>`;
 }
 // Rows on a vehicle's page can be ticked for export, when the user may export.
 const canSelect=()=>hasPerm('can_export');
@@ -338,7 +360,7 @@ function recordRow(e,showCar){
         <span class="r-date">${shortDate(e.service_date)}</span>
         <span class="r-main"><span class="r-title">${esc(e.title)}${att?`<span class="r-attach" title="${plural(att,'attachment')}">${ic('paperclip')}${att}</span>`:''}</span><span class="r-sub">${showCar?esc(`${e.year} ${e.make} ${e.model}`):esc(e.parts_vendor||'No vendor')}</span></span>
         <span class="r-type tag ${typeClass(e.maintenance_type)}"><i class="dot"></i>${esc(e.maintenance_type)}</span>
-        <span class="r-num r-odo">${e.odometer?n(e.odometer)+' mi':'—'}</span>
+        <span class="r-num r-odo">${e.odometer?dist(e.odometer):'—'}</span>
         <span class="r-num r-cost">${e.cost!=null&&e.cost!==''?money(e.cost):'—'}</span>
     ${sel?'</div>':'</button>'}`;
 }
@@ -357,7 +379,7 @@ function renderTypes(rows,range){
 }
 function renderDashVehicles(cars){
     $('dashVehicles').innerHTML=cars.map(c=>{const r=(c.reminders||[])[0];
-        return`<a class="vrow" href="#car/${c.id}"><span class="vrow-thumb">${carThumb(c)}</span><span class="vrow-main"><span class="vrow-name">${esc(carName(c))}</span><span class="vrow-sub">${c.latest_odometer?n(c.latest_odometer)+' mi':'No mileage yet'}</span></span>${r?`<span class="vrow-next s-${r.status}"><span class="vrow-next-v">${reminderShort(r)}</span><span class="vrow-next-l">${esc(r.title)}</span></span>`:`<span class="vrow-next"><span class="vrow-next-l">No reminders</span></span>`}</a>`}).join('');
+        return`<a class="vrow" href="#car/${c.id}"><span class="vrow-thumb">${carThumb(c)}</span><span class="vrow-main"><span class="vrow-name">${esc(carName(c))}</span><span class="vrow-sub">${c.latest_odometer?dist(c.latest_odometer):'No mileage yet'}</span></span>${r?`<span class="vrow-next s-${r.status}"><span class="vrow-next-v">${reminderShort(r)}</span><span class="vrow-next-l">${esc(r.title)}</span></span>`:`<span class="vrow-next"><span class="vrow-next-l">No reminders</span></span>`}</a>`}).join('');
 }
 async function goToMaintRecord(carId,maintId){pendingRecordId=maintId;go('car/'+carId)}
 
@@ -379,7 +401,7 @@ async function loadCars(){
             <div class="bay-body">
                 <div><h3 class="bay-name">${esc(carName(car))}</h3>${isAdmin&&car.owner_name?`<p class="bay-owner">${esc(car.owner_name)}</p>`:''}</div>
                 <div class="bay-stats">
-                    <div><div class="bay-stat-v">${car.latest_odometer?n(car.latest_odometer):'—'}</div><div class="bay-stat-l">Miles</div></div>
+                    <div><div class="bay-stat-v">${car.latest_odometer?n(car.latest_odometer):'—'}</div><div class="bay-stat-l">${distWord(true)}</div></div>
                     <div><div class="bay-stat-v">${n(car.maintenance_count)}</div><div class="bay-stat-l">Records</div></div>
                     <div><div class="bay-stat-v">${money(car.total_cost,0)}</div><div class="bay-stat-l">Spent</div></div>
                 </div>
@@ -446,7 +468,7 @@ function renderCarStats(entries){
     const el=$('carStats');if(!el)return;
     const odo=Math.max(0,...entries.map(e=>+e.odometer||0)),spent=entries.reduce((a,e)=>a+(+e.cost||0),0);
     const last=entries.map(e=>e.service_date).sort().pop();
-    el.innerHTML=`<div class="kpi"><span class="kpi-label">Odometer</span><span class="kpi-value">${odo?n(odo):'—'}</span><span class="kpi-note">${odo?'Miles':'No mileage logged'}</span></div>
+    el.innerHTML=`<div class="kpi"><span class="kpi-label">Odometer</span><span class="kpi-value">${odo?n(odo):'—'}</span><span class="kpi-note">${odo?distWord(true):'No mileage logged'}</span></div>
         <div class="kpi"><span class="kpi-label">Records</span><span class="kpi-value">${n(entries.length)}</span><span class="kpi-note">${last?'Last on '+formatDate(last):'None yet'}</span></div>
         <div class="kpi"><span class="kpi-label">Spent</span><span class="kpi-value">${moneySplit(spent)}</span><span class="kpi-note">All time</span></div>
         <div class="kpi"><span class="kpi-label">Average</span><span class="kpi-value">${entries.length?money(spent/entries.length,0):'—'}</span><span class="kpi-note">Per record</span></div>`;
@@ -536,7 +558,7 @@ function renderRecordView(e){
             <div class="detail-type ${typeClass(e.maintenance_type)}"><i class="dot"></i>${esc(e.maintenance_type)}${car?`<span class="detail-car">${esc(carName(car))}</span>`:''}</div>
             <h3 class="record-title">${esc(e.title)}</h3>
         </div>
-        <div class="detail-grid">${cell('Date',formatDate(e.service_date))}${cell('Odometer',e.odometer?n(e.odometer)+' mi':'—')}${cell('Cost',e.cost!=null&&e.cost!==''?money(e.cost):'—')}${cell('Vendor',esc(e.parts_vendor)||'—')}</div>
+        <div class="detail-grid">${cell('Date',formatDate(e.service_date))}${cell('Odometer',e.odometer?dist(e.odometer):'—')}${cell('Cost',e.cost!=null&&e.cost!==''?money(e.cost):'—')}${cell('Vendor',esc(e.parts_vendor)||'—')}</div>
         ${partsTable(e)}
         ${e.notes?`<section><h4 class="detail-label">Notes</h4><p class="detail-notes">${esc(e.notes)}</p></section>`:''}
         ${(e.links||[]).length?`<section><h4 class="detail-label">Links <span class="detail-count">${e.links.length}</span></h4><div class="link-list">${e.links.map(linkItem).join('')}</div></section>`:''}
@@ -610,7 +632,7 @@ async function openRecordPanel(rec){
     if(editing){
         f.title.value=rec.title;f.service_date.value=rec.service_date;f.odometer.value=rec.odometer??'';
         f.parts_vendor.value=rec.parts_vendor||'';f.cost.value=rec.cost??'';f.notes.value=rec.notes||'';
-        const amt=v=>v!=null&&v!==''?(+v).toFixed(2):'';['labor','shipping','tax'].forEach(k=>f[k].value=amt(rec[k]));
+        const amt=v=>v!=null&&v!==''?moneyIn(v):'';['labor','shipping','tax'].forEach(k=>f[k].value=amt(rec[k]));
         const ty=f.querySelector(`[name="maintenance_type"][value="${rec.maintenance_type}"]`);if(ty)ty.checked=true;
         $('maintResetBlock').classList.add('hidden');maintResetReminders=[];
     }else{
@@ -665,7 +687,7 @@ function addPartRow(p,focus){
     list.insertAdjacentHTML('beforeend',`<div class="part-row">
         <input type="text" class="input" data-k="name" maxlength="200" placeholder="Part" aria-label="Part" autocomplete="off" value="${attr(p?p.name:'')}">
         <div class="combo"><input type="text" class="input" data-k="vendor" maxlength="100" placeholder="Vendor" aria-label="Vendor" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" value="${attr(vendor)}"><div class="combo-menu" role="listbox"></div></div>
-        <span class="affix"><span class="affix-pre">$</span><input type="number" data-k="cost" min="0" step="0.01" placeholder="0.00" aria-label="Cost" value="${p&&p.cost!=null?(+p.cost).toFixed(2):''}"></span>
+        <span class="affix"><span class="affix-pre" data-cur>${esc(U.sym)}</span><input type="number" data-k="cost" min="0" step="any" placeholder="${moneyIn(0)}" data-money aria-label="Cost" value="${p&&p.cost!=null?moneyIn(p.cost):''}"></span>
         <button type="button" class="iconbtn iconbtn--sm iconbtn--danger" onclick="removePartRow(this)" aria-label="Remove part" title="Remove part">${ic('close')}</button>
     </div>`);
     const row=list.lastElementChild;initVendorCombo(row.querySelector('[data-k="vendor"]'));
@@ -698,7 +720,7 @@ function updatePartsTotals(){
     const total=sub+COST_LINES.reduce((a,k)=>a+(+f[k].value||0),0);
     $('partsCols').hidden=!rows;$('partsSubtotalRow').hidden=!rows;
     $('partsSubtotal').textContent=money(sub);$('partsTotal').textContent=money(total);
-    if(costItemized())f.cost.value=parts.length||COST_LINES.some(k=>f[k].value!=='')?total.toFixed(2):'';
+    if(costItemized())f.cost.value=parts.length||COST_LINES.some(k=>f[k].value!=='')?moneyIn(total):'';
 }
 function initPartsForm(){
     const list=$('partsList'),f=$('recordForm');
@@ -729,7 +751,7 @@ function renderMaintResetOptions(){
     const ticked=new Set([...list.querySelectorAll('input:checked')].map(i=>i.value));
     list.innerHTML=maintResetReminders.map(r=>{
         const time=r.interval_type==='time',val=time?sd:odo;
-        const to=val?(time?`from ${formatDate(val)}`:`from ${n(val)} mi`):(time?'Set a service date first':'Enter an odometer first');
+        const to=val?(time?`from ${formatDate(val)}`:`from ${dist(val)}`):(time?'Set a service date first':'Enter an odometer first');
         return`<label class="reset-row${val?'':' disabled'}"><input type="checkbox" name="reset_reminders" value="${r.id}"${val?'':' disabled'}${val&&ticked.has(String(r.id))?' checked':''}><span class="reset-name">${esc(r.title)}</span><span class="reset-to">${to}</span></label>`;
     }).join('');
 }
@@ -808,7 +830,7 @@ async function loadReminders(){
             ${meter(r)}
             <div class="rem-actions">${hasPerm('can_edit_records')?`<button class="iconbtn iconbtn--sm" title="Edit reminder" aria-label="Edit reminder" data-rem='${attr(JSON.stringify(r))}' onclick="openReminderModal(JSON.parse(this.dataset.rem))">${ic('edit')}</button>`:''}${hasPerm('can_delete_records')?`<button class="iconbtn iconbtn--sm iconbtn--danger" title="Delete reminder" aria-label="Delete reminder" onclick="deleteReminder(${r.id})">${ic('delete')}</button>`:''}</div>
         </div>`}).join('')
-        :`<div class="empty"><p class="empty-title">No reminders</p><p class="empty-text">Count down to the next service by mileage, like every 5,000 miles, or by time, like every 24 months.</p></div>`;
+        :`<div class="empty"><p class="empty-title">No reminders</p><p class="empty-text">Count down to the next service by mileage, like every ${U.dist==='km'?'10,000 kilometers':'5,000 miles'}, or by time, like every 24 months.</p></div>`;
 }
 // Fields for the inactive mode are disabled so they neither block validation
 // while hidden nor get posted; on an edit that leaves their stored values alone.
@@ -827,7 +849,7 @@ function openReminderModal(r){
     $('reminderModalTitle').textContent=r?'Edit reminder':'Add reminder';$('reminderSubmitBtn').textContent=r?'Save changes':'Add reminder';
     if(r){f.title.value=r.title;f.interval_miles.value=r.interval_miles||'';f.interval_months.value=r.interval_months||'';
         f.last_done_odometer.value=r.last_done_odometer==null?'':r.last_done_odometer;f.last_done_date.value=r.last_done_date||'';f.notes.value=r.notes||'';
-        f.estimated_cost.value=r.estimated_cost!=null?(+r.estimated_cost).toFixed(2):''}
+        f.estimated_cost.value=r.estimated_cost!=null?moneyIn(r.estimated_cost):''}
     $('reminderLinks').innerHTML='';(r&&r.links||[]).forEach(l=>addLinkRow('reminderLinks',l));
     setReminderMode(!!r&&r.interval_type==='time');
     openModal('reminderModal');setTimeout(()=>f.title.focus(),60);
@@ -1077,7 +1099,7 @@ function buildMappingUI(){
     $('mappingGrid').innerHTML=fields.map(f=>{const opts=csvHeaders.map(h=>`<option value="${attr(h)}" ${isAutoMatch(h,f.key)?'selected':''}>${esc(h)}</option>`).join('');
         return`<div class="mapping-row"><div class="mapping-field-label"><span>${f.label}${f.required?' <span class="req">*</span>':''}</span><span class="field-hint">${f.hint}</span></div><div class="mapping-arrow">${ic('arrow')}</div><div class="field"><select class="mapping-select" data-field="${f.key}"><option value="">Skip</option>${opts}</select></div></div>`}).join('');
 }
-function isAutoMatch(h,k){const nn=h.toLowerCase().replace(/[_\-\s]+/g,'');const m={title:['title','name','description','summary'],maintenance_type:['type','maintenancetype','category'],service_date:['date','servicedate'],odometer:['odometer','mileage','miles','odo'],parts_vendor:['vendor','partsvendor','supplier','shop'],cost:['cost','price','amount','total'],notes:['notes','comment','comments','memo']};return(m[k]||[]).some(x=>nn===x||nn.includes(x))}
+function isAutoMatch(h,k){const nn=h.toLowerCase().replace(/[_\-\s]+/g,'');const m={title:['title','name','description','summary'],maintenance_type:['type','maintenancetype','category'],service_date:['date','servicedate'],odometer:['odometer','mileage','miles','kilometers','km','odo'],parts_vendor:['vendor','partsvendor','supplier','shop'],cost:['cost','price','amount','total'],notes:['notes','comment','comments','memo']};return(m[k]||[]).some(x=>nn===x||nn.includes(x))}
 function getMapping(){const m={};document.querySelectorAll('.mapping-select').forEach(s=>{if(s.value)m[s.value]=s.dataset.field});return m}
 async function importRunDryRun(){
     const m=getMapping(),mv=Object.values(m);

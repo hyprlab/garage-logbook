@@ -6,7 +6,7 @@
 {%- macro facts(r) -%}
 <table class="facts"><tr>
     <td><span class="l">Date</span><span class="v">{{ r.service_date|day }}</span></td>
-    <td><span class="l">Odometer</span><span class="v">{% if r.odometer %}{{ r.odometer|num }} mi{% else %}—{% endif %}</span></td>
+    <td><span class="l">Odometer</span><span class="v">{% if r.odometer %}{{ r.odometer|num }} {{ dist }}{% else %}—{% endif %}</span></td>
     <td><span class="l">Cost</span><span class="v">{{ r.cost|money }}</span></td>
     <td><span class="l">Vendor</span><span class="v">{{ r.parts_vendor or '—' }}</span></td>
 </tr></table>
@@ -225,7 +225,7 @@ table.parts--sums { width: calc(32% + 0.9in); margin-left: auto; }
     <td><span class="l">Records</span><span class="v">{{ records|length }}</span><span class="n">in this export</span></td>
     <td><span class="l">Spent</span><span class="v">{{ total_cost|money }}</span><span class="n">across these records</span></td>
     <td><span class="l">Period</span><span class="v small">{% if first_date and first_date[:7] != last_date[:7] %}{{ first_date|day('month') }} to {{ last_date|day('month') }}{% else %}{{ last_date|day }}{% endif %}</span><span class="n">first to latest service</span></td>
-    <td><span class="l">Odometer</span><span class="v">{% if max_odo %}{{ max_odo|num }}{% else %}—{% endif %}</span><span class="n">{% if max_odo %}miles, highest recorded{% else %}no mileage recorded{% endif %}</span></td>
+    <td><span class="l">Odometer</span><span class="v">{% if max_odo %}{{ max_odo|num }}{% else %}—{% endif %}</span><span class="n">{% if max_odo %}{{ dist_word }}, highest recorded{% else %}no mileage recorded{% endif %}</span></td>
 </tr></table>
 
 {% if total_cost > 0 %}
@@ -242,7 +242,7 @@ table.parts--sums { width: calc(32% + 0.9in); margin-left: auto; }
         <td class="date">{{ r.service_date|day }}</td>
         <td><span class="title">{{ r.title }}</span>{% if r in detailed %}<a class="pref" href="#r{{ r.id }}"></a>{% endif %}<span class="sub">{{ r.parts_vendor or 'No vendor' }}</span></td>
         <td>{{ type_tag(r.maintenance_type) }}</td>
-        <td class="r">{% if r.odometer %}{{ r.odometer|num }} mi{% else %}—{% endif %}</td>
+        <td class="r">{% if r.odometer %}{{ r.odometer|num }} {{ dist }}{% else %}—{% endif %}</td>
         <td class="r cost">{{ r.cost|money }}</td>
     </tr>
     {% endfor %}

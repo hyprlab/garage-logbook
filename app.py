@@ -25,6 +25,7 @@ from functools import wraps
 from flask import (Flask, render_template, request, jsonify,
                    redirect, url_for, session, g, Response, send_from_directory, send_file,
                    has_request_context)
+from jinja2 import pass_context
 
 APP_VERSION = '1.5.0'
 
@@ -43,6 +44,42 @@ DATABASE = os.environ.get('DATABASE_PATH', os.path.join(os.path.dirname(os.path.
 DEFAULT_PERMS = {'can_add_cars':True,'can_edit_cars':True,'can_delete_cars':True,
                  'can_add_records':True,'can_edit_records':True,'can_delete_records':True,
                  'can_import':False,'can_export':True}
+
+# ── Units ──────────────────────────────────────────────
+# Each user picks the currency and the distance unit the app shows. They are
+# labels only: amounts and odometer readings are stored as typed and never
+# converted, so changing either relabels what is already there.
+DISTANCE_UNITS = {'mi': 'miles', 'km': 'kilometers'}
+
+def _currencies():
+    """Every currency that is legal tender somewhere today, as (code, name)
+    sorted by name, from the Unicode CLDR data Babel ships."""
+    from babel import Locale
+    from babel.numbers import get_territory_currencies, get_currency_name
+    codes = {'USD'}
+    for t in Locale('en', 'US').territories:
+        try: codes.update(get_territory_currencies(t, date.today(), tender=True))
+        except Exception: pass
+    return sorted(((c, get_currency_name(c, locale='en_US')) for c in codes), key=lambda c: c[1].lower())
+
+CURRENCIES = _currencies()
+CURRENCY_CODES = {c for c, _ in CURRENCIES}
+
+def user_units(conn, uid):
+    """(currency code, distance unit) from a user's settings, defaulting to
+    US dollars and miles."""
+    row = conn.execute('SELECT settings FROM user_settings WHERE user_id=?', (uid,)).fetchone()
+    try: s = json.loads(row['settings']) if row else {}
+    except (ValueError, TypeError): s = {}
+    cur, du = s.get('currency'), s.get('distance_unit')
+    return (cur if cur in CURRENCY_CODES else 'USD'), (du if du in DISTANCE_UNITS else 'mi')
+
+def format_money(v, code='USD'):
+    """$1,234.56, ¥1,235, CHF 1,234.50: the browser's en-US currency format."""
+    from babel.numbers import get_currency_symbol, get_currency_precision
+    sym, dec = get_currency_symbol(code, locale='en_US'), get_currency_precision(code)
+    gap = '\u00a0' if sym[-1:].isalpha() else ''
+    return f'{sym}{gap}{float(v):,.{dec}f}'
 
 def allowed_file(fn):
     return '.' in fn and fn.rsplit('.',1)[1].lower() in ALLOWED_EXTENSIONS
@@ -622,7 +659,8 @@ def index():
     try: theme = json.loads(row['settings']).get('theme', 'dark') if row else 'dark'
     except (ValueError, TypeError): theme = 'dark'
     if theme not in ('dark', 'light', 'system'): theme = 'dark'
-    return render_template('index.html', user=g.user, version=APP_VERSION, perms=perms, theme_pref=theme)
+    return render_template('index.html', user=g.user, version=APP_VERSION, perms=perms, theme_pref=theme,
+                           currencies=CURRENCIES)
 
 @app.route('/api/version')
 def api_version():
@@ -727,16 +765,21 @@ def get_settings():
     conn = get_db()
     row = conn.execute('SELECT settings FROM user_settings WHERE user_id=?',(g.user['id'],)).fetchone()
     conn.close()
-    defaults = {'dashboard_range':'all','show_vehicles':True,'show_records':True,'show_cost':True,'show_due':True,'theme':'dark'}
+    defaults = {'dashboard_range':'all','show_vehicles':True,'show_records':True,'show_cost':True,'show_due':True,'theme':'dark',
+                'currency':'USD','distance_unit':'mi'}
     if row:
         saved = json.loads(row['settings'])
         defaults.update(saved)
+    if defaults['currency'] not in CURRENCY_CODES: defaults['currency'] = 'USD'
+    if defaults['distance_unit'] not in DISTANCE_UNITS: defaults['distance_unit'] = 'mi'
     return jsonify(defaults)
 
 @app.route('/api/settings', methods=['PUT'])
 @login_required
 def save_settings():
     data = request.get_json() or {}
+    if 'currency' in data and data['currency'] not in CURRENCY_CODES: return jsonify({'error':'Unknown currency'}), 400
+    if 'distance_unit' in data and data['distance_unit'] not in DISTANCE_UNITS: return jsonify({'error':'Unknown distance unit'}), 400
     conn = get_db()
     s = json.dumps(data)
     existing = conn.execute('SELECT user_id FROM user_settings WHERE user_id=?',(g.user['id'],)).fetchone()
@@ -1023,10 +1066,13 @@ def delete_car(cid):
 PARTS_MAX = 100
 
 def parse_money(raw, label):
-    """(value, error) for an optional amount: None when blank."""
-    raw = str(raw if raw is not None else '').strip().replace('$', '').replace(',', '')
+    """(value, error) for an optional amount: None when blank. A currency
+    sign, spaces and thousands commas are ignored. Three decimals, for the
+    dinars and rials that use them."""
+    raw = ''.join(ch for ch in str(raw if raw is not None else '')
+                  if ch != ',' and not ch.isspace() and unicodedata.category(ch) != 'Sc')
     if not raw: return None, None
-    try: v = round(float(raw), 2)
+    try: v = round(float(raw), 3)
     except ValueError: return None, f'{label} must be a number.'
     if v != v or v in (float('inf'), float('-inf')): return None, f'{label} must be a number.'
     if v < 0: return None, f'{label} cannot be negative.'
@@ -1065,7 +1111,7 @@ def itemized(parts, extras):
     return bool(parts) or any(extras[k] is not None for k in COST_PARTS)
 
 def parts_total(parts, extras):
-    return round(sum(p['cost'] or 0 for p in parts) + sum(extras[k] or 0 for k in COST_PARTS), 2)
+    return round(sum(p['cost'] or 0 for p in parts) + sum(extras[k] or 0 for k in COST_PARTS), 3)
 
 def save_parts(conn, mid, parts):
     conn.execute('DELETE FROM maintenance_parts WHERE maintenance_id=?', (mid,))
@@ -1412,8 +1458,9 @@ def export_csv(cid):
 # One record becomes a record sheet; several become a history with a table of
 # every record and a page of detail for each that has notes, parts, photos or receipts.
 @app.template_filter('money')
-def fmt_money(v):
-    return '—' if v is None or v == '' else f'${float(v):,.2f}'
+@pass_context
+def fmt_money(ctx, v):
+    return '—' if v is None or v == '' else format_money(v, ctx.get('currency', 'USD'))
 
 @app.template_filter('num')
 def fmt_num(v):
@@ -1488,7 +1535,8 @@ def pdf_render(car, records, font_config=None):
     car_photo = None
     if car.get('image') and os.path.exists(os.path.join(uploads, 'cars', car['image'])):
         car_photo = 'file://' + os.path.join(uploads, 'cars', car['image'])
-    html = render_template('pdf.html', car=car, car_name=f"{car['year']} {car['make']} {car['model']}",
+    conn = get_db(); currency, dist = user_units(conn, g.user['id']); conn.close()
+    html = render_template('pdf.html', currency=currency, dist=dist, dist_word=DISTANCE_UNITS[dist], car=car, car_name=f"{car['year']} {car['make']} {car['model']}",
         car_photo=car_photo, owner=car['owner'], records=records, single=len(records) == 1,
         detailed=[r for r in records if r['notes'] or itemized(r['parts'], r) or r['links'] or r['photos'] or r['documents']],
         total_cost=sum(r['cost'] or 0 for r in records),
@@ -1920,7 +1968,7 @@ def csv_preview():
         if 'cost' in field_map:
             rc = re.sub(r'[^\d.]','',row.get(field_map['cost'],'').strip())
             if rc:
-                try: rec['cost']=round(float(rc),2)
+                try: rec['cost']=round(float(rc),3)
                 except: errs.append('Bad cost'); rec['cost']=None
             else: rec['cost']=None
         else: rec['cost']=None
