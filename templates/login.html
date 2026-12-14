@@ -43,6 +43,7 @@ function renderTurnstile(){
         callback:()=>{const e=document.getElementById('loginError');if(e.dataset.check)e.textContent='',delete e.dataset.check}});
 }
 const turnstileToken=()=>TURNSTILE_KEY&&window.turnstile&&turnstileId!==null?turnstile.getResponse(turnstileId)||'':'';
+const resetTurnstile=()=>{if(TURNSTILE_KEY&&window.turnstile)turnstile.reset(turnstileId)};
 async function doLogin(e){
     e.preventDefault();
     const btn=document.getElementById('loginBtn'),err=document.getElementById('loginError');
@@ -54,7 +55,7 @@ async function doLogin(e){
     try{
         const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,turnstile:token})});
         const d=await r.json();
-        if(!r.ok){if(TURNSTILE_KEY&&window.turnstile)turnstile.reset(turnstileId);throw new Error(d.error)}   // a token passes once
+        if(!r.ok){resetTurnstile();throw new Error(d.error)}   // a token passes once
         if(d.must_change_password){tempOldPw=p;document.getElementById('loginPanel').hidden=true;document.getElementById('pwChangePanel').hidden=false;document.getElementById('authLead').textContent='Choose your own password to finish setting up';document.getElementById('newPwFirst').focus()}
         else window.location.href='/';
     }catch(x){err.textContent=x.message}finally{btn.disabled=false;btn.textContent='Sign in'}
