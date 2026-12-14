@@ -1,59 +1,8 @@
-# Contributing
+# Releasing
 
-The conventions anyone editing this repository follows, human or AI. Bug
-reports, ideas and pull requests are all welcome, and a clear bug report is
-often as useful as a patch.
-
-## Setting up
-
-```sh
-git config core.hooksPath tools/git-hooks     # once per clone or worktree
-docker compose up -d --build                  # http://localhost:5000
-```
-
-The hooks enforce the commit rules below. Without `core.hooksPath` they
-silently do nothing, so set it in every clone and every worktree.
-
-## Commits
-
-**The history is the maintainer's.** Commits carry no AI tool attribution: no
-`Co-Authored-By:` line for Claude or any other assistant, no "Generated with"
-footer, no session line, in a commit, a tag message, a pull request body or a
-release body. The [AI notice](README.md#ai-notice) declares how the project is
-built, once, for the whole repository. One stray trailer puts the tool on
-GitHub's Contributors panel, and removing it again means rewriting history.
-
-A `Co-Authored-By:` trailer is still how a **person** is credited, with the
-GitHub noreply address that resolves to their profile (see [Credit](#credit)).
-
-Subjects follow [Conventional Commits](https://www.conventionalcommits.org):
-`type(area): summary`, lower case after the colon, imperative, no full stop,
-72 characters at most and ideally nearer 50.
-
-- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `build`, `ci`, `test`,
-  `style`, `chore`, `revert`. A `!` after the type (`feat(db)!:`) marks a
-  breaking change. The type is not decoration: `tools/next-version.sh` reads
-  it to decide the next version.
-- The area is where the change lives: `auth`, `vehicles`, `records`,
-  `reminders`, `dashboard`, `import`, `settings`, `users`, `ui`, `db`,
-  `docker`, `release`. Leave it out only when there is no single place.
-- An issue number goes at the end: `fix(records): keep photos on edit (#12)`.
-- Releases: `chore(release): 0.4.0`.
-
-The body is optional and short: why the change exists, never what the diff
-already says. Past 100 words the detail belongs in the README or the
-changelog, or the commit wants splitting. **Each body paragraph is one line,
-not wrapped:** GitHub keeps every line break in a body, so text wrapped at 72
-breaks a second time on a phone. Write it with `git commit -F -` and a heredoc.
-
-No em dashes in commit messages: a colon, a comma or a full stop replaces
-them.
-
-`tools/git-hooks/commit-msg` refuses the attribution lines, em dashes, a
-subject without a type, and an overlong subject or body. `pre-push` refuses to
-publish any commit or tag carrying attribution. `pre-commit` refuses
-`CLAUDE.md` and `.claude/`, which are local only: listed in
-`.git/info/exclude`, never committed.
+How Garage Logbook versions, channels and releases work. The commit rules the
+version is read from are in [CONTRIBUTING.md](CONTRIBUTING.md#commits), and
+what users choose between is in [INSTALLING.md](INSTALLING.md#release-channels).
 
 ## Versions
 
@@ -79,9 +28,7 @@ maintainer decides; a mismatch has to be a decision, not an accident. A
 release with no features is a patch. A version never counts backwards, and a
 released version is never reused.
 
-## Releasing
-
-### Channels and cadence
+## Channels and cadence
 
 | | Branch | Version | Docker tags | GitHub release |
 | --- | --- | --- | --- | --- |
@@ -91,7 +38,7 @@ released version is never reused.
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release |
 
 1. **Work lands on `main`.** Every user-visible change adds a line to the
-   "## Unreleased" section of [CHANGELOG.md](CHANGELOG.md), written from the
+   "## Unreleased" section of [CHANGELOG.md](../CHANGELOG.md), written from the
    user's side, under the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
    headings: `### Added` for features, `### Changed`, `### Fixed`.
 2. **Beta is the gate, not a copy.** "Ship it to beta" merges `main` into
@@ -108,14 +55,16 @@ released version is never reused.
    `0.(N+1).0-beta.1`, cut from main when asked.
 6. **A bare "ship" or "ship it" is ambiguous.** Ask: beta or stable?
 
-### Before any release
+## Before any release
 
 - The changelog's "Unreleased" section holds every user-visible change.
+- `python3 tools/check-docs.py` passes ([Documentation](CONTRIBUTING.md#documentation)).
+  `prepare-release.sh` runs it and stops if it fails.
 - `tools/next-version.sh --why` agrees with the version (see [Versions](#versions)).
 - `git log origin/main..main --format=%B | grep -iE 'anthropic|claude'`
   prints nothing. The `pre-push` hook checks the same thing.
 
-### Ship it to beta
+## Ship it to beta
 
 ```sh
 tools/prepare-release.sh beta          # version from next-version.sh beta
@@ -131,7 +80,7 @@ merges `main`, moves main's "Unreleased" entries under the beta's version, sets
 the version, commits `chore(release): X.Y.0-beta.K`, tags it and stops.
 `--prerelease` always, so `releases/latest` keeps pointing at stable.
 
-### Ship it to stable
+## Ship it to stable
 
 ```sh
 tools/prepare-release.sh stable        # version from next-version.sh
@@ -142,12 +91,12 @@ tools/publish-image.sh X.Y.Z
 ```
 
 `prepare-release.sh stable` moves the "Unreleased" entries under the version,
-sets it in `app.py`, `Dockerfile` and `README.md`, commits
+sets it in `app.py` and the `Dockerfile`, commits
 `chore(release): X.Y.Z`, tags `vX.Y.Z` and stops. Push `main` before the tag,
 so the tag never points at a commit main doesn't have. Then reply to and
 close the issues the release fixes, and trim the Releases page (below).
 
-### Urgent patches
+## Urgent patches
 
 1. Fix it on `main` first, in its own commit, so it cherry-picks cleanly.
 2. Cut the branch lazily, from the last release tag, never from main:
@@ -159,13 +108,14 @@ close the issues the release fixes, and trim the Releases page (below).
 6. Ship a beta from main alongside, so beta never lacks a fix stable has.
 7. Never delete a `stable-X.Y` branch: patch commits may exist only there.
 
-### Release notes
+## Release notes
 
 The release title is the version and nothing else: `vX.Y.Z`. The body starts
 from `tools/release-notes.sh`, which takes the version's CHANGELOG.md section
-under the release headings (Added becomes New features, Fixed becomes Fixes) and adds the compare link. Before `gh release create`,
-shorten every line to a few words and its issue; the changelog keeps its full
-sentences.
+under the release headings (Added becomes New features, Changed becomes
+Changes, Fixed becomes Fixes) and adds the compare link. Before
+`gh release create`, shorten every line to a few words and its issue; the
+changelog keeps its full sentences.
 
 ```
 ### New features:
@@ -192,52 +142,9 @@ sentences.
 - An `@` only for people whose code, art or translation is in the release.
 - Never hand the whole changelog to `gh release create`.
 
-### The Releases page
+## The Releases page
 
 Keep it short: the newest release of each `X.Y` line, plus the current beta.
 Delete a superseded release and its tag only after the new one is published,
 `releases/latest` points at it, and its notes were generated. Docker image
 tags are never deleted: someone may have pinned one.
-
-## Prose style
-
-Documentation, the changelog, release notes, UI text and issue replies:
-
-- Factual, plain language. Say what the app does, not what it enables you to
-  do. No marketing, no superlatives, no emoji, no em dashes.
-- American spelling in anything the app shows: color, behavior, canceled.
-- Changelog lines describe the change from the user's side. How it was built
-  belongs in the commit.
-
-## Credit
-
-Outside pull requests land as commits on `main` made by the maintainer,
-crediting the author with a trailer that uses their GitHub noreply address:
-
-```
-Co-Authored-By: Jane Doe <12345678+janedoe@users.noreply.github.com>
-```
-
-Get the id with `gh api users/<login> --jq .id`. An address taken from their
-own commit may not be linked to their account, and then they never appear as a
-contributor; that can't be fixed after a tagged release without rewriting
-history. Close the pull request with a comment saying what was taken, what
-changed and what was left out.
-
-In release notes an `@` is for people whose code, art or translation is in the
-release. Reporters and requesters are named without the `@`: an @ notifies
-someone and reads as authorship.
-
-## Issue replies
-
-Every reply to an issue or pull request written by an agent begins with
-`*Agentic reply:*` in italics, then a blank line, then the reply.
-
-- A reply saying something is done is one or two sentences: what changed from
-  the user's side, and which version carries it.
-- No thanks, no pleasantries, no em dashes. Plain, brief, human.
-- Anything the user has to do is a numbered list, one request per item.
-- Reply once the image is pushed, not before.
-- A fix in a beta: name the beta and say it reaches stable with the next
-  stable release; the issue stays open until that stable ships.
-- A fix in a stable: the update command as its own paragraph, then close.

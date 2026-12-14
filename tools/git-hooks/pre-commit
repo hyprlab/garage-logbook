@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuses to commit CLAUDE.md or .claude/, which are local only: listed in
-# .git/info/exclude, never committed (see CONTRIBUTING.md, "Commits").
+# .git/info/exclude, never committed (see docs/CONTRIBUTING.md, "Commits").
 set -e
 
 if git diff --cached --name-only | grep -qE '^(CLAUDE\.md$|\.claude/)'; then

@@ -2,7 +2,7 @@
 # Last line of defence before anything is published: no commit or annotated
 # tag being pushed may carry AI attribution. One stray trailer puts the tool on
 # the GitHub Contributors panel, and taking it off again means rewriting
-# history. See CONTRIBUTING.md, "Commits".
+# history. See docs/CONTRIBUTING.md, "Commits".
 set -e
 zero=0000000000000000000000000000000000000000
 status=0

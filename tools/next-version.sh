@@ -8,7 +8,7 @@
 # The Conventional Commit types decide it: a "!" or a BREAKING CHANGE footer is
 # MAJOR, a feat is MINOR, anything else (fix, perf, revert) is PATCH. Commits
 # that change nothing a user sees (docs, test, ci, style, chore, build,
-# refactor) do not force a release at all. CONTRIBUTING.md has the judgment
+# refactor) do not force a release at all. docs/RELEASING.md has the judgment
 # calls this cannot make: a schema change an older version can't read is MAJOR
 # however the commit was typed.
 set -euo pipefail

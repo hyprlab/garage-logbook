@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the commit conventions in CONTRIBUTING.md.
+"""Enforce the commit conventions in docs/CONTRIBUTING.md.
 
 Point a clone at this directory with:
 

@@ -7,7 +7,7 @@
 # it exists), its Keep a Changelog headings renamed for the release page:
 # "Added" to "New features", "Fixed" and "Security" to "Fixes", the rest to
 # "Changes". It is a draft: shorten each line to a few words and its issue, as
-# in CONTRIBUTING.md ("Release notes"), before `gh release create`.
+# in docs/RELEASING.md ("Release notes"), before `gh release create`.
 #
 # With the tag present, it ends with a "Full changelog" compare link against
 # the previous tag OF THE SAME KIND (a beta against the previous beta, a stable

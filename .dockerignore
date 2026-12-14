@@ -10,3 +10,7 @@ setup.sh
 static/uploads/cars/*
 static/uploads/maintenance/*
 static/fonts/pdf
+# Documentation and the README's artwork: not part of the app
+docs
+data/repo
+*.md
