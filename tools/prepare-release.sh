@@ -13,8 +13,9 @@
 # written as the work lands. A stable moves its entries under a new
 # "## [VERSION] - DATE" heading, leaving "## Unreleased" empty above it; a beta
 # does the same on the beta branch only, so main keeps collecting under
-# "Unreleased". Afterwards: review, then the publish
-# steps in CONTRIBUTING.md ("Releasing").
+# "Unreleased". It stops first if tools/check-docs.py finds a problem in the
+# documentation. Afterwards: review, then the publish steps in
+# docs/RELEASING.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,6 +25,10 @@ CHANGELOG=CHANGELOG.md
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "The working tree has uncommitted changes." >&2; exit 1; }
 [ "$(git config core.hooksPath)" = "tools/git-hooks" ] || { echo "Run: git config core.hooksPath tools/git-hooks" >&2; exit 1; }
+# A stable-X.Y branch cut from an older tag may predate the checker.
+if [ -f tools/check-docs.py ]; then
+    python3 tools/check-docs.py >/dev/null || { python3 tools/check-docs.py >&2; echo "Fix the documentation before releasing." >&2; exit 1; }
+fi
 
 branch=$(git symbolic-ref --short HEAD)
 case "$CHANNEL" in
@@ -85,7 +90,6 @@ if [ "$CHANNEL" = beta ]; then
     fi
 else
     name_unreleased "$VERSION"
-    sed -i "s/^Current version: \*\*.*\*\*/Current version: **$VERSION**/" README.md
 fi
 sed -i "s/^APP_VERSION = '.*'/APP_VERSION = '$VERSION'/" app.py
 sed -i "s/^LABEL org.opencontainers.image.version=\".*\"/LABEL org.opencontainers.image.version=\"$VERSION\"/" Dockerfile
@@ -93,10 +97,10 @@ sed -i "s/^LABEL org.opencontainers.image.version=\".*\"/LABEL org.opencontainer
 # No test suite yet: at least make sure the release as tagged still compiles.
 python3 -c 'import ast, sys; ast.parse(open("app.py", encoding="utf-8").read())'
 
-git add app.py Dockerfile README.md "$CHANGELOG"
+git add app.py Dockerfile "$CHANGELOG"
 git commit -q -m "chore(release): $VERSION"
 git tag -a "v$VERSION" -m "$VERSION"
 echo
 echo "==> v$VERSION committed and tagged on $(git symbolic-ref --short HEAD). Nothing is pushed."
 echo "    Review: git show --stat HEAD && tools/release-notes.sh $VERSION"
-echo "    Then follow \"Releasing\" in CONTRIBUTING.md."
+echo "    Then follow docs/RELEASING.md."
