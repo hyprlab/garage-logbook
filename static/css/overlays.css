@@ -72,7 +72,7 @@ html[data-theme="dark"] .toast.error { background: #4a1f22; color: #ffe1dd; box-
 @keyframes toast-out { to { opacity: 0; transform: translateY(-14px); } }
 
 @media (max-width: 700px) {
-  .overlay { padding: 12px; }
+  .overlay:not(.overlay--side) { padding: 12px; }
 }
 @media (max-width: 560px) {
   .slideout { width: 100vw; border-left: 0; }

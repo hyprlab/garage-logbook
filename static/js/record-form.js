@@ -57,7 +57,6 @@ function cancelRecordForm(){
     else closeModal('recordPanel');
 }
 function onRecordCarChange(){loadMaintResetOptions(+$('recordCar').value)}
-function openEditMaintModal(id){const e=maintEntries.find(x=>x.id===id);if(e)openRecordPanel(e)}
 async function submitRecord(e){
     e.preventDefault();const f=e.target,b=$('recordSubmitBtn'),label=b.textContent,carId=+$('recordCar').value,editId=recordEditId;
     const body=recordFormData(f);if(!body)return;

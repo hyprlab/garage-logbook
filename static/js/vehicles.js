@@ -2,7 +2,7 @@
 let carsCache=[];
 async function fetchCars(){const cars=await getJSON('/api/cars');carsCache=cars;return cars}
 function carName(c){return`${c.year} ${c.make} ${c.model}`}
-function carThumb(c,size){return c.image?`<img src="/uploads/cars/${attr(c.image)}" alt="" loading="lazy">`:ic('car')}
+function carThumb(c){return c.image?`<img src="/uploads/cars/${attr(c.image)}" alt="" loading="lazy">`:ic('car')}
 function carAlert(c){const rs=c.reminders||[];return rs.some(r=>r.status==='overdue')?'overdue':rs.some(r=>r.status==='due_soon')?'due_soon':null}
 function carOptions(cars){return cars.map(c=>`<option value="${c.id}">${esc(carName(c))}</option>`).join('')}
 const noPhoto=()=>`<div class="photo-empty">${ic('car')}</div>`;

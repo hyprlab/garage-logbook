@@ -8,7 +8,6 @@ function route(){
     showView(h==='garage'?'garage':'dashboard');
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
-function switchView(v){go(v==='car-detail'&&currentCarId?'car/'+currentCarId:v)}
 function showView(v,title){
     const changed=currentView!==v;currentView=v;
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('is-active',el.id==='view-'+v));
