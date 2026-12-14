@@ -7,6 +7,7 @@ All notable changes to Garage Logbook are documented here. The format follows
 ## Unreleased
 
 ### Fixed
+- The record form's odometer shows six digits in kilometers; its unit is now written short, "km" or "mi", so the number has room
 - For admins, a vehicle's page always shows whose vehicle it is; before, the owner appeared only some of the time
 - Saving one setting no longer drops other settings saved before it
 - Clearing a record's odometer or cost and saving now clears it; before, the old value came back

@@ -17,6 +17,7 @@ function applyUnits(){
     U.sym=curFmt(U.digits).formatToParts(0).find(p=>p.type==='currency').value;
     document.querySelectorAll('[data-cur]').forEach(el=>{el.textContent=U.sym});
     document.querySelectorAll('[data-dist]').forEach(el=>{el.textContent=distWord()});
+    document.querySelectorAll('[data-dist-short]').forEach(el=>{el.textContent=U.dist});
     document.querySelectorAll('[data-money]').forEach(el=>{el.placeholder=moneyIn(0)});
 }
 
