@@ -78,6 +78,10 @@ def main():
         fail("the subject ends with a full stop.")
     if len(subject) > 72:
         fail(f"the subject is {len(subject)} characters; the limit is 72, aim nearer 50.")
+    # Without a blank line, git and GitHub read the body as more of the subject.
+    if len(lines) > 1 and lines[1]:
+        fail("the line after the subject is not blank.",
+             "Leave one blank line between the subject and the body.")
 
     if body:
         words = len(body.split())
