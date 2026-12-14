@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.6.0] - 2026-12-14
+
 ### Added
 - Choose the currency and the distance unit in Settings, Units. Every currency in use today is in the list, and distances can be miles or kilometers. Costs, odometer readings, reminders and exported PDFs show the choice. When you change either, you can convert what is already logged on your vehicles, distances exactly and amounts at an exchange rate you enter, or keep the numbers and change only the label
 
