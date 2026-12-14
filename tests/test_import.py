@@ -133,3 +133,22 @@ def test_commit_checks_its_input(importer, other):
     assert (r.status_code, error(r)) == (400, "Car ID and rows required")
     r = importer.post("/api/import/commit", json={"car_id": add_car(other)["id"], "rows": [{}]})
     assert (r.status_code, error(r)) == (404, "Not found")
+
+
+@pytest.mark.parametrize(
+    "raw, day",
+    [
+        ("2024-03-05", "2024-03-05"),
+        ("3/5/2024", "2024-03-05"),
+        ("2024/3/5", "2024-03-05"),
+        ("Mar 5, 2024", "2024-03-05"),
+        ("13/40/2024", None),
+        ("2024-02-30", None),
+        ("2024/13/01", None),
+        ("", None),
+    ],
+)
+def test_dates_that_do_not_exist_are_refused(garage, raw, day):
+    from garage.importer import parse_date
+
+    assert parse_date(raw) == day

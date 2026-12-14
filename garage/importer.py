@@ -34,10 +34,17 @@ DATE_FORMATS = ("%b %d, %Y", "%B %d, %Y", "%b %d %Y", "%B %d %Y", "%d %b %Y", "%
 
 
 def parse_date(raw):
-    """YYYY-MM-DD from the date formats a spreadsheet tends to write, or None."""
-    if not raw:
+    """YYYY-MM-DD from the date formats a spreadsheet tends to write, or None,
+    also for a date that does not exist, such as month 13."""
+    day = date_text(raw.strip()) if raw else None
+    try:
+        return day and datetime.strptime(day, "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
         return None
-    raw = raw.strip()
+
+
+def date_text(raw):
+    """raw rewritten as YYYY-MM-DD when it has a known shape, unchecked."""
     if re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
         return raw
     m = re.match(r"^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$", raw)

@@ -75,6 +75,7 @@ def test_the_file_needs_year_make_and_model(admin):
         (",Ford,F-150,,,,", "Year empty"),
         ("1999,,F-150,,,,", "Make empty"),
         ("1999,Ford,F-150,,yesterday,,", 'Purchase date "yesterday" not understood'),
+        ("1999,Ford,F-150,,13/40/2020,,", 'Purchase date "13/40/2020" not understood'),
         ("1999,Ford,F-150,,,nobody,", 'No user "nobody"'),
         ("1999,Ford,F-150,,,,ed;ghost", 'No user "ghost"'),
         ("1999,Ford,F-150,OLD123,,,", "VIN OLD123 is already in the garage"),
