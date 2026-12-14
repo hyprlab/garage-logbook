@@ -79,8 +79,8 @@ version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting things up.
 - Export a vehicle's records to CSV, parts and links included.
 - Import records from CSV: map the file's columns to fields, preview what will
   be imported, and see which rows would fail before anything is saved.
-- Admins import vehicles from CSV, each with its owner and the users it is
-  shared with, checked row by row before any is added.
+- Admins import vehicles from CSV the same way, each with its owner and the
+  users it is shared with.
 
 ## Users and permissions
 

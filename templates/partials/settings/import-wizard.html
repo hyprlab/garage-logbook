@@ -1,0 +1,32 @@
+{% from "partials/macros.html" import i -%}
+{# The four steps of a CSV import: upload, map columns, preview, done. kind
+   names the import in IMPORTS (static/js/import.js), and every id here starts
+   with it. What the caller puts in the call block goes above the file. #}
+{% macro import_wizard(kind, file_hint, map_intro, open_label) -%}
+<div class="steps">{% for label in ['Upload', 'Map columns', 'Preview', 'Done'] %}{% if not loop.first %}<span class="step-line"></span>{% endif %}<div class="step{{ ' active' if loop.first }}" id="{{ kind }}Step{{ loop.index }}Ind"><span class="step-num">{{ loop.index }}</span><span>{{ label }}</span></div>{% endfor %}</div>
+<div id="{{ kind }}Step1">
+    <div class="stack" style="max-width:none">
+        {{ caller() }}
+        <div class="field"><span class="field-label">CSV file</span>
+            <div class="drop"><input type="file" id="{{ kind }}File" accept=".csv" onchange="importFileChosen('{{ kind }}',this)" aria-label="CSV file"><div class="drop-face" id="{{ kind }}FileFace">{{ i('file') }}<span><b>Choose a CSV file</b><small>{{ file_hint }}</small></span></div></div>
+        </div>
+    </div>
+    <div class="import-actions"><button class="btn btn--primary" id="{{ kind }}Next1" onclick="importToMapping('{{ kind }}')" disabled>Map columns</button></div>
+</div>
+<div id="{{ kind }}Step2" hidden>
+    <p class="pane-intro">{{ map_intro }}</p>
+    <div class="mapping-grid" id="{{ kind }}Mapping"></div>
+    <div class="import-actions"><button class="btn btn--ghost" onclick="importStep('{{ kind }}',1)">Back</button><button class="btn btn--primary" id="{{ kind }}Next2" onclick="importPreview('{{ kind }}')">Preview import</button></div>
+</div>
+<div id="{{ kind }}Step3" hidden>
+    <div class="import-summary" id="{{ kind }}Summary"></div>
+    <div class="import-errors" id="{{ kind }}Errors" hidden><button class="import-errors-header" onclick="$('{{ kind }}ErrorsList').classList.toggle('collapsed')"><span id="{{ kind }}ErrorCount"></span><span style="margin-left:auto;font-weight:500">Show or hide</span></button><div id="{{ kind }}ErrorsList" class="import-errors-list"></div></div>
+    <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="{{ kind }}Head"></tr></thead><tbody id="{{ kind }}Body"></tbody></table></div>
+    <div class="import-actions"><button class="btn btn--ghost" onclick="importStep('{{ kind }}',2)">Back</button><button class="btn btn--primary" id="{{ kind }}Commit" onclick="importCommit('{{ kind }}')">Import</button></div>
+</div>
+<div id="{{ kind }}Step4" hidden>
+    <div class="import-done">{{ i('done') }}<h3>Import finished</h3><p id="{{ kind }}DoneMsg" class="import-done-msg"></p>
+        <div class="import-actions"><button class="btn btn--ghost" onclick="importReset('{{ kind }}')">Import another file</button><button class="btn btn--primary" onclick="importOpen('{{ kind }}')">{{ open_label }}</button></div>
+    </div>
+</div>
+{%- endmacro %}

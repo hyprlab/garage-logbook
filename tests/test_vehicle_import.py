@@ -1,14 +1,26 @@
-"""Importing vehicles from CSV, for admins: every row checked first, then the
-rows that pass added with their owner and the editors they are shared with."""
+"""Importing vehicles from CSV, for admins: the columns mapped to fields, every
+row checked first, then the rows that pass added with their owner and the
+editors they are shared with."""
+
+import json
 
 import pytest
 from conftest import add_car, error, sql, upload
 
 HEADER = "Year,Make,Model,VIN,Purchase Date,Owner,Shared With\n"
+MAPPING = {
+    "Year": "year",
+    "Make": "make",
+    "Model": "model",
+    "VIN": "vin",
+    "Purchase Date": "purchase_date",
+    "Owner": "owner",
+    "Shared With": "shared_with",
+}
 
 
-def send(client, body, commit=False, name="fleet.csv"):
-    data = {"file": upload(body.encode(), name)}
+def send(client, body, commit=False, name="fleet.csv", mapping=MAPPING):
+    data = {"file": upload(body.encode(), name), "mapping": json.dumps(mapping)}
     if commit:
         data["commit"] = "1"
     return client.post("/api/import/vehicles", data=data)
@@ -27,7 +39,7 @@ def users(editor, other):
 
 def test_a_preview_adds_nothing(admin, users):
     out = rows(admin, HEADER + "2019,Ford,Transit,1ftbw2cm5kka12345,2019-06-01,ed,bob\n")
-    [row] = out["rows"]
+    [row] = out["preview_rows"]
     assert (out["valid_count"], out["added"]) == (1, 0)
     assert (row["year"], row["vin"], row["owner"], row["shared_with"]) == (
         2019,
@@ -58,14 +70,24 @@ def test_importing_adds_the_rows_with_owners_and_shares(admin, users):
     assert sorted(c["make"] for c in other.get("/api/cars").get_json()) == ["Ford", "Ram"]
 
 
-def test_headers_are_matched_loosely_and_only_three_are_needed(admin):
-    out = rows(admin, "model, MAKE ,year\nCivic,Honda,2004\n", commit=True)
-    assert (out["added"], out["rows"][0]["owner"]) == (1, "admin")
+def test_any_column_can_be_mapped_and_only_three_are_needed(admin):
+    mapping = {"Name": "model", "Brand": "make", "Built": "year", "Color": "", "Notes": "nonsense"}
+    out = rows(admin, "Name,Brand,Built,Color,Notes\nCivic,Honda,2004,Red,x\n", commit=True, mapping=mapping)
+    assert (out["added"], out["row_count"], out["preview_rows"][0]["owner"]) == (1, 1, "admin")
+    assert sql("SELECT year, make, model FROM cars") == [{"year": 2004, "make": "Honda", "model": "Civic"}]
 
 
-def test_the_file_needs_year_make_and_model(admin):
-    r = send(admin, "Year,Name\n2004,Civic\n")
-    assert (r.status_code, error(r)) == (400, "The file needs a column for Make, Model.")
+def test_year_make_and_model_must_be_mapped(admin):
+    r = send(admin, "Year,Name\n2004,Civic\n", mapping={"Year": "year", "Name": "model"})
+    assert (r.status_code, error(r)) == (400, "Required: Make")
+    r = send(admin, HEADER, mapping={})
+    assert (r.status_code, error(r)) == (400, "Required: Year, Make, Model")
+
+
+@pytest.mark.parametrize("mapping", ["[1]", "{"])
+def test_the_mapping_must_be_an_object(admin, mapping):
+    data = {"file": upload(HEADER.encode(), "fleet.csv"), "mapping": mapping}
+    assert error(admin.post("/api/import/vehicles", data=data)) == "Invalid mapping"
 
 
 @pytest.mark.parametrize(
@@ -84,19 +106,19 @@ def test_the_file_needs_year_make_and_model(admin):
 def test_a_row_with_a_problem_is_skipped(admin, users, line, problem):
     add_car(admin, vin="old123")
     out = rows(admin, HEADER + line + "\n2001,Mazda,Miata,,,,\n", commit=True)
-    assert [r["_errors"] for r in out["rows"]] == [[problem], []]
+    assert [r["_errors"] for r in out["preview_rows"]] == [[problem], []]
     assert out["added"] == 1
 
 
 def test_a_vin_repeated_in_the_file_is_added_once(admin):
     out = rows(admin, HEADER + "1999,Ford,F-150,ABC,,,\n2000,Ford,F-250,abc,,,\n", commit=True)
-    assert [r["_valid"] for r in out["rows"]] == [True, False]
+    assert [r["_valid"] for r in out["preview_rows"]] == [True, False]
     assert sql("SELECT model FROM cars") == [{"model": "F-150"}]
 
 
 def test_admins_and_the_owner_are_not_added_as_shares(admin, users):
     out = rows(admin, HEADER + "1999,Ford,F-150,,,ed,ed;admin;ED\n", commit=True)
-    assert (out["rows"][0]["shared_with"], out["rows"][0]["_errors"]) == ([], [])
+    assert (out["preview_rows"][0]["shared_with"], out["preview_rows"][0]["_errors"]) == ([], [])
     assert sql("SELECT * FROM car_access") == []
 
 

@@ -47,7 +47,7 @@ function openSettings(section,importCarId){
 // The window at the viewport's full width, for an import preview's table.
 function settingsWide(on){settingsPanel().classList.toggle('is-wide',on)}
 function switchSettingsTab(tab,importCarId){
-    settingsSection=tab;settingsWide(tab==='vehicle-import'&&!$('vimpPreview').hidden);
+    settingsSection=tab;settingsWide(false);
     document.querySelectorAll('.settings-navitem').forEach(b=>{const on=b.dataset.section===tab;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',on)});
     let title='';
     document.querySelectorAll('.settings-pane').forEach(p=>{const on=p.dataset.pane===tab;p.classList.toggle('is-active',on);if(on){title=p.dataset.title;p.scrollTop=0}});
@@ -55,7 +55,8 @@ function switchSettingsTab(tab,importCarId){
     settingsPanel().classList.add('is-showing-pane');
     if(tab==='users')loadUsers();
     if(tab==='vendors')loadVendorsSettings();
-    if(tab==='import'){importLoadCars(importCarId);importGoToStep(1)}
+    if(tab==='import'){importLoadCars(importCarId);importStep('records',1)}
+    if(tab==='vehicle-import')importStep('vehicles',1);
     if(tab==='backup')loadBackupSummary();
     if(tab==='signin')loadTurnstileSettings();
 }

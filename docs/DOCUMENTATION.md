@@ -71,12 +71,13 @@ previous owner no longer sees it, unless the admin also ticks them under
 **Shared with**.
 
 To add many vehicles at once, an admin uses **Settings, Import vehicles** with
-a CSV file that has a header row. Year, Make and Model are required. VIN,
-Purchase date, Owner and Shared with are optional; Owner and Shared with take
-usernames, several separated by semicolons. A vehicle with no owner belongs to
-the admin importing it. Every row is checked and shown first, and a row with a
-problem, such as an unknown username or a VIN already in the garage, is left
-out.
+a CSV file that has a header row, in the same steps as importing records:
+choose the file, match its columns to fields, then check the preview. Year,
+Make and Model are required. VIN, Purchase date, Owner and Shared with are
+optional; Owner and Shared with take usernames, several separated by
+semicolons. A vehicle with no owner belongs to the admin importing it. A row
+with a problem, such as an unknown username or a VIN already in the garage,
+is left out.
 
 The `admin` account made on the first start has the password `admin`, and
 must choose a new one at its first sign-in.

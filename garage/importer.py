@@ -81,14 +81,32 @@ def csv_upload():
     return file
 
 
-def preview_input():
-    """(file, mapping, car) from the upload form; bad input ends the request."""
-    file = csv_upload()
-    car_id = request.form.get("car_id", "")
+def mapping_sent():
+    """The {CSV column: field} mapping the user chose, sent with the form."""
     try:
         mapping = json.loads(request.form.get("mapping", "{}"))
     except Exception:
         fail("Invalid mapping")
+    if not isinstance(mapping, dict):
+        fail("Invalid mapping")
+    return mapping
+
+
+def field_map(mapping, fields, required):
+    """{field: CSV column} for the fields mapped; required is ((field,
+    label), ...), and each must be mapped."""
+    fmap = {field: column for column, field in mapping.items() if field in fields}
+    missing = [label for key, label in required if key not in fmap]
+    if missing:
+        fail(f"Required: {', '.join(missing)}")
+    return fmap
+
+
+def preview_input():
+    """(file, mapping, car) from the upload form; bad input ends the request."""
+    file = csv_upload()
+    car_id = request.form.get("car_id", "")
+    mapping = mapping_sent()
     if not car_id:
         fail("Vehicle required")
     conn = get_db()
@@ -165,18 +183,13 @@ def csv_preview():
     if not mapping or all(v == "" for v in mapping.values()):
         rows = sum(1 for _ in reader)
         return jsonify({**out, "row_count": rows, "preview_rows": [], "errors": [], "valid_count": 0})
-    field_map = {db_f: csv_c for csv_c, db_f in mapping.items() if db_f in DB_FIELDS}
-    missing = [
-        label for key, label in (("title", "Title"), ("service_date", "Service Date")) if key not in field_map
-    ]
-    if missing:
-        fail(f"Required: {', '.join(missing)}")
+    fmap = field_map(mapping, DB_FIELDS, (("title", "Title"), ("service_date", "Service Date")))
     file.seek(0)
     try:
         reader = read_csv(file)
     except Exception:
         fail("Re-read failed")
-    rows = [preview_row(row, field_map, rn) for rn, row in enumerate(reader, start=2)]
+    rows = [preview_row(row, fmap, rn) for rn, row in enumerate(reader, start=2)]
     errors = [f"Row {r['_row_num']}: {e}" for r in rows for e in r["_errors"]]
     valid = sum(1 for r in rows if r["_valid"])
     return jsonify(

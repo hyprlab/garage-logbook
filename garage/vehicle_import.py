@@ -1,6 +1,7 @@
-"""Importing vehicles from a CSV file, for admins: each row checked and shown,
-then the rows that passed added. A row can name the vehicle's owner and the
-editors it is shared with, by username; without an owner it is the admin's."""
+"""Importing vehicles from a CSV file, for admins: the user maps the file's
+columns to fields, each row is checked and shown, then the rows that pass are
+added. A row can name the vehicle's owner and the editors it is shared with,
+by username; without an owner it is the admin's."""
 
 import csv
 import re
@@ -9,43 +10,14 @@ from flask import Blueprint, g, jsonify, request
 
 from .auth import role_required
 from .db import get_db
-from .importer import csv_upload, parse_date, read_csv
+from .importer import csv_upload, field_map, mapping_sent, parse_date, read_csv
 from .sharing import replace_access
 from .web import fail
 
 bp = Blueprint("vehicle_import", __name__)
 
-# Each field and the headers that mean it, compared without case, spaces or
-# punctuation.
-COLUMNS = {
-    "year": ("year",),
-    "make": ("make", "manufacturer"),
-    "model": ("model",),
-    "vin": ("vin",),
-    "purchase_date": ("purchasedate", "purchased", "dateofpurchase"),
-    "owner": ("owner", "ownerusername"),
-    "shared_with": ("sharedwith", "shared", "access", "users"),
-}
-REQUIRED = ("year", "make", "model")
-
-
-def squash(header):
-    return re.sub(r"[^a-z0-9]", "", (header or "").lower())
-
-
-def column_map(headers):
-    """{field: header} for the fields the file has; Year, Make and Model are
-    required."""
-    found = {squash(h): h for h in headers}
-    cols = {}
-    for field, names in COLUMNS.items():
-        header = next((found[n] for n in names if n in found), None)
-        if header is not None:
-            cols[field] = header
-    missing = [f.title() for f in REQUIRED if f not in cols]
-    if missing:
-        fail(f"The file needs a column for {', '.join(missing)}.")
-    return cols
+FIELDS = ("year", "make", "model", "vin", "purchase_date", "owner", "shared_with")
+REQUIRED = (("year", "Year"), ("make", "Make"), ("model", "Model"))
 
 
 class Checker:
@@ -114,10 +86,9 @@ class Checker:
         return vin or None
 
 
-def checked_rows(conn, file):
+def checked_rows(conn, file, cols):
     try:
         reader = read_csv(file)
-        cols = column_map(reader.fieldnames or [])
         check = Checker(conn)
         return [
             check.row({f: (row.get(h) or "").strip() for f, h in cols.items()}, rn)
@@ -143,11 +114,13 @@ def import_vehicles():
     """Check every row of the CSV sent; with commit=1, also add the rows that
     pass, all in one transaction."""
     file = csv_upload()
+    cols = field_map(mapping_sent(), FIELDS, REQUIRED)
     conn = get_db()
-    rows = checked_rows(conn, file)
+    rows = checked_rows(conn, file, cols)
     valid = [r for r in rows if r["_valid"]]
     committing = request.form.get("commit") == "1"
     if committing:
         add_rows(conn, valid)
     conn.close()
-    return jsonify({"rows": rows, "valid_count": len(valid), "added": len(valid) if committing else 0})
+    added = len(valid) if committing else 0
+    return jsonify({"preview_rows": rows, "row_count": len(rows), "valid_count": len(valid), "added": added})

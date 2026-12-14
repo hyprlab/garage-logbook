@@ -9,7 +9,7 @@ All notable changes to Garage Logbook are documented here. The format follows
 ### Added
 - Admins can share a vehicle with editors who do not own it, so they see it and log its service. Choose who on the vehicle's edit form, or choose a user's vehicles in Settings, Users. A new permission, Edit shared vehicles, also lets an editor change a shared vehicle's details; only its owner or an admin can delete it
 - Admins can change a vehicle's owner on its edit form. The new owner gets the vehicle with all its records, photos and reminders
-- Admins can add many vehicles at once in Settings, Import vehicles, from a CSV file with Year, Make and Model columns and, optionally, the VIN, purchase date, owner and the users to share each vehicle with. Every row is checked and shown before anything is added
+- Admins can add many vehicles at once in Settings, Import vehicles, from a CSV file. As with importing records, you match the file's columns to the year, make and model and, optionally, the VIN, purchase date, owner and the users to share each vehicle with, then check every row before anything is added
 
 ### Changed
 - Settings, Import CSV is now called Import records, beside the new Import vehicles; the permission of the same name is renamed with it

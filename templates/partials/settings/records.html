@@ -1,4 +1,5 @@
 {% from "partials/macros.html" import i -%}
+{% from "partials/settings/import-wizard.html" import import_wizard -%}
             <section class="settings-pane" data-pane="vendors" data-title="Vendors">
                 <p class="pane-intro">Saved vendors appear in the Vendor field when adding or editing a record. Renaming or removing one here does not change existing records. Names that differ only in capitals, spacing or punctuation count as the same vendor.</p>
                 <form class="inline-add" onsubmit="settingsAddVendor(event)"><input class="input" type="text" id="newVendorName" maxlength="100" placeholder="Vendor name" autocomplete="off" aria-label="Vendor name"><button type="submit" class="btn btn--primary">{{ i('plus') }}Add</button></form>
@@ -6,48 +7,13 @@
             </section>
 
             <section class="settings-pane" data-pane="import" data-title="Import records">
-                <div class="steps"><div class="step active" id="importStep1Indicator"><span class="step-num">1</span><span>Upload</span></div><span class="step-line"></span><div class="step" id="importStep2Indicator"><span class="step-num">2</span><span>Map columns</span></div><span class="step-line"></span><div class="step" id="importStep3Indicator"><span class="step-num">3</span><span>Preview</span></div><span class="step-line"></span><div class="step" id="importStep4Indicator"><span class="step-num">4</span><span>Done</span></div></div>
-                <div id="importStep1">
-                    <div class="stack" style="max-width:none">
-                        <label class="field"><span class="field-label">Vehicle</span><select id="importCarSelect"><option value="">Choose a vehicle</option></select></label>
-                        <div class="field"><span class="field-label">CSV file</span>
-                            <div class="drop"><input type="file" id="csvFileInput" accept=".csv" onchange="onCsvFileSelected(this)"><div class="drop-face" id="csvFileLabel">{{ i('file') }}<span><b>Choose a CSV file</b><small>One row per service record, with a header row</small></span></div></div>
-                            <div class="csv-file-info" id="csvFileInfo" style="display:none"></div>
-                        </div>
-                    </div>
-                    <div class="import-actions"><button class="btn btn--primary" id="importNextStep1" onclick="importGoToMapping()" disabled>Map columns</button></div>
-                </div>
-                <div id="importStep2" style="display:none">
-                    <p class="pane-intro">Match each field to a column in your file. Title and service date are required.</p>
-                    <div class="mapping-grid" id="mappingGrid"></div>
-                    <div class="import-actions"><button class="btn btn--ghost" onclick="importGoToStep(1)">Back</button><button class="btn btn--primary" id="importNextStep2" onclick="importRunDryRun()">Preview import</button></div>
-                </div>
-                <div id="importStep3" style="display:none">
-                    <div class="import-summary" id="importSummary"></div>
-                    <div class="import-errors" id="importErrors" style="display:none"><button class="import-errors-header" onclick="document.getElementById('importErrorsList').classList.toggle('collapsed')"><span id="importErrorCount">0</span><span style="margin-left:auto;font-weight:500">Show or hide</span></button><div id="importErrorsList" class="import-errors-list"></div></div>
-                    <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="importPreviewHead"></tr></thead><tbody id="importPreviewBody"></tbody></table></div>
-                    <div class="import-actions"><button class="btn btn--ghost" onclick="importGoToStep(2)">Back</button><button class="btn btn--primary" id="importCommitBtn" onclick="importCommit()">Import</button></div>
-                </div>
-                <div id="importStep4" style="display:none">
-                    <div class="import-done">{{ i('done') }}<h3>Import finished</h3><p id="importDoneMsg" class="import-done-msg"></p>
-                        <div class="import-actions"><button class="btn btn--ghost" onclick="importReset()">Import another file</button><button class="btn btn--primary" onclick="importViewCar()">Open vehicle</button></div>
-                    </div>
-                </div>
+                {% call import_wizard('records', 'One row per service record, with a header row', 'Match each field to a column in your file. Title and service date are required.', 'Open vehicle') %}
+                <label class="field"><span class="field-label">Vehicle</span><select id="recordsCar"><option value="">Choose a vehicle</option></select></label>
+                {% endcall %}
             </section>
 
             <section class="settings-pane" data-pane="vehicle-import" data-title="Import vehicles">
-                <p class="pane-intro">Add several vehicles at once from a spreadsheet saved as CSV. Put the column names in the first row. You can check every row before anything is added.</p>
-                <div class="rows vimp-columns">
-                    <div class="row-set"><span class="row-set-text"><span class="row-set-title">Year, Make, Model</span><span class="row-set-sub">Required.</span></span></div>
-                    <div class="row-set"><span class="row-set-text"><span class="row-set-title">VIN, Purchase date</span><span class="row-set-sub">Optional. Dates such as 2019-06-01 or 06/01/2019.</span></span></div>
-                    <div class="row-set"><span class="row-set-text"><span class="row-set-title">Owner</span><span class="row-set-sub">Optional. The username of the person the vehicle belongs to. Leave it blank to own it yourself.</span></span></div>
-                    <div class="row-set"><span class="row-set-text"><span class="row-set-title">Shared with</span><span class="row-set-sub">Optional. Usernames of editors who can log service on it, separated by semicolons.</span></span></div>
-                </div>
-                <div class="drop"><input type="file" id="vimpFile" accept=".csv" onchange="onVehicleCsv(this)" aria-label="CSV file of vehicles"><div class="drop-face" id="vimpLabel">{{ i('file') }}<span><b>Choose a CSV file</b><small>One row per vehicle, with a header row</small></span></div></div>
-                <div id="vimpPreview" class="vimp-result" hidden>
-                    <div class="import-summary" id="vimpSummary"></div>
-                    <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="vimpHead"></tr></thead><tbody id="vimpBody"></tbody></table></div>
-                    <div class="import-actions"><button class="btn btn--primary" id="vimpCommit" onclick="vehicleImportSend(true)">Import</button></div>
-                </div>
-                <div id="vimpDone" class="import-done vimp-result" hidden>{{ i('done') }}<h3>Import finished</h3><p id="vimpDoneMsg" class="import-done-msg"></p></div>
+                {% call import_wizard('vehicles', 'One row per vehicle, with a header row', 'Match each field to a column in your file. Year, make and model are required. Owner and Shared with take usernames, and a vehicle with no owner is yours.', 'Open My Garage') %}
+                <p class="pane-intro" style="margin:0">Add several vehicles at once from a spreadsheet saved as CSV, with the column names in its first row. Next you choose which column holds what, then check every row before anything is added.</p>
+                {% endcall %}
             </section>
