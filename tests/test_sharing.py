@@ -136,3 +136,47 @@ def test_deleting_a_user_or_vehicle_removes_its_shares(admin, car, other):
     share(admin, car["id"], bob["id"])
     admin.delete(f"/api/cars/{car['id']}")
     assert sql("SELECT * FROM car_access") == []
+
+
+def give(admin, cid, owner_id, *user_ids):
+    return admin.put(f"/api/cars/{cid}/access", json={"owner_id": owner_id, "user_ids": list(user_ids)})
+
+
+def test_the_access_list_names_the_owner_and_who_could_own_it(admin, car, editor, other):
+    access = admin.get(f"/api/cars/{car['id']}/access").get_json()
+    assert access["owner_id"] == me(editor)
+    assert sorted(u["username"] for u in access["owners"]) == ["admin", "bob", "ed"]
+
+
+def test_changing_the_owner_moves_the_vehicle_and_its_records(admin, car, editor, other):
+    rec = add_record(editor, car["id"])
+    r = give(admin, car["id"], me(other))
+    assert (r.status_code, r.get_json()["owner_id"]) == (200, me(other))
+    [own] = other.get("/api/cars").get_json()
+    assert (own["shared"], own["can_delete"]) == (False, True)
+    assert [x["id"] for x in other.get(f"/api/cars/{car['id']}/maintenance").get_json()] == [rec["id"]]
+    # The previous owner loses it, unless it is shared with them.
+    assert editor.get("/api/cars").get_json() == []
+    give(admin, car["id"], me(other), me(editor))
+    assert editor.get("/api/cars").get_json()[0]["shared"] is True
+
+
+def test_the_new_owner_comes_off_the_share_list(admin, car, other):
+    share(admin, car["id"], me(other))
+    r = give(admin, car["id"], me(other), me(other))
+    assert (r.status_code, error(r)) == (400, "That cannot be shared there.")
+    assert give(admin, car["id"], me(other)).get_json()["user_ids"] == []
+    assert sql("SELECT * FROM car_access") == []
+
+
+@pytest.mark.parametrize("owner", [999, "2", True])
+def test_the_owner_must_be_a_user(admin, car, editor, owner):
+    r = give(admin, car["id"], owner)
+    assert (r.status_code, error(r)) == (400, "That user does not exist.")
+    assert sql("SELECT user_id FROM cars") == [{"user_id": me(editor)}]
+
+
+def test_a_bad_share_list_leaves_the_owner_unchanged(admin, car, editor, other):
+    r = give(admin, car["id"], me(other), 999)
+    assert r.status_code == 400
+    assert sql("SELECT user_id FROM cars") == [{"user_id": me(editor)}]

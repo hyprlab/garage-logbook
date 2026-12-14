@@ -85,7 +85,8 @@ version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting things up.
 ## Users and permissions
 
 - Each user has their own garage. Nobody but an admin sees another user's
-  vehicles, unless an admin shares one with them to log its service.
+  vehicles, unless an admin shares one with them to log its service. Admins
+  can also give a vehicle, with its records, to another user.
 - Two roles. Admins see every vehicle, with its owner's name, and manage
   users. Editors work on their own vehicles, with the permissions an admin
   gives them ([the list](DOCUMENTATION.md#users-and-permissions)).

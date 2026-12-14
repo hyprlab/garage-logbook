@@ -65,6 +65,11 @@ records and reminders with their own permissions; they change the vehicle
 itself only with **Edit shared vehicles**, and only its owner or an admin
 deletes it.
 
+An admin changes a vehicle's owner in the same form, under **Owner**. The new
+owner gets the vehicle with all its records, photos and reminders. The
+previous owner no longer sees it, unless the admin also ticks them under
+**Shared with**.
+
 To add many vehicles at once, an admin uses **Settings, Import vehicles** with
 a CSV file that has a header row. Year, Make and Model are required. VIN,
 Purchase date, Owner and Shared with are optional; Owner and Shared with take

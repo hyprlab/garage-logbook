@@ -20,8 +20,9 @@
                 <div class="drop drop--photo"><input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif" onchange="previewFile(this,'carImagePreview')" aria-label="Vehicle photo"><div class="drop-face" id="carImagePreview"></div></div>
             </div>
             <div class="form-section admin-only">
-                <div class="form-section-title">Shared with</div>
-                <p class="field-hint">These editors see the vehicle and log its service. It stays its owner's.</p>
+                <div class="form-section-title">Owner and sharing</div>
+                <label class="field"><span class="field-label">Owner</span><select id="carOwner" onchange="renderCarShares()"></select><span class="field-hint">A new owner gets the vehicle with all its records. The previous owner keeps seeing it only if you share it with them below.</span></label>
+                <div class="field"><span class="field-label">Shared with</span><span class="field-hint">These editors see the vehicle and log its service.</span></div>
                 <div class="rows" id="carShareList"></div>
             </div>
         </div>

@@ -1,6 +1,7 @@
-"""Sharing vehicles, for admins: the editors, besides its owner, who reach a
-vehicle and log its service. Set from either side: a vehicle's users, or a
-user's vehicles. Admins reach every vehicle already, so they are not listed."""
+"""Owning and sharing vehicles, for admins: who owns a vehicle, and the
+editors besides its owner who reach it and log its service. Sharing is set
+from either side: a vehicle's users, or a user's vehicles. Admins reach every
+vehicle already, so they are not listed."""
 
 from flask import Blueprint, jsonify, request
 
@@ -55,11 +56,35 @@ def cars_for(conn, uid):
     ).fetchall()
 
 
+def change_owner(conn, car):
+    """Give the vehicle, records and all, to the owner_id sent, when one is;
+    the vehicle as it now is. The previous owner keeps it only if they are
+    among the users it is shared with."""
+    owner = json_body().get("owner_id")
+    if owner is None or owner == car["user_id"]:
+        return car
+    if type(owner) is not int or not conn.execute("SELECT 1 FROM users WHERE id=?", (owner,)).fetchone():
+        fail("That user does not exist.")
+    conn.execute("UPDATE cars SET user_id=? WHERE id=?", (owner, car["id"]))
+    return conn.execute("SELECT * FROM cars WHERE id=?", (car["id"],)).fetchone()
+
+
 @bp.route("/api/cars/<int:cid>/access", methods=["GET", "PUT"])
 @role_required("admin")
 def car_access(cid):
+    """Its owner, every user who could own it, and who it is shared with. A
+    PUT changes the owner first, so the share list is checked against the new
+    one; a share list that fails leaves the owner unchanged too."""
     conn = get_db()
-    return access_reply(conn, "car_id", cid, "user_ids", editors_for(conn, car_or_404(conn, cid)))
+    car = car_or_404(conn, cid)
+    if request.method == "PUT":
+        car = change_owner(conn, car)
+    owners = conn.execute(
+        "SELECT id, username, display_name, role FROM users ORDER BY COALESCE(display_name, username) COLLATE NOCASE"
+    ).fetchall()
+    out = access_reply(conn, "car_id", cid, "user_ids", editors_for(conn, car))
+    conn.close()
+    return jsonify({**out, "owner_id": car["user_id"], "owners": [dict(u) for u in owners]})
 
 
 @bp.route("/api/users/<int:uid>/vehicles", methods=["GET", "PUT"])
@@ -67,7 +92,9 @@ def car_access(cid):
 def user_vehicles(uid):
     conn = get_db()
     user_or_404(conn, uid)
-    return access_reply(conn, "user_id", uid, "car_ids", cars_for(conn, uid))
+    out = access_reply(conn, "user_id", uid, "car_ids", cars_for(conn, uid))
+    conn.close()
+    return jsonify(out)
 
 
 def access_reply(conn, column, key, ids_key, choices):
@@ -76,6 +103,4 @@ def access_reply(conn, column, key, ids_key, choices):
     if request.method == "PUT":
         replace_access(conn, column, key, ids_sent(ids_key, {r["id"] for r in choices}))
         conn.commit()
-    out = {"choices": [dict(r) for r in choices], ids_key: shared(conn, column, key)}
-    conn.close()
-    return jsonify(out)
+    return {"choices": [dict(r) for r in choices], ids_key: shared(conn, column, key)}
