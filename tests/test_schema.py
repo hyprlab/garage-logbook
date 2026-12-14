@@ -7,7 +7,7 @@ import hashlib
 import os
 from pathlib import Path
 
-from conftest import load_app, login, sql
+from conftest import add_record, load_app, login, png, sql, upload
 from olddb import build_old_db, schema
 
 EXPECTED = Path(__file__).parent / "schema"
@@ -71,3 +71,18 @@ def test_an_old_database_is_brought_up_to_date(monkeypatch, data_dir):
     honda = next(c for c in cars if c["make"] == "Honda")
     assert (honda["reminders"][0]["status"], honda["reminders"][0]["next_due_odometer"]) == ("ok", 10000)
     assert login(garage.app, "watcher").get("/api/cars").get_json() == []
+
+
+def test_an_old_database_takes_parts_links_and_photos_at_once(monkeypatch, data_dir):
+    """The Inspection step's rename left these tables pointing at its dropped
+    temporary table; the repair step puts them back on the first start."""
+    build_old_db(data_dir / "garage_logbook.db", password_hash("secret"))
+    garage = load_app(monkeypatch, data_dir)
+    assert not [r for r in schema(data_dir / "garage_logbook.db") if "_m_old" in r or "_maint_old" in r]
+    boss = login(garage.app, "boss")
+    cid = boss.get("/api/cars").get_json()[0]["id"]
+    rec = add_record(boss, cid, parts=[{"name": "Filter", "cost": "9"}], links=[{"url": "https://a.io"}])
+    assert [p["name"] for p in rec["parts"]] == ["Filter"]
+    assert [lk["url"] for lk in rec["links"]] == ["https://a.io"]
+    r = boss.post(f"/api/maintenance/{rec['id']}/images", data={"files": upload(png(), "a.png")})
+    assert r.status_code == 201, r.get_json()

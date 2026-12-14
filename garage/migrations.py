@@ -3,6 +3,8 @@ a database made before it. Every step checks whether it is needed, so running
 them all again changes nothing. A step that fails is reported and skipped, and
 the next start tries it again."""
 
+import re
+
 from .vendors import seed_vendors_from_records
 
 
@@ -125,6 +127,55 @@ def seed_vendors(conn):
         print(f"Migration: saved {n} vendor(s) from existing records")
 
 
+# The temporary names the Inspection step and its predecessor gave `maintenance`
+# while rebuilding it, quoted or not, wherever another table still points at one.
+DANGLING = re.compile(r"""(["'`]?)\b(_m_old|_maint_old)\b\1""")
+# The table name at the head of a CREATE TABLE statement.
+TABLE_NAME = re.compile(r"""^CREATE TABLE\s+(["'`]?)\w+\1""", re.I)
+
+
+def rebuild_table(conn, name, create_sql):
+    """Recreate a table from create_sql with its rows and indexes. With
+    legacy_alter_table on, the final rename rewrites no other table."""
+    indexes = [
+        r["sql"]
+        for r in conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL", (name,)
+        )
+    ]
+    temp = f"{name}__repair"
+    conn.execute(TABLE_NAME.sub(f'CREATE TABLE "{temp}"', create_sql, count=1))
+    conn.execute(f'INSERT INTO "{temp}" SELECT * FROM "{name}"')
+    conn.execute(f'DROP TABLE "{name}"')
+    conn.execute(f'ALTER TABLE "{temp}" RENAME TO "{name}"')
+    for sql in indexes:
+        conn.execute(sql)
+
+
+def repair_dangling_references(conn):
+    """Point every table the Inspection step left referencing its dropped
+    temporary table back at `maintenance`. SQLite rewrote the REFERENCES clauses
+    of maintenance_parts and maintenance_links (and maintenance_images, which
+    its own step repairs) to follow the rename, so inserts there failed."""
+    rows = conn.execute(
+        "SELECT name, sql FROM sqlite_master WHERE type='table' AND sql IS NOT NULL"
+    ).fetchall()
+    broken = [(r["name"], r["sql"]) for r in rows if DANGLING.search(r["sql"])]
+    if not broken:
+        return
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys=OFF")
+    conn.execute("PRAGMA legacy_alter_table=ON")
+    try:
+        with conn:
+            for name, sql in broken:
+                rebuild_table(conn, name, DANGLING.sub("maintenance", sql))
+    finally:
+        conn.execute("PRAGMA legacy_alter_table=OFF")
+        conn.execute("PRAGMA foreign_keys=ON")
+    print(f"Migration: repaired the maintenance references of {', '.join(n for n, _ in broken)}")
+
+
 MIGRATIONS = (
     ("users columns", add_user_columns),
     ("user_id", add_car_owner),
@@ -135,6 +186,7 @@ MIGRATIONS = (
     ("reminder interval columns", add_reminder_columns),
     ("labor, shipping and tax columns", add_cost_columns),
     ("vendors from records", seed_vendors),
+    ("dangling maintenance references", repair_dangling_references),
 )
 
 

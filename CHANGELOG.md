@@ -6,6 +6,9 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+### Fixed
+- Installs that started before the Inspection record type can save parts and links again. An upgrade step had left those tables pointing at a table that no longer exists, so adding a part or a link failed
+
 ## [1.6.1] - 2026-12-14
 
 ### Fixed
