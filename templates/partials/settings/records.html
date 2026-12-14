@@ -5,7 +5,7 @@
                 <div id="vendorsList" class="manage-list"></div>
             </section>
 
-            <section class="settings-pane" data-pane="import" data-title="Import CSV">
+            <section class="settings-pane" data-pane="import" data-title="Import records">
                 <div class="steps"><div class="step active" id="importStep1Indicator"><span class="step-num">1</span><span>Upload</span></div><span class="step-line"></span><div class="step" id="importStep2Indicator"><span class="step-num">2</span><span>Map columns</span></div><span class="step-line"></span><div class="step" id="importStep3Indicator"><span class="step-num">3</span><span>Preview</span></div><span class="step-line"></span><div class="step" id="importStep4Indicator"><span class="step-num">4</span><span>Done</span></div></div>
                 <div id="importStep1">
                     <div class="stack" style="max-width:none">
@@ -43,11 +43,11 @@
                     <div class="row-set"><span class="row-set-text"><span class="row-set-title">Owner</span><span class="row-set-sub">Optional. The username of the person the vehicle belongs to. Leave it blank to own it yourself.</span></span></div>
                     <div class="row-set"><span class="row-set-text"><span class="row-set-title">Shared with</span><span class="row-set-sub">Optional. Usernames of editors who can log service on it, separated by semicolons.</span></span></div>
                 </div>
-                <div class="drop"><input type="file" id="vimpFile" accept=".csv" onchange="onVehicleCsv(this)" aria-label="CSV file of vehicles"><div class="drop-face">{{ i('file') }}<span><b>Choose a CSV file</b><small>One row per vehicle, with a header row</small></span></div></div>
-                <div id="vimpPreview" hidden>
+                <div class="drop"><input type="file" id="vimpFile" accept=".csv" onchange="onVehicleCsv(this)" aria-label="CSV file of vehicles"><div class="drop-face" id="vimpLabel">{{ i('file') }}<span><b>Choose a CSV file</b><small>One row per vehicle, with a header row</small></span></div></div>
+                <div id="vimpPreview" class="vimp-result" hidden>
                     <div class="import-summary" id="vimpSummary"></div>
                     <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="vimpHead"></tr></thead><tbody id="vimpBody"></tbody></table></div>
                     <div class="import-actions"><button class="btn btn--primary" id="vimpCommit" onclick="vehicleImportSend(true)">Import</button></div>
                 </div>
-                <div id="vimpDone" class="import-done" hidden>{{ i('done') }}<h3>Import finished</h3><p id="vimpDoneMsg" class="import-done-msg"></p></div>
+                <div id="vimpDone" class="import-done vimp-result" hidden>{{ i('done') }}<h3>Import finished</h3><p id="vimpDoneMsg" class="import-done-msg"></p></div>
             </section>

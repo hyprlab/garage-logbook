@@ -52,7 +52,7 @@ There are two roles:
 | Add records | On | Adding service records and reminders |
 | Edit records | On | Changing records and reminders, and converting units |
 | Delete records | On | Deleting records and reminders |
-| Import CSV | Off | Importing records from CSV |
+| Import records | Off | Importing records from CSV |
 | Export records | On | Exporting records to CSV and PDF |
 | Edit shared vehicles | Off | Changing the details of a vehicle shared with them, with Edit vehicles also on |
 

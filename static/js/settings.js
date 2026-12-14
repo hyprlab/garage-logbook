@@ -44,8 +44,10 @@ function openSettings(section,importCarId){
     else{const visible=[...document.querySelectorAll('.settings-navitem')].filter(b=>!b.hidden).map(b=>b.dataset.section);
         switchSettingsTab(visible.includes(settingsSection)?settingsSection:'dashboard');modal.classList.remove('is-showing-pane')}
 }
+// The window at the viewport's full width, for an import preview's table.
+function settingsWide(on){settingsPanel().classList.toggle('is-wide',on)}
 function switchSettingsTab(tab,importCarId){
-    settingsSection=tab;
+    settingsSection=tab;settingsWide(tab==='vehicle-import'&&!$('vimpPreview').hidden);
     document.querySelectorAll('.settings-navitem').forEach(b=>{const on=b.dataset.section===tab;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',on)});
     let title='';
     document.querySelectorAll('.settings-pane').forEach(p=>{const on=p.dataset.pane===tab;p.classList.toggle('is-active',on);if(on){title=p.dataset.title;p.scrollTop=0}});

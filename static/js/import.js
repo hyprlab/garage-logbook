@@ -1,6 +1,6 @@
 // ————— CSV import: upload, map columns, preview, import —————
 let csvFile=null,csvHeaders=[],importPreviewData=null,importTargetCarId=null;
-function importGoToStep(s){for(let i=1;i<=4;i++){$('importStep'+i).style.display='none';$('importStep'+i+'Indicator').classList.remove('active','done')}$('importStep'+s).style.display='';$('importStep'+s+'Indicator').classList.add('active');for(let i=1;i<s;i++)$('importStep'+i+'Indicator').classList.add('done')}
+function importGoToStep(s){for(let i=1;i<=4;i++){$('importStep'+i).style.display='none';$('importStep'+i+'Indicator').classList.remove('active','done')}$('importStep'+s).style.display='';$('importStep'+s+'Indicator').classList.add('active');for(let i=1;i<s;i++)$('importStep'+i+'Indicator').classList.add('done');settingsWide(s===3)}
 async function importLoadCars(preselect){
     const sel=$('importCarSelect'),cv=preselect?String(preselect):sel.value;
     try{const cars=await fetchCars();sel.innerHTML='<option value="">Choose a vehicle</option>'+carOptions(cars);if(cv)sel.value=cv}catch(e){}
@@ -50,9 +50,10 @@ function renderDryRunPreview(d){
     const cb=$('importCommitBtn');cb.disabled=d.valid_count===0;cb.textContent=d.valid_count?`Import ${plural(d.valid_count,'record')}`:'Nothing to import';
 }
 function previewRow(r){
-    const problems=r._errors.length?`<span class="cell-error">${esc(r._errors.join('; '))}</span>`:'';
-    return`<tr class="${r._valid?'row-valid':'row-invalid'}"><td><span class="row-status ${r._valid?'valid':'invalid'}"></span></td><td>${r._row_num}</td><td>${esc(r.title)||'—'}</td><td>${esc(r.maintenance_type)}</td><td>${r.service_date||'—'}</td><td>${r.odometer!=null?n(r.odometer):'—'}</td><td>${esc(r.parts_vendor)||'—'}</td><td>${r.cost!=null?money(r.cost):'—'}</td><td>${problems}</td></tr>`;
+    return`<tr class="${r._valid?'row-valid':'row-invalid'}"><td><span class="row-status ${r._valid?'valid':'invalid'}"></span></td><td>${r._row_num}</td><td>${esc(r.title)||'—'}</td><td>${esc(r.maintenance_type)}</td><td>${r.service_date||'—'}</td><td>${r.odometer!=null?n(r.odometer):'—'}</td><td>${esc(r.parts_vendor)||'—'}</td><td>${r.cost!=null?money(r.cost):'—'}</td>${importProblems(r)}</tr>`;
 }
+// A preview row's problems cell, which wraps rather than being cut off.
+function importProblems(r){return`<td class="cell-problems">${r._errors.length?`<span class="cell-error">${esc(r._errors.join('; '))}</span>`:''}</td>`}
 async function importCommit(){
     if(!importPreviewData||!importPreviewData.valid_count)return;const btn=$('importCommitBtn');btn.disabled=true;btn.textContent='Importing…';
     try{const r=await api('/api/import/commit',jsonOpts('POST',{car_id:importTargetCarId,rows:importPreviewData.preview_rows}));const d=await r.json();if(!r.ok)throw new Error(d.error);

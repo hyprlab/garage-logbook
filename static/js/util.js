@@ -2,7 +2,7 @@
    scripts sharing one global scope, loaded in order by index.html; boot.js,
    the last, starts the page. This one holds the helpers every other file uses. */
 
-const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can_delete_cars:'Delete vehicles',can_add_records:'Add records',can_edit_records:'Edit records',can_delete_records:'Delete records',can_import:'Import CSV',can_export:'Export records',can_edit_shared_cars:'Edit shared vehicles'};
+const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can_delete_cars:'Delete vehicles',can_add_records:'Add records',can_edit_records:'Edit records',can_delete_records:'Delete records',can_import:'Import records',can_export:'Export records',can_edit_shared_cars:'Edit shared vehicles'};
 const RANGE_LABELS={all:'All time',year:'This year',month:'This month'};
 const $=id=>document.getElementById(id);
 const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
