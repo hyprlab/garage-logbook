@@ -1,6 +1,8 @@
 #!/bin/sh
-# Refuses to commit CLAUDE.md or .claude/, which are local only: listed in
-# .git/info/exclude, never committed (see docs/CONTRIBUTING.md, "Commits").
+# Before every commit, in a second or two: refuse CLAUDE.md and .claude/,
+# which are local only (listed in .git/info/exclude, never committed; see
+# docs/CONTRIBUTING.md, "Commits"), then ruff, the code checker and the
+# documentation checker. tools/check.sh runs everything, tests included.
 set -e
 
 if git diff --cached --name-only | grep -qE '^(CLAUDE\.md$|\.claude/)'; then
@@ -8,3 +10,19 @@ if git diff --cached --name-only | grep -qE '^(CLAUDE\.md$|\.claude/)'; then
     echo "            git rm -r --cached CLAUDE.md .claude" >&2
     exit 1
 fi
+
+if [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
+if [ -x .venv/bin/ruff ]; then ruff=.venv/bin/ruff; else ruff=$(command -v ruff || true); fi
+
+# Python, or the file that configures ruff.
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.py$|^pyproject\.toml$'; then
+    if [ -z "$ruff" ]; then
+        echo "pre-commit: ruff is not installed: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt" >&2
+        exit 1
+    fi
+    "$ruff" check --quiet . || { echo "pre-commit: ruff check failed; try: $ruff check --fix ." >&2; exit 1; }
+    "$ruff" format --check --quiet . || { echo "pre-commit: not formatted; run: $ruff format ." >&2; exit 1; }
+fi
+
+"$py" tools/check-code.py >/dev/null
+"$py" tools/check-docs.py >/dev/null
