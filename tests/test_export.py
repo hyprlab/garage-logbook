@@ -22,21 +22,12 @@ def test_csv_export(editor, car):
     assert r.status_code == 200
     assert r.mimetype == "text/csv"
     assert r.headers["Content-Disposition"] == 'attachment; filename="2015_Mazda_MX_5_maintenance.csv"'
-    rows = list(csv.reader(io.StringIO(r.get_data(as_text=True))))
-    assert rows[0] == [
-        "Title",
-        "Type",
-        "Service Date",
-        "Odometer",
-        "Vendor",
-        "Cost",
-        "Notes",
-        "Labor",
-        "Shipping",
-        "Tax",
-        "Parts",
-        "Links",
-    ]
+    text = r.get_data(as_text=True)
+    assert (
+        text.splitlines()[0]
+        == "Title,Type,Service Date,Odometer,Vendor,Cost,Notes,Labor,Shipping,Tax,Parts,Links"
+    )
+    rows = list(csv.reader(io.StringIO(text)))
     assert rows[1] == [
         "Brakes",
         "Maintenance",

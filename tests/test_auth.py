@@ -41,16 +41,16 @@ def test_me_for_an_admin(admin):
 
 def test_me_for_an_editor_has_the_default_permissions(editor):
     perms = editor.get("/api/auth/me").get_json()["effective_permissions"]
-    assert perms == {
-        "can_add_cars": True,
-        "can_edit_cars": True,
-        "can_delete_cars": True,
-        "can_add_records": True,
-        "can_edit_records": True,
-        "can_delete_records": True,
-        "can_import": False,
-        "can_export": True,
-    }
+    assert sorted(k for k, v in perms.items() if v) == [
+        "can_add_cars",
+        "can_add_records",
+        "can_delete_cars",
+        "can_delete_records",
+        "can_edit_cars",
+        "can_edit_records",
+        "can_export",
+    ]
+    assert [k for k, v in perms.items() if v is False] == ["can_import"]
 
 
 def test_logout_ends_the_session(admin):

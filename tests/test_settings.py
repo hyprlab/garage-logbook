@@ -4,14 +4,14 @@ import pytest
 from conftest import add_car, add_record, add_reminder, error, make_user
 
 DEFAULTS = {
+    "currency": "USD",
     "dashboard_range": "all",
-    "show_vehicles": True,
-    "show_records": True,
+    "distance_unit": "mi",
     "show_cost": True,
     "show_due": True,
+    "show_records": True,
+    "show_vehicles": True,
     "theme": "dark",
-    "currency": "USD",
-    "distance_unit": "mi",
 }
 
 
