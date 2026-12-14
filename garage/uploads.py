@@ -71,21 +71,20 @@ def remove_upload(subfolder, filename):
 
 
 def save_record_files(conn, mid):
-    """Save the request's photos (gallery) and documents to record mid. Returns
-    what was added. The reply has always called everything sent as a photo an
-    image, though a PDF among them is stored as a document."""
+    """Save the request's photos (gallery) and documents to record mid. A PDF
+    sent as a photo is kept as a document. Returns what was added."""
     added = []
-    for field, reported in (("gallery", "image"), ("documents", "document")):
+    for field in ("gallery", "documents"):
         for f in request.files.getlist(field):
             fn = save_upload(f, "maintenance")
             if not fn:
                 continue
-            stored = get_file_type(fn) if field == "gallery" else "document"
+            file_type = get_file_type(fn) if field == "gallery" else "document"
             conn.execute(
                 "INSERT INTO maintenance_images (maintenance_id,filename,original_name,file_type) VALUES (?,?,?,?)",
-                (mid, fn, f.filename, stored),
+                (mid, fn, f.filename, file_type),
             )
-            added.append({"filename": fn, "original_name": f.filename, "file_type": reported})
+            added.append({"filename": fn, "original_name": f.filename, "file_type": file_type})
     return added
 
 

@@ -61,10 +61,10 @@ def test_add_images_reports_what_was_added(editor, car):
     r = editor.post(f"/api/maintenance/{rec['id']}/images", data=data)
     assert r.status_code == 201
     added = r.get_json()
-    # The reply calls a PDF sent with the photos an image; it is stored as a document.
+    # A PDF sent with the photos is a document, in the reply as where it is stored.
     assert [(a["original_name"], a["file_type"]) for a in added] == [
         ("a.png", "image"),
-        ("g.pdf", "image"),
+        ("g.pdf", "document"),
         ("d.pdf", "document"),
     ]
     stored = editor.get(f"/api/cars/{car['id']}/maintenance").get_json()[0]["images"]
