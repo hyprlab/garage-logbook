@@ -1,0 +1,18 @@
+index idx_links_maintenance: CREATE INDEX idx_links_maintenance ON maintenance_links(maintenance_id)
+index idx_links_reminder: CREATE INDEX idx_links_reminder ON reminder_links(reminder_id)
+index idx_parts_maintenance: CREATE INDEX idx_parts_maintenance ON maintenance_parts(maintenance_id)
+index sqlite_autoindex_app_meta_1: 
+index sqlite_autoindex_users_1: 
+index sqlite_autoindex_vendors_1: 
+table app_meta: CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT)
+table cars: CREATE TABLE cars ( id INTEGER PRIMARY KEY AUTOINCREMENT, year INTEGER NOT NULL, make TEXT NOT NULL, model TEXT NOT NULL, vin TEXT, image TEXT, purchase_date TEXT, created_at TEXT DEFAULT (datetime('now')) , user_id INTEGER NOT NULL DEFAULT 1)
+table maintenance: CREATE TABLE maintenance (id INTEGER PRIMARY KEY AUTOINCREMENT,car_id INTEGER NOT NULL,title TEXT NOT NULL, maintenance_type TEXT NOT NULL CHECK(maintenance_type IN ('Repair','Maintenance','Upgrade','Inspection')), service_date TEXT NOT NULL,odometer INTEGER,parts_vendor TEXT,cost REAL,notes TEXT, created_at TEXT DEFAULT (datetime('now')), labor REAL, shipping REAL, tax REAL,FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE)
+table maintenance_images: CREATE TABLE maintenance_images ( id INTEGER PRIMARY KEY AUTOINCREMENT, maintenance_id INTEGER NOT NULL, filename TEXT NOT NULL, original_name TEXT, created_at TEXT DEFAULT (datetime('now')), file_type TEXT NOT NULL DEFAULT 'image', FOREIGN KEY (maintenance_id) REFERENCES "_m_old"(id) ON DELETE CASCADE )
+table maintenance_links: CREATE TABLE maintenance_links ( id INTEGER PRIMARY KEY AUTOINCREMENT, maintenance_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0, url TEXT NOT NULL, label TEXT, FOREIGN KEY (maintenance_id) REFERENCES "_m_old"(id) ON DELETE CASCADE )
+table maintenance_parts: CREATE TABLE maintenance_parts ( id INTEGER PRIMARY KEY AUTOINCREMENT, maintenance_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL, vendor TEXT, cost REAL, FOREIGN KEY (maintenance_id) REFERENCES "_m_old"(id) ON DELETE CASCADE )
+table reminder_links: CREATE TABLE reminder_links ( id INTEGER PRIMARY KEY AUTOINCREMENT, reminder_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0, url TEXT NOT NULL, label TEXT, FOREIGN KEY (reminder_id) REFERENCES service_reminders(id) ON DELETE CASCADE )
+table service_reminders: CREATE TABLE service_reminders ( id INTEGER PRIMARY KEY AUTOINCREMENT, car_id INTEGER NOT NULL, title TEXT NOT NULL, interval_miles INTEGER NOT NULL DEFAULT 0, last_done_odometer INTEGER, notes TEXT, created_at TEXT DEFAULT (datetime('now')), interval_type TEXT NOT NULL DEFAULT 'miles', interval_months INTEGER, last_done_date TEXT, estimated_cost REAL, FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE )
+table sqlite_sequence: CREATE TABLE sqlite_sequence(name,seq)
+table user_settings: CREATE TABLE user_settings ( user_id INTEGER PRIMARY KEY, settings TEXT NOT NULL DEFAULT '{}', FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE )
+table users: CREATE TABLE users ( id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL, display_name TEXT, role TEXT NOT NULL DEFAULT 'viewer' CHECK(role IN ('admin','editor','viewer')), created_at TEXT DEFAULT (datetime('now')) , must_change_password INTEGER NOT NULL DEFAULT 0, permissions TEXT NOT NULL DEFAULT '{}')
+table vendors: CREATE TABLE vendors ( id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT NOT NULL, match_key TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')), UNIQUE (user_id, match_key), FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE )
