@@ -27,10 +27,7 @@
 
 ---
 
-Garage Logbook keeps the service history of your vehicles: what was done,
-when, at what mileage, by whom and for how much, with the photos and receipts.
-It runs in one Docker container, keeps everything in one volume, and sends no
-telemetry or analytics.
+Garage Logbook is designed to make keeping your vehicle's maintenance records simple and easy.
 
 ## Features
 
