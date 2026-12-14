@@ -640,6 +640,18 @@ def perm_required(perm):
 @app.route('/uploads/<path:filename>')
 @login_required
 def serve_upload(filename):
+    # Every upload belongs to one vehicle: only its owner or an admin gets it.
+    sub, _, name = filename.partition('/')
+    conn = get_db()
+    if sub == 'cars':
+        row = conn.execute('SELECT id AS car_id FROM cars WHERE image=?',(name,)).fetchone()
+    elif sub == 'maintenance':
+        row = conn.execute('SELECT m.car_id FROM maintenance_images mi JOIN maintenance m ON mi.maintenance_id=m.id WHERE mi.filename=?',(name,)).fetchone()
+    else:
+        row = None
+    allowed = row is not None and can_access_car(conn, row['car_id'], g.user)
+    conn.close()
+    if not allowed: return 'Not found', 404
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
 @app.route('/login')
@@ -1397,8 +1409,8 @@ def add_maintenance_images(mid):
 @perm_required('can_edit_records')
 def delete_maintenance_image(iid):
     conn = get_db()
-    img = conn.execute('SELECT * FROM maintenance_images WHERE id=?',(iid,)).fetchone()
-    if not img: conn.close(); return jsonify({'error':'Not found'}), 404
+    img = conn.execute('SELECT mi.*, m.car_id FROM maintenance_images mi JOIN maintenance m ON mi.maintenance_id=m.id WHERE mi.id=?',(iid,)).fetchone()
+    if not img or not can_access_car(conn, img['car_id'], g.user): conn.close(); return jsonify({'error':'Not found'}), 404
     p = os.path.join(app.config['UPLOAD_FOLDER'],'maintenance',img['filename'])
     if os.path.exists(p): os.remove(p)
     conn.execute('DELETE FROM maintenance_images WHERE id=?',(iid,)); conn.commit(); conn.close()
