@@ -1,0 +1,47 @@
+/* ————— Garage ————— */
+/* The vehicles, as bays. */
+.fleet { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.bay {
+  display: flex; flex-direction: column; overflow: hidden; text-align: left; position: relative;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.bay:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow-1); }
+.bay-photo { position: relative; aspect-ratio: 16 / 9; background: var(--raised); overflow: hidden; }
+.bay-photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo-empty {
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint);
+  background:
+    radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--raised);
+}
+.photo-empty svg.i { width: 44px; height: 44px; stroke-width: 1.1; opacity: .8; }
+.photo-mono { position: absolute; left: 14px; bottom: 10px; font-size: 12px; font-weight: 620; color: var(--faint); letter-spacing: .02em; }
+.bay-flag { position: absolute; top: 10px; left: 10px; }
+.bay-flag .chip { backdrop-filter: blur(8px); height: 22px; padding: 0 9px; }
+.bay-flag .chip--red { background: #d32f2f; color: #fff; }
+.bay-flag .chip--amber { background: #ffb74d; color: #1a1d26; }
+.bay-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.bay-name { font-size: 16px; font-weight: 700; letter-spacing: -0.018em; line-height: 1.25; }
+.bay-owner { font-size: 12.5px; color: var(--faint); margin-top: 1px; }
+.bay-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bay-stat-v { font-size: 14.5px; font-weight: 660; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bay-stat-l { font-size: 12px; color: var(--faint); }
+.bay-rems { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.bay-rem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 13px; }
+.bay-rem-name { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bay-rem-val { font-weight: 620; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bay-rem.s-overdue .bay-rem-val { color: var(--red); }
+.bay-rem.s-due_soon .bay-rem-val { color: var(--amber); }
+.bay-rem .meter { grid-column: 1 / -1; }
+.bay-more, .bay-none { font-size: 12.5px; color: var(--faint); }
+.bay-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.bay:hover .bay-actions, .bay:focus-within .bay-actions { opacity: 1; }
+.bay-actions .iconbtn { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(8px); color: var(--ink); }
+.bay-actions .iconbtn:hover { background: var(--surface); }
+.bay-actions .iconbtn--danger:hover { color: var(--red); }
+@media (hover: none) { .bay-actions { opacity: 1; } }
+
+@media (max-width: 560px) {
+  .fleet { grid-template-columns: minmax(0, 1fr); }
+}

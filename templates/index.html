@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Garage Logbook</title>
-    <link rel="icon" type="image/png" href="/static/favicon.png?v={{ version }}">
-    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ version }}">
-    <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/static/css/style.css?v={{ version }}">
+    {% include "partials/head.html" %}
+    <link rel="stylesheet" href="/static/css/layout.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/sidebar.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/dashboard.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/garage.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/vehicle.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/overlays.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/records.css?v={{ version }}">
+    <link rel="stylesheet" href="/static/css/settings.css?v={{ version }}">
     {# The theme is known before first paint, so a light theme never flashes dark. #}
     <script>
     (function(){var p;try{p=localStorage.getItem('gl-theme')}catch(e){}p=p||'{{ theme_pref|default("dark") }}';

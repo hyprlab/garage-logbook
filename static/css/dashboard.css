@@ -1,0 +1,107 @@
+/* ————— Dashboard ————— */
+.dash { display: flex; flex-direction: column; gap: 20px; }
+/* One strip, four readings, split by hairlines rather than four floating cards. */
+.kpis { display: grid; grid-template-columns: repeat(var(--kpi-n, 4), minmax(0, 1fr)); }
+.kpi { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 18px 20px 17px; text-align: left; min-width: 0; }
+.kpi + .kpi::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 1px; background: var(--line); }
+button.kpi { border-radius: var(--radius); transition: background .15s; }
+button.kpi:hover { background: var(--hover); }
+.kpi-label { font-size: 13px; font-weight: 560; color: var(--muted); }
+.kpi-value { font-size: 30px; font-weight: 760; letter-spacing: -0.035em; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-value small { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; color: var(--muted); }
+.kpi-note { font-size: 12.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-note b { font-weight: 620; color: var(--muted); }
+.kpi--alert .kpi-value { color: var(--red); }
+.kpi--warn .kpi-value { color: var(--amber); }
+
+.dash-row { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.dash-row--fill { align-items: stretch; }
+.panel--chart { display: flex; flex-direction: column; }
+.panel--chart .panel-body { flex: 1; display: flex; flex-direction: column; }
+.dash-row > .panel { min-width: 0; }
+
+/* Monthly spending: one series, columns from a shared baseline. */
+.chart-total { font-size: 24px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.chart-sub { font-size: 12.5px; color: var(--faint); margin-top: 2px; }
+.chart { position: relative; flex: 1; min-height: 220px; margin-top: 4px; }
+/* Absolute, so the plot takes the height the row gives it without adding to it. */
+.chart svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.chart .grid line { stroke: var(--line-soft); stroke-width: 1; }
+.chart .grid text, .chart .xaxis text { fill: var(--faint); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.chart .bar { fill: var(--accent); transition: opacity .12s; }
+.chart .bar--now { fill: var(--accent); }
+.chart .bar--empty { fill: var(--line-soft); }
+.chart .hit { fill: transparent; cursor: default; }
+.chart.is-hovering .bar { opacity: .45; }
+.chart.is-hovering .bar.is-hot { opacity: 1; }
+.chart .avg { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 0; opacity: .5; }
+.chart-tip {
+  position: absolute; z-index: 5; pointer-events: none; transform: translate(-50%, calc(-100% - 10px));
+  padding: 7px 10px; border-radius: 8px; white-space: nowrap;
+  background: var(--ink); color: var(--bg); box-shadow: var(--shadow-2);
+  font-size: 12px; font-weight: 550; line-height: 1.35;
+}
+.chart-tip b { display: block; font-size: 13.5px; font-weight: 720; font-variant-numeric: tabular-nums; }
+
+/* What needs attention: the countdowns that are closest. */
+.attn { display: flex; flex-direction: column; }
+.attn-item {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
+  padding: 11px 18px; border-top: 1px solid var(--line-soft); text-align: left; width: 100%;
+  transition: background .12s;
+}
+.attn-item:first-child { border-top: 0; }
+/* Under the list: the estimates for overdue and due-soon reminders, added up. */
+.attn-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 18px 13px 40px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--faint); }
+.attn-foot b { font-size: 14px; font-weight: 680; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.attn-item:hover { background: var(--hover); }
+.attn-item .dot { grid-row: span 2; align-self: start; margin-top: 6px; }
+.attn-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn-car { font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn-val { grid-row: 1; grid-column: 3; text-align: right; font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.attn-lbl { grid-column: 3; text-align: right; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.s-overdue .attn-val { color: var(--red); }
+.s-due_soon .attn-val { color: var(--amber); }
+.attn .empty { padding: 30px 20px 34px; }
+
+/* Spending by type: one bar split into its parts, with a row per type. */
+.split { display: flex; gap: 2px; height: 10px; margin: 4px 0 16px; border-radius: 99px; overflow: hidden; background: var(--line-soft); }
+.split span { background: var(--t); min-width: 3px; }
+.legend { display: flex; flex-direction: column; }
+.legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }
+.legend-row:first-child { border-top: 0; }
+.legend-row .dot { border-radius: 3px; }
+.legend-n { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.legend-v { font-weight: 650; font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
+
+/* The dashboard's vehicle list: photo, mileage and the next thing due. */
+.vrow { display: grid; grid-template-columns: 40px minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--line-soft); transition: background .12s; }
+.vrow:first-child { border-top: 0; }
+.vrow:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.vrow:hover { background: var(--hover); }
+.vrow-thumb { width: 40px; height: 40px; border-radius: 9px; }
+.vrow-main, .vrow-next { display: flex; flex-direction: column; min-width: 0; }
+.vrow-name { font-size: 14px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrow-sub { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.vrow-next { align-items: flex-end; text-align: right; }
+.vrow-next-v { font-size: 13.5px; font-weight: 660; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vrow-next-l { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.vrow-next.s-overdue .vrow-next-v { color: var(--red); }
+.vrow-next.s-due_soon .vrow-next-v { color: var(--amber); }
+
+/* ————— Smaller screens ————— */
+@media (max-width: 1180px) {
+  .dash-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .kpis:not(.car-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis:not(.car-stats) .kpi:nth-child(odd)::before { display: none; }
+  .kpis:not(.car-stats) .kpi:nth-child(n+3) { box-shadow: inset 0 1px 0 var(--line-soft); }
+  button.kpi { border-radius: 0; }
+}
+@media (max-width: 700px) {
+  .kpi-value { font-size: 24px; }
+}
+@media (max-width: 560px) {
+  .kpi { padding: 14px; }
+}

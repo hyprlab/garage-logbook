@@ -1,0 +1,88 @@
+/* ————————————————————————————————————————————
+   Garage Logbook
+   The structure follows Hyprlab's Hyprapp design system: Inter everywhere,
+   surfaces carry the hierarchy, and the accent is spent on the brand, the
+   active state and the one primary action of each view. The colors are
+   Garage Logbook's own.
+   The stylesheets load in this order, each building on the ones before:
+   tokens, base, forms, layout, sidebar, dashboard, garage, vehicle,
+   overlays, records, settings; the sign-in page takes tokens, base,
+   forms and login.
+   ———————————————————————————————————————————— */
+
+@font-face { font-family: "Inter"; src: url("../fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/InterVariable-Italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+
+/* ————— Tokens ————— */
+:root {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --accent: #4f7df5;
+  --accent-ink: #fff;
+  --accent-glow: rgb(79 125 245 / .35);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-w: 264px;
+  --topbar-h: 59px;
+  --gutter: clamp(16px, 2.6vw, 36px);
+  --ease-out: cubic-bezier(.16, .8, .3, 1);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1117;
+  --panel: #161822;
+  --surface: #161822;
+  --raised: #1c1f2e;
+  --field: #1a1d2b;
+  --ink: #e8eaf0;
+  --muted: #8b90a5;
+  --faint: #5c6078;
+  --line: #2a2d3e;
+  --line-soft: #20233a;
+  --accent-hover: #6b93ff;
+  --wash: rgb(79 125 245 / .12);
+  --selected: #242738;
+  --hover: #1c1f2e;
+  --scrim: rgb(5 6 10 / .6);
+  --red: #ef5350;    --red-wash: rgb(239 83 80 / .12);
+  --amber: #ffb74d;  --amber-wash: rgb(255 183 77 / .12);
+  --green: #66bb6a;  --green-wash: rgb(102 187 106 / .12);
+  --cyan: #4dd0e1;   --cyan-wash: rgb(77 208 225 / .12);
+  --purple: #af00ff; --purple-wash: rgb(175 0 255 / .12);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .35), 0 6px 20px rgb(0 0 0 / .25);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / .45), 0 18px 44px rgb(0 0 0 / .45);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f0f2f5;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --raised: #f5f6f8;
+  --field: #f5f6f8;
+  --ink: #1a1d26;
+  --muted: #5a5f72;
+  --faint: #8b90a0;
+  --line: #d4d7de;
+  --line-soft: #e8eaed;
+  --accent-hover: #3a6ae0;
+  --wash: rgb(79 125 245 / .10);
+  --selected: #e8eaed;
+  --hover: #f0f2f5;
+  --scrim: rgb(26 29 38 / .38);
+  --red: #d32f2f;    --red-wash: rgb(211 47 47 / .08);
+  --amber: #f57c00;  --amber-wash: rgb(245 124 0 / .08);
+  --green: #388e3c;  --green-wash: rgb(56 142 60 / .08);
+  --cyan: #0097a7;   --cyan-wash: rgb(0 151 167 / .08);
+  --purple: #7b1fa2; --purple-wash: rgb(123 31 162 / .08);
+  --shadow-1: 0 1px 2px rgb(26 29 38 / .05), 0 4px 16px rgb(26 29 38 / .06);
+  --shadow-2: 0 2px 6px rgb(26 29 38 / .08), 0 14px 34px rgb(26 29 38 / .12);
+}
+/* Record types keep one color everywhere: tags, dots and charts. */
+.t-maintenance { --t: var(--accent); --t-wash: var(--wash); }
+.t-repair { --t: var(--red); --t-wash: var(--red-wash); }
+.t-upgrade { --t: var(--cyan); --t-wash: var(--cyan-wash); }
+.t-inspection { --t: var(--amber); --t-wash: var(--amber-wash); }
+/* Reminder states, the same everywhere: dots, meters and figures. */
+.s-overdue { --t: var(--red); }
+.s-due_soon { --t: var(--amber); }
+.s-ok { --t: var(--green); }
+.s-no_baseline { --t: var(--faint); }

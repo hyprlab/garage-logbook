@@ -1,0 +1,120 @@
+/* Records as a table: recent service on the dashboard and a vehicle's log. */
+.rtable { width: 100%; }
+.rhead, .rrow {
+  display: grid; align-items: center; gap: 14px;
+  grid-template-columns: 92px minmax(0, 1fr) 130px 100px 92px;
+  padding: 0 18px;
+}
+.rhead { height: 36px; font-size: 12px; font-weight: 600; color: var(--faint); border-bottom: 1px solid var(--line); }
+.rrow { min-height: 54px; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); cursor: pointer; text-align: left; width: 100%; transition: background .12s; }
+.rrow:last-child { border-bottom: 0; }
+.rrow:hover { background: var(--hover); }
+.r-date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r-main { min-width: 0; }
+.r-title { display: block; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-sub { display: block; font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+.r-num { text-align: right; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.r-cost { color: var(--ink); font-weight: 620; }
+.r-attach { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; color: var(--faint); font-size: 12px; vertical-align: -2px; }
+.r-attach svg.i { width: 13px; height: 13px; }
+.rhead .r-num { color: var(--faint); font-size: 12px; }
+
+/* ————— Vehicle page ————— */
+.car-hero { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 28px; align-items: stretch; margin-bottom: 24px; }
+.car-photo { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: var(--raised); border: 1px solid var(--line); }
+.car-photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.car-info { display: flex; flex-direction: column; gap: 18px; min-width: 0; container: carinfo / inline-size; }
+.car-name { font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
+.car-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.car-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.car-meta svg.i { width: 15px; height: 15px; color: var(--faint); }
+.car-meta .vin { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+/* The stats run down to the bottom of the photo: label at the top, figure at the foot. */
+.car-stats { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.car-stats .kpi { padding: 16px 20px; }
+.car-stats .kpi-value { font-size: 26px; margin-top: auto; padding-top: 10px; }
+/* Too narrow for four figures side by side: two by two. */
+@container carinfo (max-width: 640px) {
+  .car-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .car-stats .kpi:nth-child(odd)::before { display: none; }
+  .car-stats .kpi:nth-child(n+3) { box-shadow: inset 0 1px 0 var(--line-soft); }
+  .car-stats .kpi { padding: 12px 18px; }
+  .car-stats .kpi-value { font-size: 22px; padding-top: 2px; }
+}
+.car-cols { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.car-cols > * { min-width: 0; }
+.panel-tools { display: flex; align-items: center; gap: 8px; }
+.records-panel .rhead, .records-panel .rrow { grid-template-columns: 96px minmax(0, 1fr) 120px 100px 92px; }
+/* With a tick box in front of each row, for choosing records to export. */
+.records-panel.is-selectable .rhead, .records-panel.is-selectable .rrow { grid-template-columns: 20px 92px minmax(0, 1fr) 120px 100px 92px; padding-left: 14px; }
+.r-check { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px; border-radius: 7px; cursor: pointer; }
+.r-check:hover { background: var(--wash); }
+.r-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.rrow.is-selected { background: var(--wash); }
+.rrow.is-selected:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* The bar that appears while records are selected. */
+.selbar {
+  position: fixed; z-index: 60; bottom: 22px;
+  left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w)) / 2); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow-2);
+  white-space: nowrap; animation: selbar-in .22s var(--ease-out) both;
+}
+.selbar-count { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.selbar-link { font-size: 13px; font-weight: 600; color: var(--accent); }
+.selbar-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.selbar-sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
+.selbar .btn { border-radius: 99px; }
+@keyframes selbar-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+/* Room under the list, so the bar never covers its last row. */
+.page:has(.selbar:not([hidden])) { padding-bottom: 100px; }
+
+.rems { display: flex; flex-direction: column; }
+.rem { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 13px 18px; border-top: 1px solid var(--line-soft); }
+.rem:first-child { border-top: 0; }
+.rem-title { font-size: 14px; font-weight: 620; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rem-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rem-sub { font-size: 12.5px; color: var(--faint); grid-column: 1; }
+.rem-est { grid-column: 1; font-size: 12.5px; color: var(--muted); }
+.rem-val { grid-column: 2; grid-row: 1; text-align: right; font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s-overdue .rem-val { color: var(--red); }
+.s-due_soon .rem-val { color: var(--amber); }
+.rem-lbl { grid-column: 2; grid-row: 2; text-align: right; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.rem .meter { grid-column: 1 / -1; margin-top: 7px; }
+.rem-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; }
+.rem-link { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 12.5px; font-weight: 560; color: var(--accent); }
+.rem-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rem-link svg.i { width: 14px; height: 14px; }
+a.rem-link:hover span { text-decoration: underline; }
+.rem-actions { position: absolute; right: 12px; bottom: 16px; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; background: var(--surface); border-radius: 8px; }
+.rem:hover .rem-actions, .rem:focus-within .rem-actions { opacity: 1; }
+.rem:hover .meter { visibility: hidden; }
+@media (hover: none) { .rem-actions { position: static; grid-column: 1 / -1; opacity: 1; justify-content: flex-end; } .rem:hover .meter { visibility: visible; } }
+
+/* ————— Smaller screens ————— */
+@media (max-width: 1180px) {
+  .car-cols { grid-template-columns: minmax(0, 1fr); }
+  .rhead, .rrow, .records-panel .rhead, .records-panel .rrow { grid-template-columns: 92px minmax(0, 1fr) 110px 88px; }
+  .records-panel.is-selectable .rhead, .records-panel.is-selectable .rrow { grid-template-columns: 20px 92px minmax(0, 1fr) 110px 88px; }
+  .r-type { display: none; }
+}
+@media (max-width: 900px) {
+  .selbar { left: 50%; }
+  .car-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 700px) {
+  .rhead { display: none; }
+  .rrow, .records-panel .rrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main cost" "main date"; gap: 2px 12px; padding: 10px 16px; }
+  .rrow .r-main { grid-area: main; }
+  .rrow .r-cost { grid-area: cost; }
+  .rrow .r-date { grid-area: date; text-align: right; font-size: 12.5px; color: var(--faint); }
+  .rrow .r-odo { display: none; }
+  .records-panel.is-selectable .rrow { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "check main cost" "check main date"; padding-left: 12px; }
+  .rrow .r-check { grid-area: check; }
+  .selbar { left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); padding-left: 16px; gap: 8px; max-width: calc(100vw - 24px); }
+  .selbar-noun { display: none; }
+}
+@media (max-width: 560px) {
+  .car-stats .kpi { padding: 12px 14px; }
+}
