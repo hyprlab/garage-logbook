@@ -160,7 +160,7 @@
 /* The tooltip, shown at once; at the dock's ends it lines up with the edge
    rather than centering, so the sidebar doesn't clip it. */
 .dockbtn-tip {
-  position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); z-index: 50;
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 50;
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px;
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-2);
@@ -169,8 +169,11 @@
 }
 .dock > :first-child > .dockbtn-tip, .dock > :first-child > :first-child > .dockbtn-tip { left: 0; transform: none; }
 .dock > :last-child > .dockbtn-tip, .dock > :last-child > :last-child > .dockbtn-tip { left: auto; right: 0; transform: none; }
-.dockbtn:hover .dockbtn-tip, .dockbtn:focus-visible .dockbtn-tip { opacity: 1; }
-@media (hover: none) { .dockbtn:hover .dockbtn-tip { opacity: 0; } }
+/* Its pointer (shell.css, "Dropdown menu") shows and hides with it. */
+.dockbtn::after { z-index: 51; opacity: 0; transition: opacity .1s; }
+.dockbtn:hover .dockbtn-tip, .dockbtn:focus-visible .dockbtn-tip,
+.dockbtn:hover::after, .dockbtn:focus-visible::after { opacity: 1; }
+@media (hover: none) { .dockbtn:hover .dockbtn-tip, .dockbtn:hover::after { opacity: 0; } }
 
 /* ————— The drawer, under 900px ————— */
 @media (max-width: 900px) {

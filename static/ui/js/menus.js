@@ -2,7 +2,8 @@
 document.querySelectorAll(".menu").forEach(function (menu) {
   var btn = menu.querySelector(".menubtn");
   var pop = menu.querySelector(".menupop");
-  if (!btn || !pop) return;
+  // One drawn open (the gallery's still one) is left as it is.
+  if (!btn || !pop || !pop.hidden) return;
   function set(open) {
     menu.classList.toggle("is-open", open);
     pop.hidden = !open;

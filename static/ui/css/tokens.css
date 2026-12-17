@@ -14,9 +14,9 @@
    pages. Every rule is in the "kit" cascade layer, so
    an app's own stylesheets, unlayered, always win.
 
-   Rebranding: in an app stylesheet, set --accent and
-   --accent-ink in both themes (--wash and
-   --accent-glow follow), and redraw the mark in
+   Every app uses these colors, the accent included,
+   and adds only data colors the kit has none of. An
+   app's identity is its mark, drawn in
    templates/partials/mark.html.
    ———————————————————————————————————————————— */
 

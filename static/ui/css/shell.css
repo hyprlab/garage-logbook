@@ -74,6 +74,53 @@ html[data-theme="dark"] .icon-moon { display: none; }
 }
 /* A menu drops from its button. */
 @keyframes pop-in { from { transform: translateY(-4px); opacity: 0; } }
+/* The pointer: a triangle joining a popover to the control that opened it,
+   at the control's center. A square turned on its corner with its lower
+   half clipped away, laid over the popover's top border; a popover sits
+   8px below its control, so the tip comes within a pixel of it. The
+   menu's is drawn on .menu, which is as wide as its button; the dock
+   tooltip's on its button (sidebar.css, "Tool dock"), since a tooltip at
+   the dock's ends is aligned to the edge rather than centered; a
+   popover's on itself, where popover.js puts it ("Popover", below). */
+.menu.is-open::after, .dockbtn::after, .popover::after {
+  content: ""; position: absolute; top: calc(100% + 4px); left: calc(50% - 5px);
+  width: 10px; height: 10px; box-sizing: border-box; pointer-events: none;
+  background: var(--surface); border: solid var(--line); border-width: 1px 0 0 1px;
+  clip-path: polygon(0 0, 100% 0, 0 100%); transform: rotate(45deg);
+}
+.menu.is-open::after { z-index: 41; animation: pointer-in .16s var(--ease-out) backwards; }
+@keyframes pointer-in { from { translate: 0 -4px; opacity: 0; } }
+
+/* ————— Popover ————— */
+/* A panel that opens from a button: a few lines, a small form, a choice.
+   The browser's own popover (popover.js): it opens in the top layer and
+   closes on Escape or a click outside. It sits 8px from its button, under
+   it by default, or above, left or right of it (data-side, and .is-above,
+   .is-left or .is-right for where it went): centered on it, kept 8px
+   inside the window, its pointer at the button's center (--pointer-x
+   from its left edge, or --pointer-y from its top). */
+.popover {
+  width: max-content; max-width: min(320px, 100vw - 16px);
+  padding: 14px 16px; overflow: visible;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-2);
+  font-size: 14px; line-height: 1.5;
+}
+.popover:popover-open { animation: pop-in .16s var(--ease-out) backwards; }
+.popover.is-above:popover-open { animation-name: pop-up; }
+.popover.is-left:popover-open { animation-name: pop-left; }
+.popover.is-right:popover-open { animation-name: pop-right; }
+@keyframes pop-up { from { transform: translateY(4px); opacity: 0; } }
+@keyframes pop-left { from { transform: translateX(4px); opacity: 0; } }
+@keyframes pop-right { from { transform: translateX(-4px); opacity: 0; } }
+/* The pointer turns to face the button: up, down, right or left. */
+.popover::after { top: -5px; left: calc(var(--pointer-x, 50%) - 5px); }
+.popover.is-above::after { top: auto; bottom: -5px; transform: rotate(225deg); }
+.popover:is(.is-left, .is-right)::after { top: calc(var(--pointer-y, 50%) - 5px); }
+.popover.is-right::after { left: -5px; transform: rotate(-45deg); }
+.popover.is-left::after { left: auto; right: -5px; transform: rotate(135deg); }
+.popover-title { font-weight: 700; margin-bottom: 4px; }
+.popover-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .menusep { height: 1px; margin: 6px 4px; background: var(--line); }
 .menupop-head {
   padding: 6px 10px 8px; font-size: 11px; font-weight: 700;
