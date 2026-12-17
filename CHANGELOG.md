@@ -6,6 +6,9 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+- The look now comes from the Hyprlab UI kit, shared with the other Hyprlab apps: neutral grey themes in place of the navy ones, the kit's sidebar, account card, settings window, menus, buttons and toasts, and a sign-in page without a card around it. Its colors are the kit's too, the accent included: slate in the light theme and yellow in the dark. Only the colors of record types and reminder states are its own
+
 ## [1.7.0] - 2026-12-14
 
 ### Added

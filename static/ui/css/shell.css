@@ -1,0 +1,130 @@
+/* The shell: the two columns, the topbar, menus, and how they fold up on
+   smaller screens. The sidebar itself is in sidebar.css. */
+
+@layer kit {
+
+/* ————— Shell layout ————— */
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100dvh; }
+
+
+.scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); backdrop-filter: blur(2px); }
+
+/* ————— Topbar ————— */
+.content { min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--topbar-h);
+  padding: 12px clamp(16px, 3.5vw, 36px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-menu { display: none; }
+.context-title {
+  font-size: 17px; font-weight: 750; letter-spacing: -0.02em;
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.title-chip {
+  display: inline-block; margin-left: 9px; padding: 2px 9px;
+  border-radius: 99px; background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .03em;
+  color: var(--muted); vertical-align: 2px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+.viewswitch {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.viewswitch-btn {
+  display: grid; place-items: center; width: 32px; height: 28px;
+  border-radius: 7px; color: var(--faint); transition: background .15s, color .15s;
+}
+.viewswitch-btn svg { width: 17px; height: 17px; stroke-width: 1.6; }
+@media (hover: hover) { .viewswitch-btn:hover { color: var(--ink); } }
+.viewswitch-btn.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+
+html[data-theme="light"] .icon-sun { display: none; }
+html[data-theme="dark"] .icon-moon { display: none; }
+
+/* ————— Dropdown menu ————— */
+.menu { position: relative; }
+.menubtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 9px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--panel); color: var(--muted);
+  font-size: 13px; font-weight: 600;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.menubtn svg { width: 16px; height: 16px; }
+.menubtn .chev { width: 13px; height: 13px; transition: transform .15s; }
+@media (hover: hover) { .menubtn:hover { color: var(--ink); border-color: var(--line-strong); background: var(--tint); } }
+.menu.is-open .menubtn { color: var(--ink); border-color: var(--accent); background: var(--tint); }
+.menu.is-open .menubtn .chev { transform: rotate(180deg); }
+.menupop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
+  min-width: 210px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-2);
+  animation: pop-in .16s var(--ease-out) backwards;
+}
+/* A menu drops from its button. */
+@keyframes pop-in { from { transform: translateY(-4px); opacity: 0; } }
+.menusep { height: 1px; margin: 6px 4px; background: var(--line); }
+.menupop-head {
+  padding: 6px 10px 8px; font-size: 11px; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.menuopt {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 550; color: var(--muted);
+  transition: background .12s, color .12s;
+}
+.menuopt svg { width: 17px; height: 17px; flex: none; }
+.menuopt span { flex: 1; }
+.menuopt .tick { width: 15px; height: 15px; opacity: 0; color: var(--ink); }
+@media (hover: hover) { .menuopt:hover { background: var(--tint); color: var(--ink); } }
+.menuopt--danger, .menuopt--danger:hover { color: var(--danger); }
+@media (hover: hover) { .menuopt--danger:hover { background: var(--danger-wash); } }
+.menuopt.is-active { color: var(--ink); font-weight: 700; }
+.menuopt.is-active .tick { opacity: 1; }
+
+/* ————— Search pill ————— */
+.searchpill {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--muted); background: var(--panel);
+  transition: border-color .15s, color .15s, background .15s;
+}
+.searchpill svg { width: 17px; height: 17px; }
+.searchpill kbd, .dockbtn-tip kbd {
+  font-family: inherit; font-size: 10.5px; font-weight: 650; letter-spacing: .04em;
+  color: var(--faint); border: 1px solid var(--line); border-radius: 5px;
+}
+.searchpill kbd, .dockbtn-tip kbd { padding: 1px 6px; background: var(--surface); white-space: nowrap; }
+@media (hover: hover) { .searchpill:hover { color: var(--ink); border-color: var(--line-strong); background: var(--tint); } }
+@media (max-width: 700px) {
+  .searchpill kbd { display: none; }
+  /* The menu stays reachable on phones; its label collapses to the icon. */
+  .menubtn-label, .menubtn .chev { display: none; }
+  .menubtn { padding: 0 8px; }
+}
+
+/* ————— The shell on smaller screens ————— */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .topbar-menu { display: inline-flex; }
+}
+@media (max-width: 560px) {
+  .context-title { font-size: 15.5px; }
+  .viewswitch { display: none; }  /* the view lives in settings on phones */
+}
+
+}

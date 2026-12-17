@@ -16,17 +16,17 @@
 <div id="{{ kind }}Step2" hidden>
     <p class="pane-intro">{{ map_intro }}</p>
     <div class="mapping-grid" id="{{ kind }}Mapping"></div>
-    <div class="import-actions"><button class="btn btn--ghost" onclick="importStep('{{ kind }}',1)">Back</button><button class="btn btn--primary" id="{{ kind }}Next2" onclick="importPreview('{{ kind }}')">Preview import</button></div>
+    <div class="import-actions"><button class="btn" onclick="importStep('{{ kind }}',1)">Back</button><button class="btn btn--primary" id="{{ kind }}Next2" onclick="importPreview('{{ kind }}')">Preview import</button></div>
 </div>
 <div id="{{ kind }}Step3" hidden>
     <div class="import-summary" id="{{ kind }}Summary"></div>
     <div class="import-errors" id="{{ kind }}Errors" hidden><button class="import-errors-header" onclick="$('{{ kind }}ErrorsList').classList.toggle('collapsed')"><span id="{{ kind }}ErrorCount"></span><span style="margin-left:auto;font-weight:500">Show or hide</span></button><div id="{{ kind }}ErrorsList" class="import-errors-list"></div></div>
     <div class="import-preview-table-wrap"><table class="import-preview-table"><thead><tr id="{{ kind }}Head"></tr></thead><tbody id="{{ kind }}Body"></tbody></table></div>
-    <div class="import-actions"><button class="btn btn--ghost" onclick="importStep('{{ kind }}',2)">Back</button><button class="btn btn--primary" id="{{ kind }}Commit" onclick="importCommit('{{ kind }}')">Import</button></div>
+    <div class="import-actions"><button class="btn" onclick="importStep('{{ kind }}',2)">Back</button><button class="btn btn--primary" id="{{ kind }}Commit" onclick="importCommit('{{ kind }}')">Import</button></div>
 </div>
 <div id="{{ kind }}Step4" hidden>
     <div class="import-done">{{ i('done') }}<h3>Import finished</h3><p id="{{ kind }}DoneMsg" class="import-done-msg"></p>
-        <div class="import-actions"><button class="btn btn--ghost" onclick="importReset('{{ kind }}')">Import another file</button><button class="btn btn--primary" onclick="importOpen('{{ kind }}')">{{ open_label }}</button></div>
+        <div class="import-actions"><button class="btn" onclick="importReset('{{ kind }}')">Import another file</button><button class="btn btn--primary" onclick="importOpen('{{ kind }}')">{{ open_label }}</button></div>
     </div>
 </div>
 {%- endmacro %}

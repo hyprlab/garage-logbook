@@ -26,6 +26,8 @@ button.kpi:hover { background: var(--hover); }
 .chart { position: relative; flex: 1; min-height: 220px; margin-top: 4px; }
 /* Absolute, so the plot takes the height the row gives it without adding to it. */
 .chart svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+/* Not an icon: none of the kit's icon strokes (static/ui/css/base.css, svg). */
+.chart svg { stroke: none; stroke-width: 1; }
 .chart .grid line { stroke: var(--line-soft); stroke-width: 1; }
 .chart .grid text, .chart .xaxis text { fill: var(--faint); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .chart .bar { fill: var(--accent); transition: opacity .12s; }
@@ -85,7 +87,7 @@ button.kpi:hover { background: var(--hover); }
 .vrow-sub { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .vrow-next { align-items: flex-end; text-align: right; }
 .vrow-next-v { font-size: 13.5px; font-weight: 660; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vrow-next-l { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.vrow-next-l { max-width: 100%; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vrow-next.s-overdue .vrow-next-v { color: var(--red); }
 .vrow-next.s-due_soon .vrow-next-v { color: var(--amber); }
 

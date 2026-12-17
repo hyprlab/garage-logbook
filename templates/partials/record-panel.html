@@ -4,7 +4,7 @@
 <div class="slideout">
     <div class="modal-head">
         <button class="iconbtn panel-back" id="recordBack" onclick="cancelRecordForm()" aria-label="Back to the record" title="Back to the record (Esc)" hidden>{{ i('back') }}</button>
-        <h2 id="recordPanelTitle">Add service record</h2>
+        <h3 id="recordPanelTitle">Add service record</h3>
         <button class="iconbtn" onclick="closeModal('recordPanel')" aria-label="Close" title="Close">{{ i('close') }}</button>
     </div>
     {# Viewing a record. Edit turns the same panel into the form below. #}
@@ -43,7 +43,7 @@
                 <div class="parts-cols" id="partsCols" hidden aria-hidden="true"><span>Part</span><span>Vendor</span><span class="r">Cost</span><span></span></div>
                 <div class="parts-list" id="partsList"></div>
                 <div class="parts-adds">
-                    <button type="button" class="btn btn--ghost btn--sm parts-add" onclick="addPartRow(null,true)">{{ i('plus') }}Add part</button>
+                    <button type="button" class="btn btn--xs parts-add" onclick="addPartRow(null,true)">{{ i('plus') }}Add part</button>
                 </div>
                 <div class="parts-sum" id="partsSum">
                     <div class="sum-row" id="partsSubtotalRow"><span>Parts</span><span class="sum-v" id="partsSubtotal"></span></div>
@@ -62,7 +62,7 @@
 <div class="form-section">
                 <div><div class="form-section-title">Links</div><div class="field-hint">Parts links, diagrams, manuals, or how-to videos</div></div>
                 <div class="links-edit" id="recordLinks"></div>
-                <div><button type="button" class="btn btn--ghost btn--sm parts-add" onclick="addLinkRow('recordLinks',null,true)">{{ i('plus') }}Add link</button></div>
+                <div><button type="button" class="btn btn--xs parts-add" onclick="addLinkRow('recordLinks',null,true)">{{ i('plus') }}Add link</button></div>
             </div>
             <input type="hidden" name="links">
             <div class="form-section">
@@ -75,7 +75,7 @@
                 <div id="recordDocList" class="doc-list"></div>
             </div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="cancelRecordForm()">Cancel</button><button type="submit" class="btn btn--primary" id="recordSubmitBtn">Save record</button></div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="cancelRecordForm()">Cancel</button><button type="submit" class="btn btn--primary" id="recordSubmitBtn">Save record</button></div>
     </form>
 </div>
 </div>

@@ -18,9 +18,9 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "static", "fonts")
-SOURCE = os.path.join(ROOT, "InterVariable.woff2")
-OUT = os.path.join(ROOT, "pdf")
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "static")
+SOURCE = os.path.join(STATIC, "ui", "fonts", "InterVariable.woff2")  # the UI kit's copy
+OUT = os.path.join(STATIC, "fonts", "pdf")
 WEIGHTS = (400, 600, 700, 800)  # keep in step with the @font-face rules in templates/partials/pdf/styles.html
 
 # Latin with its extensions, Greek, Cyrillic, punctuation, currency, arrows,

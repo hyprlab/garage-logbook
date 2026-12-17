@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # The PDF export's fonts: static Inter weights, built before the rest of the
 # source is copied so a code change doesn't rebuild them.
 COPY tools/build-pdf-fonts.py tools/
-COPY static/fonts/InterVariable.woff2 static/fonts/
+COPY static/ui/fonts/InterVariable.woff2 static/ui/fonts/
 RUN python tools/build-pdf-fonts.py
 COPY . .
 RUN mkdir -p /data/uploads/cars /data/uploads/maintenance

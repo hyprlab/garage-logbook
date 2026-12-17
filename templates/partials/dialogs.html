@@ -2,7 +2,7 @@
 <!-- ————— Units ————— -->
 <div class="overlay" id="unitsModal" role="dialog" aria-modal="true" aria-labelledby="unitsTitle">
 <div class="modal">
-    <div class="modal-head"><h2 id="unitsTitle">Change units</h2><button class="iconbtn" onclick="closeModal('unitsModal')" aria-label="Close">{{ i('close') }}</button></div>
+    <div class="modal-head"><h3 id="unitsTitle">Change units</h3><button class="iconbtn" onclick="closeModal('unitsModal')" aria-label="Close">{{ i('close') }}</button></div>
     <div class="modal-body">
         <p class="field-hint" id="unitsIntro"></p>
         <div class="seg seg--block" id="unitsModes" role="radiogroup" aria-label="What happens to the logged values">
@@ -12,12 +12,12 @@
         <label class="field" id="unitsRateField"><span class="field-label">Exchange rate</span><span class="affix"><span class="affix-pre" id="unitsRatePre"></span><input type="number" id="unitsRate" min="0" step="any" oninput="renderUnitsModal()" aria-label="Exchange rate"><span class="affix-post" id="unitsRatePost"></span></span></label>
         <p class="field-hint" id="unitsHint"></p>
     </div>
-    <div class="modal-foot"><button class="btn btn--ghost" onclick="closeModal('unitsModal')">Cancel</button><button class="btn btn--primary" id="unitsSubmit" onclick="submitUnits(true)">Convert</button></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('unitsModal')">Cancel</button><button class="btn btn--primary" id="unitsSubmit" onclick="submitUnits(true)">Convert</button></div>
 </div>
 </div>
 <div class="overlay" id="addUserModal" role="dialog" aria-modal="true" aria-labelledby="addUserTitle">
 <div class="modal">
-    <div class="modal-head"><h2 id="addUserTitle">Add user</h2><button class="iconbtn" onclick="closeModal('addUserModal')" aria-label="Close">{{ i('close') }}</button></div>
+    <div class="modal-head"><h3 id="addUserTitle">Add user</h3><button class="iconbtn" onclick="closeModal('addUserModal')" aria-label="Close">{{ i('close') }}</button></div>
     <div class="modal-body">
         <div class="form-grid">
             <label class="field"><span class="field-label">Username <span class="req">*</span></span><input type="text" id="newUsername" autocomplete="off"></label>
@@ -27,12 +27,12 @@
         </div>
         <div id="newPermPanel" class="perm-panel"><div class="pane-group-title" style="margin:0">Permissions</div><div class="rows" id="newPermGrid"></div></div>
     </div>
-    <div class="modal-foot"><button class="btn btn--ghost" onclick="closeModal('addUserModal')">Cancel</button><button class="btn btn--primary" onclick="submitNewUser()">Add user</button></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('addUserModal')">Cancel</button><button class="btn btn--primary" onclick="submitNewUser()">Add user</button></div>
 </div>
 </div>
 <div class="overlay" id="editUserModal" role="dialog" aria-modal="true" aria-labelledby="editUserTitle">
 <div class="modal">
-    <div class="modal-head"><h2 id="editUserTitle">Edit user</h2><button class="iconbtn" onclick="closeModal('editUserModal')" aria-label="Close">{{ i('close') }}</button></div>
+    <div class="modal-head"><h3 id="editUserTitle">Edit user</h3><button class="iconbtn" onclick="closeModal('editUserModal')" aria-label="Close">{{ i('close') }}</button></div>
     <div class="modal-body">
         <input type="hidden" id="editUserId">
         <div class="form-grid">
@@ -44,14 +44,14 @@
         <div id="editPermPanel" class="perm-panel"><div class="pane-group-title" style="margin:0">Permissions</div><div class="rows" id="editPermGrid"></div></div>
         <div id="editSharePanel" class="perm-panel"><div class="pane-group-title" style="margin:0">Shared vehicles</div><p class="field-hint" style="margin:0">Vehicles other users own that this editor sees and logs service on.</p><div class="rows" id="editShareList"></div></div>
     </div>
-    <div class="modal-foot"><button class="btn btn--ghost" onclick="closeModal('editUserModal')">Cancel</button><button class="btn btn--primary" onclick="submitEditUser()">Save changes</button></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('editUserModal')">Cancel</button><button class="btn btn--primary" onclick="submitEditUser()">Save changes</button></div>
 </div>
 </div>
 
 <!-- ————— First sign-in ————— -->
 <div class="overlay" id="forceChangePwModal" role="dialog" aria-modal="true" aria-labelledby="forcePwTitle">
 <div class="modal">
-    <div class="modal-head"><h2 id="forcePwTitle">Choose a new password</h2></div>
+    <div class="modal-head"><h3 id="forcePwTitle">Choose a new password</h3></div>
     <div class="modal-body">
         <p class="pane-intro" style="margin:0">This account still has its first password. Set your own to continue.</p>
         <label class="field"><span class="field-label">New password</span><input type="password" id="forceNewPw" autocomplete="new-password"><span class="field-hint">At least 4 characters.</span></label>

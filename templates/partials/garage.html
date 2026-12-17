@@ -15,7 +15,7 @@
                 <section class="panel" aria-labelledby="remTitle">
                     <div class="panel-head" style="padding-bottom:6px">
                         <h2 class="section-title" id="remTitle">Service reminders</h2>
-                        <button class="btn btn--ghost btn--sm perm-can_add_records" onclick="openReminderModal()">{{ i('plus') }}Add</button>
+                        <button class="btn btn--xs perm-can_add_records" onclick="openReminderModal()">{{ i('plus') }}Add</button>
                     </div>
                     <div class="rems" id="remindersList"></div>
                 </section>
@@ -24,7 +24,7 @@
                 <span class="selbar-count" id="selCount" aria-live="polite"></span>
                 <button class="selbar-link" id="selAllBtn" onclick="selectAllRecords(true)"></button>
                 <span class="selbar-sep"></span>
-                <button class="btn btn--primary btn--sm" id="selExportBtn" onclick="exportRecordPdfs([...selectedIds],this)" title="One PDF for each selected record">{{ i('file') }}<span id="selExportLabel">Export PDF</span></button>
+                <button class="btn btn--primary btn--xs" id="selExportBtn" onclick="exportRecordPdfs([...selectedIds],this)" title="One PDF for each selected record">{{ i('file') }}<span id="selExportLabel">Export PDF</span></button>
                 <button class="iconbtn iconbtn--sm" onclick="clearSelection()" aria-label="Clear selection" title="Clear selection (Esc)">{{ i('close') }}</button>
             </div>
         </section>

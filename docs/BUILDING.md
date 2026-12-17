@@ -73,11 +73,13 @@ garage-logbook/
 │   ├── index.html         # the app, assembled from partials/
 │   ├── login.html         # the sign-in page
 │   ├── pdf.html           # the PDF export, rendered by WeasyPrint
-│   └── partials/          # the parts of the app and the PDF: views, panels, dialogs
+│   ├── partials/          # the parts of the app and the PDF: views, panels, dialogs
+│   └── ui/                # the UI kit's templates, synced from Hyprapp
 ├── static/
 │   ├── js/                # the client, one script per concern
-│   ├── css/               # the styles, one file per part; tokens.css has both themes
-│   └── fonts/             # Inter, and its license
+│   ├── css/               # the app's own styles, one file per part, over the UI kit's
+│   ├── ui/                # the Hyprlab UI kit, synced from Hyprapp: never edited here
+│   └── fonts/             # the license of Inter, which the kit carries
 ├── tools/                 # release scripts, git hooks, the docs checker
 ├── docs/                  # the documentation
 └── data/repo/             # artwork for the README

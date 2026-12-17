@@ -1,26 +1,15 @@
-/* ————— Shell ————— */
-.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100dvh; }
+/* What the kit's shell (static/ui/css/shell.css) leaves to the app: the
+   title's crumbs, a set of topbar actions per view, the search field, and the
+   pages themselves. */
 
 /* ————— Topbar ————— */
-.content { min-width: 0; display: flex; flex-direction: column; }
-.topbar {
-  position: sticky; top: 0; z-index: 30;
-  display: flex; align-items: center; gap: 12px;
-  height: var(--topbar-h); padding: 0 var(--gutter);
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-.topbar-menu { display: none; margin-left: -6px; }
-.context-title {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
-  font-size: 16.5px; font-weight: 720; letter-spacing: -0.02em; white-space: nowrap;
-}
+.content { display: flex; flex-direction: column; }
+.context-title { display: flex; align-items: center; gap: 8px; }
 .context-title > * { overflow: hidden; text-overflow: ellipsis; }
 .crumb { color: var(--faint); font-weight: 560; flex: none; transition: color .15s; }
 .crumb:hover { color: var(--ink); }
 .crumb-sep { color: var(--line); font-weight: 400; flex: none; }
-.topbar-actions { display: none; align-items: center; gap: 8px; }
+.topbar-actions { display: none; gap: 8px; }
 .topbar-actions.is-active { display: flex; }
 .search {
   display: flex; align-items: center; gap: 8px; height: 34px; width: 240px; padding: 0 10px;
@@ -34,44 +23,11 @@
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
 .search:focus-within kbd { display: none; }
 
-/* Dropdown menus */
-.menu { position: relative; }
-.menubtn {
-  display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
-  font-size: 13px; font-weight: 600; color: var(--muted);
-  transition: border-color .15s, color .15s;
-}
-.menubtn svg.i { width: 16px; height: 16px; }
-.menubtn .chev { width: 14px; height: 14px; transition: transform .15s; }
-.menubtn:hover { color: var(--ink); border-color: var(--faint); }
-.menu.is-open .menubtn { color: var(--ink); border-color: var(--accent); }
-.menu.is-open .chev { transform: rotate(180deg); }
+/* Dropdown menus are the kit's; this one holds only an icon. */
 .menubtn--icon { width: 34px; padding: 0; justify-content: center; }
-.menupop {
-  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; min-width: 200px; padding: 6px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-2);
-  animation: pop-in .16s var(--ease-out) both;
-}
-.menupop-head { padding: 6px 10px 6px; font-size: 12px; font-weight: 600; color: var(--faint); }
-.menuopt {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 8px 10px; border-radius: 8px; text-align: left;
-  font-size: 13.5px; font-weight: 540; color: var(--muted);
-  transition: background .12s, color .12s;
-}
-.menuopt svg.i { width: 16px; height: 16px; }
-.menuopt span { flex: 1; }
-.menuopt .tick { opacity: 0; color: var(--accent); }
-.menuopt:hover { background: var(--hover); color: var(--ink); }
-.menuopt.is-active { color: var(--ink); font-weight: 640; }
-.menuopt.is-active .tick { opacity: 1; }
-.menuopt--danger:hover { background: var(--red-wash); color: var(--red); }
-.menusep { height: 1px; margin: 5px 4px; background: var(--line); }
-@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 
 /* ————— Pages ————— */
-.page { flex: 1; padding: 24px var(--gutter) 56px; }
+.page { flex: 1; padding: 24px var(--page-x) 56px; }
 .view { display: none; }
 .view.is-active { display: block; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -94,8 +50,6 @@
 
 /* ————— Smaller screens ————— */
 @media (max-width: 900px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .topbar-menu { display: inline-grid; }
   .search { width: 180px; }
 }
 @media (max-width: 700px) {

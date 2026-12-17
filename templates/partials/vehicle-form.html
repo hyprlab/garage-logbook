@@ -2,7 +2,7 @@
 <!-- ————— Vehicle ————— -->
 <div class="overlay overlay--side" id="carModal" role="dialog" aria-modal="true" aria-labelledby="carModalTitle">
 <div class="slideout">
-    <div class="modal-head"><h2 id="carModalTitle">Add vehicle</h2><button class="iconbtn" onclick="closeModal('carModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
+    <div class="modal-head"><h3 id="carModalTitle">Add vehicle</h3><button class="iconbtn" onclick="closeModal('carModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
     <form id="carForm" onsubmit="submitCar(event)" style="display:contents">
         <input type="hidden" name="car_id">
         <div class="modal-body">
@@ -26,7 +26,7 @@
                 <div class="rows" id="carShareList"></div>
             </div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="closeModal('carModal')">Cancel</button><button type="submit" class="btn btn--primary" id="carSubmitBtn">Add vehicle</button></div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('carModal')">Cancel</button><button type="submit" class="btn btn--primary" id="carSubmitBtn">Add vehicle</button></div>
     </form>
 </div>
 </div>

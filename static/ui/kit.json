@@ -1,0 +1,32 @@
+{
+  "source": "hyprlab/hyprapp",
+  "version": "1.0.0",
+  "commit": "29cc85d9104c2b437d8710fc178edf53609fae9a",
+  "files": {
+    "static/ui/css/base.css": "46e6edba7f82a08059b136172dd7a60c57b04ec720eb48e85f5912cd946371f0",
+    "static/ui/css/dialogs.css": "e7127fdbf3a5c0cf87bbb0a4a173e5607976891063920a68d9068fb5a58bd2f8",
+    "static/ui/css/pages.css": "db02f9f63f1a5ee040f627d203dc154411861bd071552996763b896ce992da45",
+    "static/ui/css/settings.css": "d777c441eb384586adb0eec5a182c0274bff4bdf69a7d2e2e3eef8b01b76aea7",
+    "static/ui/css/shell.css": "72485d463ddb35bc881926ad6241232beed163ad745186e31b5480f9eaf2dfff",
+    "static/ui/css/sidebar.css": "9c425f59d52fd73005046bf7b392f68cbf652299f44d2b7de699af6954793d01",
+    "static/ui/css/tokens.css": "17f49aaf69854f87b88cfe947b7e082362b5bad45620942790055d450fd55b03",
+    "static/ui/fonts/InterVariable-Italic.woff2": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a",
+    "static/ui/fonts/InterVariable.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+    "static/ui/js/api.js": "7cfd9b81f98d4e34b9a4a6522f6c1ec8bf2ff64605daab64b1da2007a4629b1a",
+    "static/ui/js/ask.js": "0149d36119d844e648dda86d6d7f8f0d84661e9d61a59463d03f9d33055ce342",
+    "static/ui/js/dialogs.js": "2bfb47a430f7a5de5495fcb6864e2c5ad69c42c660d2cdeced043d47bea13ad8",
+    "static/ui/js/dom.js": "89e09beb718c759ed90f6c9d9bc48a65dad0236df0f0d90775f14f7969a420c1",
+    "static/ui/js/kit.js": "8fbb27c37b41b237bb721fc5eb8a5f36348fb598fd2a5ae19ecac5b56cdf40d3",
+    "static/ui/js/menus.js": "61731287ddb99f239266b6f8d7209365fa82ad8c60c028d29524e80ae35b8c2b",
+    "static/ui/js/restore.js": "f675244c924cde7070716d446e85fdf9496ab5d0721d1140f464959a4903c553",
+    "static/ui/js/settings.js": "80faf59acb0c62756104962de4920c45c22a00192b64e0c1f26d81e58ec40b0a",
+    "static/ui/js/sidebar.js": "91e9fd5e82985ba2aebd43ec952bea02d1c7ee40fe9d9fe889e973d28fbe4083",
+    "static/ui/js/theme.js": "298069538e1f72e3ea08c995d80507926539d4c2d894ba6121660e97053a7f99",
+    "static/ui/js/toast.js": "9159a781205bfdd56d76e66759432acb5f4a4f9c501addb3b03b93adf7925479",
+    "templates/ui/buttons.html": "72775540489a1877a184c975480385de53b64da9e7cf364a555ca8e2dba93923",
+    "templates/ui/head.html": "75a3d34070f12cee76dd9381c67a314888897b9acb555c2315286b416d4edbdf",
+    "templates/ui/settings.html": "3b8e35ab4ccdc370f43796da530d1bfabe7554107026f975c3fa70ae22e2c12e",
+    "templates/ui/sidebar.html": "613b1770fdddf8fe652274c9a6f5c4f3ee215ea88875657f681ba72fdc97bdef",
+    "tests/test_ui_kit.py": "95774f991b1e684858552adbb6714a2b100ea6b8524433adbf08df984399ebd1"
+  }
+}

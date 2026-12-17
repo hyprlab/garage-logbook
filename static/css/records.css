@@ -11,7 +11,7 @@
 /* A record in the slide-in panel: viewing it, and the same panel as its form. */
 .record-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .panel-back { margin-left: -10px; margin-right: -4px; }
-.slideout .modal-body.is-entering { animation: fade-in .18s ease both; }
+.slideout .modal-body.is-entering { animation: scrim-in .18s ease both; }
 .record-head { display: flex; flex-direction: column; gap: 6px; }
 .record-title { font-size: 24px; font-weight: 780; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
 .detail-car { color: var(--faint); margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
@@ -95,7 +95,7 @@ a.link-item:hover { background: var(--hover); }
 .pt-name small { display: block; font-size: 12.5px; color: var(--faint); margin-top: 1px; }
 .pt-cost, .pt-sum span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pt-cost { font-weight: 600; }
-.pt-sum { padding-top: 6px; padding-bottom: 6px; font-size: 13px; color: var(--muted); background: var(--raised); }
+.pt-sum { padding-top: 6px; padding-bottom: 6px; font-size: 13px; color: var(--muted); background: var(--plate); }
 .pt-row + .pt-sum { border-top: 1px solid var(--line-soft); padding-top: 10px; }
 .pt-total { font-size: 14px; font-weight: 650; color: var(--ink); padding-top: 9px; padding-bottom: 10px; }
 .pt-sum + .pt-total { border-top: 1px solid var(--line-soft); margin-top: 4px; }

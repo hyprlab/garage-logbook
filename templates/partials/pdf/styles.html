@@ -2,7 +2,7 @@
 {% if static_fonts %}{% for w in static_fonts %}
 @font-face { font-family: Inter; src: url("{{ static }}/fonts/pdf/Inter-{{ w }}.ttf"); font-weight: {{ w }}; font-style: normal; }{% endfor %}
 {% else %}{# Without tools/build-pdf-fonts.py: the same look, rendered more slowly. #}
-@font-face { font-family: Inter; src: url("{{ static }}/fonts/InterVariable.woff2"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: Inter; src: url("{{ static }}/ui/fonts/InterVariable.woff2"); font-weight: 100 900; font-style: normal; }
 {% endif %}
 @page {
     size: letter;

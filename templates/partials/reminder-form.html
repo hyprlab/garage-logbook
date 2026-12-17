@@ -2,7 +2,7 @@
 <!-- ————— Reminder: add and edit ————— -->
 <div class="overlay overlay--side" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
 <div class="slideout">
-    <div class="modal-head"><h2 id="reminderModalTitle">Add reminder</h2><button class="iconbtn" onclick="closeModal('reminderModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
+    <div class="modal-head"><h3 id="reminderModalTitle">Add reminder</h3><button class="iconbtn" onclick="closeModal('reminderModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
     <form id="reminderForm" onsubmit="submitReminder(event)" style="display:contents">
         <input type="hidden" name="id">
         <div class="modal-body">
@@ -27,10 +27,10 @@
             <div class="form-section">
                 <div><div class="form-section-title">Links</div><div class="field-hint">Parts links, diagrams, manuals, or how-to videos</div></div>
                 <div class="links-edit" id="reminderLinks"></div>
-                <div><button type="button" class="btn btn--ghost btn--sm parts-add" onclick="addLinkRow('reminderLinks',null,true)">{{ i('plus') }}Add link</button></div>
+                <div><button type="button" class="btn btn--xs parts-add" onclick="addLinkRow('reminderLinks',null,true)">{{ i('plus') }}Add link</button></div>
             </div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn btn--ghost" onclick="closeModal('reminderModal')">Cancel</button><button type="submit" class="btn btn--primary" id="reminderSubmitBtn">Add reminder</button></div>
+        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('reminderModal')">Cancel</button><button type="submit" class="btn btn--primary" id="reminderSubmitBtn">Add reminder</button></div>
     </form>
 </div>
 </div>

@@ -58,11 +58,11 @@ function recordEmptyNote(e,docs,images){
 // Delete on the left, then export, duplicate and edit, as the user may.
 function recordActions(e){
     let btns='';
-    if(hasPerm('can_delete_records'))btns+=`<button class="btn btn--danger btn--sm" onclick="deleteMaintenance(${e.id})" aria-label="Delete record" title="Delete record">${ic('delete')}<span class="btn-label">Delete</span></button>`;
+    if(hasPerm('can_delete_records'))btns+=`<button class="btn btn--danger btn--xs" onclick="deleteMaintenance(${e.id})" aria-label="Delete record" title="Delete record">${ic('delete')}<span class="btn-label">Delete</span></button>`;
     btns+='<span class="spacer"></span>';
-    if(hasPerm('can_export'))btns+=`<button class="btn btn--ghost btn--sm" onclick="exportRecordPdfs([${e.id}],this,${e.car_id})" aria-label="Export PDF" title="Export PDF">${ic('file')}<span class="btn-label">Export PDF</span></button>`;
-    if(hasPerm('can_add_records'))btns+=`<button class="btn btn--ghost btn--sm" onclick="duplicateMaintenance(${e.id},this)" aria-label="Duplicate record" title="Duplicate record">${ic('copy')}<span class="btn-label">Duplicate</span></button>`;
-    if(hasPerm('can_edit_records'))btns+=`<button class="btn btn--primary btn--sm" onclick="openRecordPanel(viewedRecord)">${ic('edit')}Edit</button>`;
+    if(hasPerm('can_export'))btns+=`<button class="btn btn--xs" onclick="exportRecordPdfs([${e.id}],this,${e.car_id})" aria-label="Export PDF" title="Export PDF">${ic('file')}<span class="btn-label">Export PDF</span></button>`;
+    if(hasPerm('can_add_records'))btns+=`<button class="btn btn--xs" onclick="duplicateMaintenance(${e.id},this)" aria-label="Duplicate record" title="Duplicate record">${ic('copy')}<span class="btn-label">Duplicate</span></button>`;
+    if(hasPerm('can_edit_records'))btns+=`<button class="btn btn--primary btn--xs" onclick="openRecordPanel(viewedRecord)">${ic('edit')}Edit</button>`;
     return btns;
 }
 // The parts on a record, as a short invoice: each part with its vendor, then

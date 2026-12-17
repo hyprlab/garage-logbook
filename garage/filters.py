@@ -1,8 +1,10 @@
-"""Template filters for the PDF export: money, numbers and dates."""
+"""Template helpers: money, numbers and dates for the PDF export, and
+static_url() for the pages, which the UI kit's templates also call."""
 
 import calendar
 from datetime import date
 
+from flask import current_app, url_for
 from jinja2 import pass_context
 
 from .units import format_money
@@ -29,7 +31,14 @@ def fmt_day(v, style="long"):
     return f"{month} {d.year}" if style == "month" else f"{month} {d.day}, {d.year}"
 
 
+def static_url(filename):
+    """A static file's address, with the version in it so an update is never
+    served from the browser's cache."""
+    return url_for("static", filename=filename, v=current_app.config["APP_VERSION"])
+
+
 def register(app):
+    app.add_template_global(static_url)
     app.add_template_filter(fmt_money, "money")
     app.add_template_filter(fmt_num, "num")
     app.add_template_filter(fmt_day, "day")

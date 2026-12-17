@@ -13,7 +13,7 @@
             <section class="settings-pane" data-pane="users" data-title="Users">
                 <div class="section-head" style="align-items:center">
                     <p class="pane-intro" style="margin:0">Admins see every vehicle and manage users. Editors see their own vehicles and those shared with them, with the permissions you choose.</p>
-                    <button class="btn btn--primary btn--sm" onclick="openModal('addUserModal')" style="flex:none">{{ i('plus') }}Add user</button>
+                    <button class="btn btn--primary btn--xs" onclick="openModal('addUserModal')" style="flex:none">{{ i('plus') }}Add user</button>
                 </div>
                 <div id="usersList" class="manage-list" style="margin-top:14px"></div>
             </section>
@@ -27,7 +27,7 @@
                     <div class="field" id="tsTestBlock" hidden><span class="field-label">Test the keys</span><div id="tsWidget" class="ts-widget"></div><span class="field-hint">Turns on once this check passes, so keys that do not work for this domain cannot lock anyone out.</span></div>
                 </div>
                 <div class="import-actions">
-                    <button class="btn btn--ghost" id="tsOffBtn" onclick="turnstileOff()" hidden>Turn off</button>
+                    <button class="btn" id="tsOffBtn" onclick="turnstileOff()" hidden>Turn off</button>
                     <button class="btn btn--primary" id="tsTestBtn" onclick="turnstileTest()">Test and turn on</button>
                 </div>
                 <p class="field-hint ts-recover">If the keys stop working and no one can sign in, turn the check off from the server with <code>docker exec garage-logbook flask --app app turnstile-off</code></p>

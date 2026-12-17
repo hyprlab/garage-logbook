@@ -40,7 +40,13 @@ every clone and every worktree.
   ([which](BUILDING.md#what-is-where)); `app.py` only starts it and carries
   the version. The client is `static/js/`, one script per concern, loaded in
   order by `templates/index.html`; the styles `static/css/`, one stylesheet
-  per part; the pages `templates/`, built from `templates/partials/`.
+  per part, over the UI kit's; the pages `templates/`, built from
+  `templates/partials/`.
+- The look every Hyprlab app shares (the palette, controls, sidebar,
+  settings window, dialogs and toasts) is the UI kit in `static/ui/` and
+  `templates/ui/`, copied from Hyprapp (hyprlab/hyprapp). Change it there,
+  never here: `tests/test_ui_kit.py` fails when a copy is edited, and
+  `tools/ui-kit.py sync` in Hyprapp brings a new version in.
 - A change to the server keeps its tests passing and adds tests for what it
   changes: `.venv/bin/python -m pytest -q`, after
   `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.

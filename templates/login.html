@@ -12,21 +12,21 @@
     </script>
     {% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstile" async defer></script>{% endif %}
 </head>
-<body>
-<main class="auth">
+<body class="auth-body">
+<main class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-brand"><img src="/static/garage-logbook_logo.png" alt=""><div><h1>Garage Logbook</h1></div><p id="authLead">Sign in to your logbook</p></div>
-        <form id="loginPanel" class="stack" onsubmit="doLogin(event)">
+        <div class="auth-mark"><img class="auth-logo" src="{{ static_url('garage-logbook_logo.png') }}" alt=""><h1 class="wordmark">Garage Logbook</h1><p class="auth-tag" id="authLead">Sign in to your logbook</p></div>
+        <form id="loginPanel" class="auth-form" onsubmit="doLogin(event)">
             <label class="field"><span class="field-label">Username</span><input type="text" id="username" autocomplete="username" autofocus></label>
             <label class="field"><span class="field-label">Password</span><input type="password" id="password" autocomplete="current-password"></label>
             {% if turnstile_site_key %}<div class="auth-turnstile" id="turnstile"></div>{% endif %}
-            <button class="btn btn--primary btn--block" id="loginBtn" type="submit" style="height:40px;margin-top:4px">Sign in</button>
+            <button class="btn btn--primary btn--block" id="loginBtn" type="submit">Sign in</button>
             <p class="auth-error" id="loginError" role="alert"></p>
         </form>
-        <form id="pwChangePanel" class="stack" onsubmit="doFirstPwChange(event)" hidden>
+        <form id="pwChangePanel" class="auth-form" onsubmit="doFirstPwChange(event)" hidden>
             <label class="field"><span class="field-label">New password</span><input type="password" id="newPwFirst" autocomplete="new-password"><span class="field-hint">At least 4 characters.</span></label>
             <label class="field"><span class="field-label">Confirm password</span><input type="password" id="confirmPwFirst" autocomplete="new-password"></label>
-            <button class="btn btn--primary btn--block" type="submit" style="height:40px;margin-top:4px">Set password and continue</button>
+            <button class="btn btn--primary btn--block" type="submit">Set password and continue</button>
             <p class="auth-error" id="pwChangeError" role="alert"></p>
         </form>
         <p class="auth-foot">Version {{ version }}</p>

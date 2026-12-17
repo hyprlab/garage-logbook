@@ -1,7 +1,11 @@
-{#- What both pages load first: the icons, the font, and the stylesheets they share. -#}
-    <link rel="icon" type="image/png" href="/static/favicon.png?v={{ version }}">
-    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v={{ version }}">
-    <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/static/css/tokens.css?v={{ version }}">
-    <link rel="stylesheet" href="/static/css/base.css?v={{ version }}">
-    <link rel="stylesheet" href="/static/css/forms.css?v={{ version }}">
+{#- What both pages load first: the icons, the font, the UI kit's stylesheets
+    (synced from Hyprapp; change them there) and the app's own that build on
+    them. -#}
+{% from "ui/head.html" import stylesheets %}
+    <link rel="icon" type="image/png" href="{{ static_url('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
+    <link rel="preload" href="/static/ui/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+    {{ stylesheets() }}
+    <link rel="stylesheet" href="{{ static_url('css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/forms.css') }}">

@@ -29,9 +29,13 @@ function jsonOpts(method,body){return{method,headers:{'Content-Type':'applicatio
 function hasPerm(p){return USER_PERMS[p]===true}
 
 // ————— Toasts —————
+// One at a time, in the kit's style (static/ui/css/dialogs.css): a new one
+// replaces the last.
 function toast(msg,type='success'){
-    const c=$('toastContainer'),el=document.createElement('div');el.className='toast'+(type==='error'?' error':'');el.textContent=msg;c.appendChild(el);
-    setTimeout(()=>{el.classList.add('is-leaving');setTimeout(()=>el.remove(),260)},type==='error'?5000:2800);
+    document.querySelectorAll('.toast').forEach(t=>t.remove());
+    const err=type==='error',el=document.createElement('div');
+    el.className='toast'+(err?' toast--error':'');el.setAttribute('role',err?'alert':'status');el.textContent=msg;document.body.appendChild(el);
+    setTimeout(()=>{el.classList.add('is-leaving');setTimeout(()=>el.remove(),260)},err?5000:2800);
 }
 
 // ————— Markup several views build —————
@@ -40,7 +44,7 @@ function emptyBlock(title,text,extra='',attrs=''){return`<div class="empty"${att
 function addButton(perm,onclick,label){return hasPerm(perm)?`<button class="btn btn--primary" onclick="${onclick}">${ic('plus')}${label}</button>`:''}
 function iconBtn(onclick,label,icon,danger){return`<button class="iconbtn iconbtn--sm${danger?' iconbtn--danger':''}" onclick="${onclick}" aria-label="${label}" title="${label}">${ic(icon)}</button>`}
 // A settings row with a switch: the checkbox's id, its title, a line under it.
-function switchRow(id,title,sub,checked){return`<label class="row-set"><span class="row-set-text"><span class="row-set-title">${title}</span>${sub?`<span class="row-set-sub">${sub}</span>`:''}</span><span class="switch"><input type="checkbox" id="${id}" ${checked?'checked':''}><span></span></span></label>`}
+function switchRow(id,title,sub,checked){return`<label class="row-set"><span class="row-set-text"><span class="row-set-title">${title}</span>${sub?`<span class="row-set-sub">${sub}</span>`:''}</span><span class="switch"><input type="checkbox" id="${id}" ${checked?'checked':''}></span></label>`}
 function kpiBody(label,value,note){return`<span class="kpi-label">${label}</span><span class="kpi-value">${value}</span><span class="kpi-note">${note}</span>`}
 // A reminder's state as a chip: red overdue, amber due soon, else nothing.
 function statusChip(status){return status==='overdue'?'<span class="chip chip--red">Overdue</span>':status==='due_soon'?'<span class="chip chip--amber">Due soon</span>':''}

@@ -24,11 +24,11 @@
                 {% set ns = namespace(group=None) %}
                 {% for id, label, group, icon_name, cls in settings_sections %}
                     {% if group != ns.group %}<p class="settings-nav-label">{{ group }}</p>{% set ns.group = group %}{% endif %}
-                    <button type="button" class="settings-navitem {{ cls }}" role="tab" data-section="{{ id }}" onclick="switchSettingsTab('{{ id }}')">{{ i(icon_name) }}<span>{{ label }}</span>{{ i('chevron-right', 'chev') }}</button>
+                    <button type="button" class="settings-navitem {{ cls }}" role="tab" data-section="{{ id }}" onclick="switchSettingsTab('{{ id }}')">{{ i(icon_name) }}<span>{{ label }}</span>{{ i('chevron-right', 'settings-navitem-chev') }}</button>
                 {% endfor %}
             </div>
             <div class="settings-nav-foot">
-                <button type="button" class="settings-navitem" role="tab" data-section="about" onclick="switchSettingsTab('about')">{{ i('about') }}<span>About</span>{{ i('chevron-right', 'chev') }}</button>
+                <button type="button" class="settings-navitem" role="tab" data-section="about" onclick="switchSettingsTab('about')">{{ i('about') }}<span>About</span>{{ i('chevron-right', 'settings-navitem-chev') }}</button>
                 <p class="settings-nav-version">Garage Logbook {{ version }}</p>
             </div>
         </aside>

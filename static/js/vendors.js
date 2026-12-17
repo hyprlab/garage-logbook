@@ -79,7 +79,7 @@ function vendorItem(v){
 }
 function editVendor(id){
     const v=vendorList.find(x=>x.id===id),row=document.querySelector(`.manage-item[data-id="${id}"]`);if(!v||!row)return;
-    row.innerHTML=`<input type="text" class="input manage-edit" maxlength="100" value="${attr(v.name)}" aria-label="Vendor name"><button class="btn btn--sm btn--primary">Save</button><button class="btn btn--sm btn--ghost">Cancel</button>`;
+    row.innerHTML=`<input type="text" class="input manage-edit" maxlength="100" value="${attr(v.name)}" aria-label="Vendor name"><button class="btn btn--xs btn--primary">Save</button><button class="btn btn--xs">Cancel</button>`;
     const inp=row.querySelector('input'),[save,cancel]=row.querySelectorAll('button');
     save.onclick=()=>saveVendorName(id,inp.value);cancel.onclick=renderVendorsSettings;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveVendorName(id,inp.value)}else if(e.key==='Escape'){e.stopPropagation();renderVendorsSettings()}});

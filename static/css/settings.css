@@ -1,30 +1,10 @@
 /* ————— Settings ————— */
-/* Two panes: a rail of sections styled like the sidebar, and the chosen
-   section. The window keeps its size between sections; each pane scrolls.
-   An import preview grows it to fill the viewport, for the table. */
-.settings-modal { width: min(900px, 100%); height: min(680px, calc(100dvh - 48px)); max-height: none; overflow: hidden; transition: width .3s var(--ease-out), height .3s var(--ease-out); }
+/* The window is the kit's (static/ui/css/settings.css), keyed there to a
+   <dialog id="settings-modal">. Here it is the .settings-modal inside the
+   #settingsModal overlay, so its size and its phone layout are set again for
+   that. An import preview grows it to fill the viewport, for the table. */
+.settings-modal { width: min(880px, 100%); height: min(660px, calc(100dvh - 48px)); max-height: none; overflow: hidden; transition: width .3s var(--ease-out), height .3s var(--ease-out); }
 .settings-modal.is-wide { width: 100%; height: 100%; }
-.settings { display: grid; grid-template-columns: 228px minmax(0, 1fr); flex: 1; min-height: 0; }
-.settings-nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); --rail: 12px; padding: 18px var(--rail) 12px; border-radius: 18px 0 0 18px; }
-html[data-theme="light"] .settings-nav { background: var(--raised); }
-.settings-nav-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px 10px; }
-.settings-nav-title { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
-.settings-nav-close { display: none; }
-.settings-nav-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -10px; padding: 0 10px; display: flex; flex-direction: column; gap: 2px; }
-.settings-nav-label { margin: 16px 0 5px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--faint); }
-.settings-nav-label:first-child { margin-top: 2px; }
-.settings-navitem { padding: 7px 10px; font-size: 13.5px; }
-.settings-navitem svg.i { width: 17px; height: 17px; }
-.settings-navitem span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.settings-navitem .chev { display: none; }
-.settings-nav-foot { flex: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.settings-nav-version { padding: 8px 10px 0; font-size: 12px; font-weight: 550; color: var(--faint); }
-.settings-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.settings-head { display: flex; align-items: center; gap: 8px; flex: none; padding: 13px 14px 13px 28px; border-bottom: 1px solid var(--line); }
-.settings-head-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 740; letter-spacing: -0.02em; }
-.settings-back { display: none; margin-left: -8px; }
-.settings-pane { display: none; }
-.settings-pane.is-active { display: block; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 22px 28px 30px; animation: fade-in .18s ease both; }
 .pane-intro { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-bottom: 18px; max-width: 62ch; }
 .pane-group + .pane-group { margin-top: 28px; }
 .pane-group-title { font-size: 13.5px; font-weight: 680; margin-bottom: 10px; }
@@ -55,9 +35,10 @@ html[data-theme="light"] .settings-nav { background: var(--raised); }
 .theme-swatch i:first-child { background: var(--sw-panel); }
 .theme-swatch i:last-child { background: var(--sw-bg); position: relative; }
 .theme-swatch i:last-child::after { content: ""; position: absolute; left: 12%; right: 12%; top: 22%; height: 30%; border-radius: 4px; background: var(--sw-card); }
-.theme-swatch--light { --sw-panel: #ffffff; --sw-bg: #f0f2f5; --sw-card: #ffffff; }
-.theme-swatch--dark { --sw-panel: #161822; --sw-bg: #0f1117; --sw-card: #1c1f2e; }
-.theme-swatch--system { background: linear-gradient(135deg, #f0f2f5 50%, #0f1117 50%); display: block; }
+/* Each theme as it looks, whichever is on: the kit's panel, page and surface. */
+.theme-swatch--light { --sw-panel: #EFEFEF; --sw-bg: #F6F6F6; --sw-card: #FFFFFF; }
+.theme-swatch--dark { --sw-panel: #1A1A1A; --sw-bg: #202020; --sw-card: #292929; }
+.theme-swatch--system { background: linear-gradient(135deg, #F6F6F6 50%, #202020 50%); display: block; }
 .theme-card span { padding: 0 2px; }
 .theme-opt input:checked + .theme-card { border-color: var(--accent); color: var(--ink); }
 .theme-opt input:focus-visible + .theme-card { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -112,7 +93,7 @@ html[data-theme="light"] .settings-nav { background: var(--raised); }
 .import-errors-list.collapsed { display: none; }
 .import-preview-table-wrap { overflow: auto; max-height: 300px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .import-preview-table { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.import-preview-table th { position: sticky; top: 0; background: var(--raised); color: var(--faint); font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.import-preview-table th { position: sticky; top: 0; background: var(--plate); color: var(--faint); font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .import-preview-table td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft); max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .import-preview-table td.cell-problems { max-width: none; min-width: 140px; white-space: normal; }
 .import-preview-table tr.row-invalid { background: var(--red-wash); }
@@ -131,31 +112,17 @@ html[data-theme="light"] .settings-nav { background: var(--raised); }
 .about-logo { width: 56px; height: 56px; }
 .about-name { margin-top: 8px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
 .about-version { font-variant-numeric: tabular-nums; }
-.about .hint { font-size: 13px; color: var(--muted); }
-.about .link {
-  color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px; text-underline-offset: 2px; white-space: nowrap;
-}
+.about .link { white-space: nowrap; }
 .about-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .about-links .btn { height: auto; padding: 7px 12px; font-size: 13px; color: var(--ink); }
 
 @media (max-width: 700px) {
-  .settings-modal { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  .settings-modal {
+    width: 100vw; height: 100dvh; border-radius: 0; border: 0;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  }
   #settingsModal { padding: 0; }
-  .settings { grid-template-columns: minmax(0, 1fr); }
-  .settings-nav { border-right: 0; border-radius: 0; padding: 14px 12px; }
-  .settings-nav-close, .settings-back { display: inline-grid; }
-  .settings-navitem { padding: 12px 10px; color: var(--ink); font-size: 14.5px; }
-  .settings-navitem .chev { display: block; color: var(--faint); }
-  .settings-navitem.is-active { background: none; font-weight: 520; }
-  .settings-navitem.is-active::before { display: none; }
-  .settings-navitem.is-active svg.i { color: inherit; }
-  .settings-main { display: none; }
   .settings-modal.is-showing-pane .settings-nav { display: none; }
-  .settings-modal.is-showing-pane .settings-main { display: flex; animation: pane-in .22s var(--ease-out) both; }
-  .settings-head { padding-left: 12px; }
-  .settings-pane.is-active { padding: 20px 18px 28px; }
+  .settings-modal.is-showing-pane .settings-main { display: flex; animation: pane-in .22s cubic-bezier(.2, .8, .3, 1) both; }
   .theme-picker { grid-template-columns: 1fr 1fr 1fr; }
-  .settings-navitem.is-active svg.chev { color: var(--faint); }
 }
-@keyframes pane-in { from { transform: translateX(24px); opacity: 0; } }
