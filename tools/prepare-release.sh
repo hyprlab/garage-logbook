@@ -36,7 +36,12 @@ case "$CHANNEL" in
     stable) [[ "$branch" = main || "$branch" == stable-* ]] || { echo "A stable ships from main or stable-X.Y." >&2; exit 1; } ;;
     *) echo "beta or stable" >&2; exit 1 ;;
 esac
-SUGGESTED=$(tools/next-version.sh "$CHANNEL")
+# Nothing user-visible (style, docs, ...) suggests no version at all; a
+# maintainer can still ship it, as a patch, by naming one with FORCE_VERSION=1.
+if ! SUGGESTED=$(tools/next-version.sh "$CHANNEL"); then
+    { [ -n "$WANT" ] && [ "${FORCE_VERSION:-0}" = 1 ]; } || exit 2
+    SUGGESTED=""
+fi
 
 VERSION="${WANT:-$SUGGESTED}"
 if [ "${VERSION%-beta.*}" != "${SUGGESTED%-beta.*}" ] && [ "${FORCE_VERSION:-0}" != 1 ]; then
