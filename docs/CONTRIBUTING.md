@@ -57,7 +57,7 @@ every clone and every worktree.
   [CHANGELOG.md](../CHANGELOG.md) ([how](RELEASING.md#channels-and-cadence)).
 - There's no CLA. By opening a pull request you agree your contribution ships
   under the [AGPL-3.0-or-later](../LICENSE), and that it may be adapted before
-  it lands, with the change explained on the pull request.
+  it lands.
 
 ## Commits
 
@@ -150,8 +150,8 @@ Co-Authored-By: Jane Doe <12345678+janedoe@users.noreply.github.com>
 Get the id with `gh api users/<login> --jq .id`. An address taken from their
 own commit may not be linked to their account, and then they never appear as a
 contributor; that can't be fixed after a tagged release without rewriting
-history. Close the pull request with a comment saying what was taken, what
-changed and what was left out.
+history. How the pull request is closed is under [Issue
+replies](#issue-replies).
 
 In release notes an `@` is for people whose code, art or translation is in the
 release. Reporters and requesters are named without the `@`: an @ notifies
@@ -159,24 +159,41 @@ someone and reads as authorship.
 
 ## Issue replies
 
-The maintainer answers issues in their own words: what changed, a screenshot,
-which build it will be in. An agent only announces that a build carrying the
-change is out, once its image is pushed, with exactly one of these lines
-after `*Bot reply:*` in italics and a blank line:
+This covers comments on issues and on pull requests, the one that closes a
+pull request included. People and agents follow different rules.
 
-- A beta: `X.Y.Z-beta.K has been released with this feature.` (or `with
-  this fix.`) The issue stays open.
-- A stable: `X.Y.Z stable has been released with this feature.` (or `with
-  this fix.`), then close the issue.
+### People
+
+Write in your own words: what changed, a screenshot, which build it will be
+in. There is no set line, and `*Bot reply:*` is not for you: it only marks a
+comment an agent wrote.
+
+### Agents
+
+Every comment an agent posts, on an issue or a pull request, starts with
+`*Bot reply:*` in italics on its own line and a blank line, so it never reads
+as the maintainer's own words. An agent only announces that a build carrying
+the change is out, once that build is published, with exactly one of these
+lines:
+
+- An issue, at a beta: `X.Y.Z-beta.K has been released with this feature.` (or
+  `with this fix.`). The issue stays open.
+- An issue, at a stable: `X.Y.Z stable has been released with this feature.`
+  (or `with this fix.`), then close the issue.
+- A pull request: `This PR has shipped in <version>`. Only a translation's
+  reply says more: the release it is in, what was changed and which strings
+  are still untranslated.
+
+```
+*Bot reply:*
+
+1.4.0 stable has been released with this fix.
+```
 
 Nothing else: no description of the change, no update command, no code block,
 no thanks, no em dash. An agent writes any other reply only when the
 maintainer asks for it, and then keeps it brief, with anything the user has to
 do as a numbered list.
-
-Every comment an agent posts, on an issue or a pull request, starts with
-`*Bot reply:*` in italics and a blank line, so it never reads as the
-maintainer's own words.
 
 ## AI-assisted contributions
 
