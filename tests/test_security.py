@@ -59,3 +59,11 @@ def test_reading_from_another_site_is_not_a_change(admin):
 def test_the_session_cookie_is_same_site_lax(anon):
     r = anon.post("/api/auth/login", json={"username": "admin", "password": "admin"})
     assert "SameSite=Lax" in r.headers["Set-Cookie"]
+
+
+def test_another_apps_cookie_signs_nobody_out(admin):
+    """Browsers share cookies between a host's ports, so this app's has a name
+    no other app sets."""
+    admin.set_cookie("session", "another-app")
+    assert admin.get("/api/cars").status_code == 200
+    assert admin.get_cookie("session").value == "another-app"

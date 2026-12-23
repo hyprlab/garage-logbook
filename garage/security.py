@@ -3,6 +3,7 @@ something must come from this app's own pages, which a browser says in the
 Sec-Fetch-Site header, or failing that in Origin. A client that is not a
 browser sends neither and carries no one else's session cookie, so it passes."""
 
+import hashlib
 from urllib.parse import urlsplit
 
 from flask import request
@@ -31,6 +32,11 @@ def refuse_cross_site():
 
 
 def register(app):
+    # Named after the secret key, so each install has its own. Browsers share
+    # cookies between the ports of one host: under Flask's default name, any
+    # other app at the same address signed this one out when it set its own.
+    key = app.config["SECRET_KEY"].encode()
+    app.config["SESSION_COOKIE_NAME"] = f"garage_session_{hashlib.blake2b(key, digest_size=4).hexdigest()}"
     # Lax keeps the session cookie off other sites' form posts and fetches,
     # the first line of defense; refuse_cross_site is the second.
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
