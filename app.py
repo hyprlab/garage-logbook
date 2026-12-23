@@ -20,7 +20,7 @@ where the release tools set it."""
 
 from garage import create_app
 
-APP_VERSION = "1.8.1"
+APP_VERSION = "1.8.2"
 
 app = create_app(APP_VERSION)
 

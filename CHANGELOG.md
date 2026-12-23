@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.8.2] - 2026-12-23
+
 ### Fixed
 - Garage Logbook and another app at the same address on a different port no longer sign each other out. Everyone signs in once more after this update.
 
