@@ -151,3 +151,9 @@ def test_deleted_user_session_counts_as_signed_out(app, admin):
     client = login(app, "gone")
     admin.delete(f"/api/users/{uid}")
     assert client.get("/api/auth/me").status_code == 401
+
+
+def test_sign_out_asks_first(admin):
+    html = admin.get("/").get_data(as_text=True)
+    assert 'popovertarget="sign-out-ask"' in html and "Sign out of Garage Logbook?" in html
+    assert "ui/js/popover.js" in html  # what places the question over the account card

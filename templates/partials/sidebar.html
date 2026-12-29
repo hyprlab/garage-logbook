@@ -1,4 +1,5 @@
 {% from "partials/macros.html" import i -%}
+{% from "ui/popover.html" import popover -%}
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-head">
         <a class="brand" href="#dashboard"><img src="/static/garage-logbook_logo.png" alt=""><span class="wordmark">Garage Logbook</span></a>
@@ -22,6 +23,13 @@
         </button>
         <button class="iconbtn" onclick="toggleTheme()" aria-label="Switch theme" title="Switch theme">{{ i('sun', 'icon-sun') }}{{ i('moon', 'icon-moon') }}</button>
         <button class="iconbtn" onclick="openSettings()" aria-label="Settings" title="Settings">{{ i('settings') }}</button>
-        <button class="iconbtn" onclick="doLogout()" aria-label="Sign out" title="Sign out">{{ i('sign-out') }}</button>
+        {# The kit's sign_out() posts a form; here a script signs out, so it is the kit's popover with the same question. #}
+        <button class="iconbtn" type="button" popovertarget="sign-out-ask" aria-label="Sign out" title="Sign out">{{ i('sign-out') }}</button>
+        {% call popover("sign-out-ask", "Sign out of Garage Logbook?", side="above", anchor=".sidebar-foot") %}
+        <div class="popover-actions">
+            <button class="btn" type="button" popovertarget="sign-out-ask" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn--primary" type="button" onclick="doLogout()" autofocus>Sign out</button>
+        </div>
+        {% endcall %}
     </div>
 </aside>

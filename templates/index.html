@@ -59,6 +59,7 @@ const APP_VERSION="{{version}}";
     <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()">
     <button class="iconbtn lightbox-nav next" onclick="event.stopPropagation();lightboxNext()" aria-label="Next photo">{{ i('next') }}</button>
 </div>
+<script type="module" src="{{ static_url('ui/js/popover.js') }}"></script>
 <script src="/static/js/util.js?v={{ version }}"></script>
 <script src="/static/js/units.js?v={{ version }}"></script>
 <script src="/static/js/settings.js?v={{ version }}"></script>
