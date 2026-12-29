@@ -8,19 +8,22 @@
 .reset-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reset-to { white-space: nowrap; font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 
-/* A record in the slide-in panel: viewing it, and the same panel as its form. */
+/* ————— The panel beside the page ————— */
+.sidepanel { --sidepanel-start: 520px; container: panel / inline-size; }
+.sidepanel textarea { min-height: 110px; }
+
+/* A record in it: viewing it, and the same panel as its form. */
 .record-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .panel-back { margin-left: -10px; margin-right: -4px; }
-.slideout .modal-body.is-entering { animation: scrim-in .18s ease both; }
+.sidepanel-body.is-entering { animation: scrim-in .18s ease both; }
 .record-head { display: flex; flex-direction: column; gap: 6px; }
 .record-title { font-size: 24px; font-weight: 780; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
 .detail-car { color: var(--faint); margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--line); }
-.slideout .detail-grid { grid-template-columns: 1fr 1fr; }
-.slideout .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sidepanel .detail-grid { grid-template-columns: 1fr 1fr; }
+.sidepanel .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .record-view section { display: flex; flex-direction: column; }
 .record-empty { font-size: 13.5px; color: var(--faint); }
 .record-meta { font-size: 12.5px; color: var(--faint); margin-top: auto; padding-top: 8px; }
-.record-view .modal-foot .btn-label { display: inline; }
 
 /* Record detail */
 .detail-type { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
@@ -100,12 +103,12 @@ a.link-item:hover { background: var(--hover); }
 .pt-total { font-size: 14px; font-weight: 650; color: var(--ink); padding-top: 9px; padding-bottom: 10px; }
 .pt-sum + .pt-total { border-top: 1px solid var(--line-soft); margin-top: 4px; }
 
-@media (max-width: 560px) {
+@container panel (max-width: 480px) {
   .part-row { grid-template-columns: minmax(0, 1fr) 104px 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
   .part-row > [data-k="name"] { grid-column: 1 / -1; }
   .parts-cols { display: none; }
   .sum-row { grid-template-columns: minmax(0, 1fr) 104px 28px; }
   .link-row { grid-template-columns: minmax(0, 1fr) 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
   .link-row > [data-k="url"] { grid-column: 1 / -1; grid-row: 2; }
-  .record-view .modal-foot .btn-label { display: none; }
+  .record-view .btn-label { display: none; }
 }

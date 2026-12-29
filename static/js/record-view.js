@@ -1,16 +1,25 @@
-// ————— A record: viewed in the slide-in panel, which turns into its form to edit —————
+// ————— A record: viewed in the panel beside the page, which turns into its form to edit —————
 let recordMode=null,viewedRecord=null;   // recordMode: 'view', 'add' or 'edit'
-function openMaintDetailById(id){const e=maintEntries.find(x=>x.id===id);if(e)openMaintDetail(e)}
+function openMaintDetailById(id){const e=maintEntries.find(x=>x.id===id);if(e&&!formSaving('recordPanel'))openMaintDetail(e)}
 function setRecordMode(mode){
     recordMode=mode;
     $('recordView').hidden=mode!=='view';$('recordForm').hidden=mode==='view';
     $('recordBack').hidden=!(mode==='edit'&&viewedRecord);
-    const body=(mode==='view'?$('recordView'):$('recordForm')).querySelector('.modal-body');
+    const body=(mode==='view'?$('recordView'):$('recordForm')).querySelector('.sidepanel-body');
     body.scrollTop=0;body.classList.remove('is-entering');void body.offsetWidth;body.classList.add('is-entering');
 }
 function openMaintDetail(e){
-    viewedRecord=e;renderRecordView(e);setRecordMode('view');openModal('recordPanel');
+    letGo('recordPanel');viewedRecord=e;renderRecordView(e);setRecordMode('view');openPanel('recordPanel');
     history.replaceState(null,'',`#car/${e.car_id}/record/${e.id}`);
+}
+// The record's own address goes with the panel.
+function onRecordClosing(){
+    letGo('recordPanel');
+    if(viewedRecord&&location.hash.endsWith('/record/'+viewedRecord.id))history.replaceState(null,'',location.hash.replace(/\/record\/\d+$/,''));
+}
+// Going to another page leaves a record that was only being read.
+function leaveRecord(){
+    if(isPanelOpen('recordPanel')&&recordMode==='view'&&!pendingRecordId&&!/\/record\/\d+$/.test(location.hash))closePanel();
 }
 function renderRecordView(e){
     const images=(e.images||[]).filter(i=>i.file_type!=='document'),docs=(e.images||[]).filter(i=>i.file_type==='document');
@@ -18,7 +27,7 @@ function renderRecordView(e){
     const carTag=car?`<span class="detail-car">${esc(carName(car))}</span>`:'';
     const notes=e.notes?detailSection('Notes',`<p class="detail-notes">${esc(e.notes)}</p>`):'';
     const logged=e.created_at?`<p class="record-meta">Logged ${formatDate(e.created_at.slice(0,10))}</p>`:'';
-    $('recordPanelTitle').textContent='Service record';
+    $('recordPanel-title').textContent='Service record';
     $('viewMaintContent').innerHTML=`
         <div class="record-head">
             <div class="detail-type ${typeClass(e.maintenance_type)}"><i class="dot"></i>${esc(e.maintenance_type)}${carTag}</div>
@@ -94,7 +103,7 @@ async function freshRecord(carId,id){
 function afterRecordChange(){loadMaintenance();loadReminders();loadSidebarCars();if(currentView==='dashboard')loadDashboard()}
 async function deleteMaintenance(id){
     if(!confirm('Delete this record and its attachments? This cannot be undone.'))return;
-    try{const r=await api('/api/maintenance/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Record deleted');viewedRecord=null;closeModal('recordPanel');afterRecordChange()}
+    try{const r=await api('/api/maintenance/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Record deleted');if(viewedRecord&&viewedRecord.id===id&&isPanelOpen('recordPanel')){closePanel();viewedRecord=null}afterRecordChange()}
     catch(e){toast('The record could not be deleted.','error')}
 }
 // The copy opens in the form, since a copy is nearly always made to be changed.

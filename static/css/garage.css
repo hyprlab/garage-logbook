@@ -43,6 +43,6 @@
 .bay-actions .iconbtn--danger:hover { color: var(--red); }
 @media (hover: none) { .bay-actions { opacity: 1; } }
 
-@media (max-width: 560px) {
+@container content (max-width: 560px) {
   .fleet { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,20 +1,21 @@
 {% from "partials/macros.html" import i -%}
+{% from "ui/panel.html" import panel_grip -%}
 <!-- ————— Service record: view, add and edit ————— -->
-<div class="overlay overlay--side" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="recordPanelTitle">
-<div class="slideout">
-    <div class="modal-head">
+<aside class="sidepanel" id="recordPanel" aria-labelledby="recordPanel-title" inert>
+    {{ panel_grip() }}
+    <header class="sidepanel-head">
         <button class="iconbtn panel-back" id="recordBack" onclick="cancelRecordForm()" aria-label="Back to the record" title="Back to the record (Esc)" hidden>{{ i('back') }}</button>
-        <h3 id="recordPanelTitle">Add service record</h3>
-        <button class="iconbtn" onclick="closeModal('recordPanel')" aria-label="Close" title="Close">{{ i('close') }}</button>
-    </div>
+        <h2 class="sidepanel-title" id="recordPanel-title" tabindex="-1">Add service record</h2>
+        <button class="iconbtn" onclick="closePanel()" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button>
+    </header>
     {# Viewing a record. Edit turns the same panel into the form below. #}
     <div class="record-view" id="recordView" hidden>
-        <div class="modal-body" id="viewMaintContent"></div>
-        <div class="modal-foot" id="viewMaintActions"></div>
+        <div class="sidepanel-body" id="viewMaintContent"></div>
+        <div class="sidepanel-foot" id="viewMaintActions"></div>
     </div>
-    <form id="recordForm" onsubmit="submitRecord(event)" style="display:contents">
+    <form id="recordForm" onsubmit="submitRecord(event)">
         <input type="hidden" name="maint_id">
-        <div class="modal-body">
+        <div class="sidepanel-body">
             <label class="field"><span class="field-label">Vehicle</span><select id="recordCar" onchange="onRecordCarChange()" required></select></label>
             <label class="field"><span class="field-label">Title <span class="req">*</span></span><input type="text" name="title" required placeholder="Oil and filter change" autocomplete="off"></label>
             <div class="field"><span class="field-label">Type</span>
@@ -41,7 +42,7 @@
             </div>
             <div class="parts" id="partsBlock" hidden>
                 <div class="parts-cols" id="partsCols" hidden aria-hidden="true"><span>Part</span><span>Vendor</span><span class="r">Cost</span><span></span></div>
-                <div class="parts-list" id="partsList"></div>
+                <div class="parts-list" id="partsList" data-rows></div>
                 <div class="parts-adds">
                     <button type="button" class="btn btn--xs parts-add" onclick="addPartRow(null,true)">{{ i('plus') }}Add part</button>
                 </div>
@@ -57,11 +58,11 @@
             <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="4"></textarea></label>
             <div class="form-section hidden" id="maintResetBlock">
                 <div><div class="form-section-title">Restart reminders</div><div class="field-hint">Ticked reminders count down again from this record's mileage or date.</div></div>
-                <div id="maintResetList" class="reset-list"></div>
+                <div id="maintResetList" data-rows class="reset-list"></div>
             </div>
 <div class="form-section">
                 <div><div class="form-section-title">Links</div><div class="field-hint">Parts links, diagrams, manuals, or how-to videos</div></div>
-                <div class="links-edit" id="recordLinks"></div>
+                <div class="links-edit" id="recordLinks" data-rows></div>
                 <div><button type="button" class="btn btn--xs parts-add" onclick="addLinkRow('recordLinks',null,true)">{{ i('plus') }}Add link</button></div>
             </div>
             <input type="hidden" name="links">
@@ -75,7 +76,6 @@
                 <div id="recordDocList" class="doc-list"></div>
             </div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn" onclick="cancelRecordForm()">Cancel</button><button type="submit" class="btn btn--primary" id="recordSubmitBtn">Save record</button></div>
+        <div class="sidepanel-foot"><button type="button" class="btn" onclick="cancelRecordForm()">Cancel</button><button type="submit" class="btn btn--primary" id="recordSubmitBtn">Save record</button></div>
     </form>
-</div>
-</div>
+</aside>

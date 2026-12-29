@@ -40,16 +40,19 @@ const APP_VERSION="{{version}}";
 
         {% include "partials/garage.html" %}
     </main>
-</div>
+
+    {% include "partials/selection-bar.html" %}
 </div>
 
-{% include "partials/settings.html" %}
+{# Beside the page, one at a time: where records, vehicles and reminders are written (the kit's panel). #}
+{% include "partials/record-panel.html" %}
 
 {% include "partials/vehicle-form.html" %}
 
-{% include "partials/record-panel.html" %}
-
 {% include "partials/reminder-form.html" %}
+</div>
+
+{% include "partials/settings.html" %}
 
 {% include "partials/dialogs.html" %}
 
@@ -60,12 +63,14 @@ const APP_VERSION="{{version}}";
     <button class="iconbtn lightbox-nav next" onclick="event.stopPropagation();lightboxNext()" aria-label="Next photo">{{ i('next') }}</button>
 </div>
 <script type="module" src="{{ static_url('ui/js/popover.js') }}"></script>
+<script type="module" src="{{ static_url('js/panels.js') }}"></script>
 <script src="/static/js/util.js?v={{ version }}"></script>
 <script src="/static/js/units.js?v={{ version }}"></script>
 <script src="/static/js/settings.js?v={{ version }}"></script>
 <script src="/static/js/session.js?v={{ version }}"></script>
 <script src="/static/js/navigation.js?v={{ version }}"></script>
 <script src="/static/js/dialogs.js?v={{ version }}"></script>
+<script src="/static/js/drafts.js?v={{ version }}"></script>
 <script src="/static/js/photos.js?v={{ version }}"></script>
 <script src="/static/js/vehicles.js?v={{ version }}"></script>
 <script src="/static/js/garage.js?v={{ version }}"></script>

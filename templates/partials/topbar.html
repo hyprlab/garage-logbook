@@ -18,7 +18,7 @@
 
         <div class="topbar-actions" data-for="garage">
             <label class="search">{{ i('search') }}<input type="search" id="carSearch" placeholder="Search vehicles" aria-label="Search vehicles" oninput="debouncedSearchCars()"><kbd>/</kbd></label>
-            <button class="btn btn--primary perm-can_add_cars" onclick="openCarModal()">{{ i('plus') }}<span class="btn-label">Add vehicle</span></button>
+            <button class="btn btn--primary perm-can_add_cars" onclick="openCarForm()">{{ i('plus') }}<span class="btn-label">Add vehicle</span></button>
         </div>
 
         <div class="topbar-actions" data-for="car-detail">
@@ -37,8 +37,8 @@
             <div class="menu" id="carMenu">
                 <button class="menubtn menubtn--icon" aria-haspopup="true" aria-expanded="false" aria-label="More actions" title="More actions">{{ i('more') }}</button>
                 <div class="menupop" role="menu" hidden>
-                    <button class="menuopt perm-can_edit_cars" id="carMenuEdit" onclick="openCarModal(currentCarId)">{{ i('edit') }}<span>Edit vehicle</span></button>
-                    <button class="menuopt perm-can_add_records" onclick="openReminderModal()">{{ i('bell') }}<span>Add reminder</span></button>
+                    <button class="menuopt perm-can_edit_cars" id="carMenuEdit" onclick="openCarForm(currentCarId)">{{ i('edit') }}<span>Edit vehicle</span></button>
+                    <button class="menuopt perm-can_add_records" onclick="openReminderForm()">{{ i('bell') }}<span>Add reminder</span></button>
                     <div class="menusep perm-can_import"></div>
                     <button class="menuopt perm-can_import" onclick="openImportForCar()">{{ i('upload') }}<span>Import records from CSV</span></button>
                     <button class="menuopt perm-can_export" onclick="exportAllPdf()">{{ i('file') }}<span>Export all records as one PDF</span></button>

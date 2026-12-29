@@ -1,27 +1,41 @@
-// ————— Record form: the slideout, for adding and editing —————
+// ————— Record form: the panel, for adding and editing —————
 let recordEditId=null;
 // Without a record, a blank form to add one; with one, that record to edit.
 async function openRecordPanel(rec){
-    const f=$('recordForm'),editing=!!(rec&&rec.id),edited=editing?rec:null;
+    if(formSaving('recordPanel')||(!rec&&addingRecord()))return;
     if(!carsCache.length)await fetchCars().catch(()=>{});
-    if(!carsCache.length){toast('Add a vehicle first, then log records against it.','error');openCarModal();return}
-    if(!editing)viewedRecord=null;
-    resetRecordForm(f,edited);
-    const sel=fillRecordCars(edited);
-    labelRecordForm(editing);
-    if(editing)fillRecordForm(f,rec);
+    if(!carsCache.length){toast('Add a vehicle first, then log records against it.','error');openCarForm();return}
+    const f=$('recordForm'),edited=rec&&rec.id?rec:null;
+    letGo('recordPanel');viewedRecord=edited;
+    prepareRecordForm(f,edited);
+    setRecordMode(edited?'edit':'add');openPanel('recordPanel');
+    f.title.focus({preventScroll:true});
+    watchForm('recordPanel',f,()=>openRecordPanel(rec),restoreRecord);
+}
+// Asked to add one with the form open for it already: that one goes on.
+function addingRecord(){
+    if(!isPanelOpen('recordPanel')||recordMode!=='add'||!drafts.recordPanel)return false;
+    $('recordForm').title.focus();return true;
+}
+function prepareRecordForm(f,rec){
+    resetRecordForm(f,rec);
+    const sel=fillRecordCars(rec);
+    labelRecordForm(!!rec);
+    if(rec)fillRecordForm(f,rec);
     else{
         f.service_date.valueAsDate=new Date();
         loadMaintResetOptions(+sel.value);
     }
-    setCostMode(editing&&isItemized(rec));
-    showRecordForm(f,editing);
+    setCostMode(!!rec&&isItemized(rec));
 }
-// The panel slides in with the form, or turns to it when already open.
-function showRecordForm(f,editing){
-    const wasOpen=$('recordPanel').classList.contains('is-open');
-    setRecordMode(editing?'edit':'add');openModal('recordPanel');
-    setTimeout(()=>f.title.focus({preventScroll:true}),wasOpen?40:330);
+// What an Undo puts back besides the fields: the lines of the cost, and the
+// reminders that were ticked.
+async function restoreRecord(typed){
+    $('partsList').innerHTML='';typed.parts.forEach(p=>addPartRow(p));
+    setCostMode(costItemized());
+    if(recordEditId)return;
+    await loadMaintResetOptions(+$('recordCar').value);
+    $('maintResetList').querySelectorAll('input').forEach(i=>{i.checked=typed.ticks.includes(i.value)});
 }
 // The form emptied, then given the parts and links of the record being edited.
 function resetRecordForm(f,rec){
@@ -40,7 +54,7 @@ function fillRecordCars(rec){
     return sel;
 }
 function labelRecordForm(editing){
-    $('recordPanelTitle').textContent=editing?'Edit record':'Add service record';
+    $('recordPanel-title').textContent=editing?'Edit record':'Add service record';
     $('recordSubmitBtn').textContent=editing?'Save changes':'Save record';
     $('attachTitle').textContent=editing?'Add attachments':'Attachments';
 }
@@ -53,8 +67,8 @@ function fillRecordForm(f,rec){
 }
 // Cancel: back to the record when editing one that was open, else close.
 function cancelRecordForm(){
-    if(recordMode==='edit'&&viewedRecord){renderRecordView(viewedRecord);setRecordMode('view')}
-    else closeModal('recordPanel');
+    if(recordMode==='edit'&&viewedRecord){letGo('recordPanel');renderRecordView(viewedRecord);setRecordMode('view');$('recordPanel-title').focus()}
+    else closePanel();
 }
 function onRecordCarChange(){loadMaintResetOptions(+$('recordCar').value)}
 async function submitRecord(e){
@@ -83,11 +97,13 @@ function recordFormData(f){
     return body;
 }
 async function afterRecordSaved(editId,carId){
+    formSettled('recordPanel');
+    if(!isPanelOpen('recordPanel')){afterRecordChange();return}   // closed while it was saved
     if(editId){   // back to the record, as it now reads
         const fresh=await freshRecord(carId,editId);afterRecordChange();
-        if(fresh)openMaintDetail(fresh);else closeModal('recordPanel');
+        if(fresh)openMaintDetail(fresh);else closePanel();
     }else{
-        closeModal('recordPanel');
+        closePanel();
         if(currentView==='car-detail'&&currentCarId!==carId)go('car/'+carId);else afterRecordChange();
     }
 }

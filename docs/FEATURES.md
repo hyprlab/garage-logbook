@@ -39,8 +39,10 @@ version, and [DOCUMENTATION.md](DOCUMENTATION.md) covers setting things up.
 - Saved vendors: the Vendor field suggests them as you type, and a new vendor
   can be added from the field. Vendors are managed in Settings, Vendors.
 - Duplicate a record to start the next one from it.
-- Records open in a panel that slides in from the right, and every record has
-  its own address, so reloading or bookmarking keeps your place.
+- Records open in a panel beside the page, which moves over to make room and
+  stays in use. Drag the panel's edge to make it wider; it stays that wide.
+- Every record has its own address, so reloading or bookmarking keeps your
+  place.
 
 ## Service reminders
 

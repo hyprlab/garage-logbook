@@ -6,7 +6,6 @@ const PERM_LABELS={can_add_cars:'Add vehicles',can_edit_cars:'Edit vehicles',can
 const RANGE_LABELS={all:'All time',year:'This year',month:'This month'};
 const $=id=>document.getElementById(id);
 const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep=ms=>new Promise(res=>setTimeout(res,ms));
 
 // ————— Text and dates —————
@@ -31,11 +30,13 @@ function hasPerm(p){return USER_PERMS[p]===true}
 // ————— Toasts —————
 // One at a time, in the kit's style (static/ui/css/dialogs.css): a new one
 // replaces the last.
-function toast(msg,type='success'){
+// action: a button on it, {label, run}, with longer to reach it.
+function toast(msg,type='success',action=null){
     document.querySelectorAll('.toast').forEach(t=>t.remove());
     const err=type==='error',el=document.createElement('div');
     el.className='toast'+(err?' toast--error':'');el.setAttribute('role',err?'alert':'status');el.textContent=msg;document.body.appendChild(el);
-    setTimeout(()=>{el.classList.add('is-leaving');setTimeout(()=>el.remove(),260)},err?5000:2800);
+    if(action){const b=document.createElement('button');b.className='toast-action';b.textContent=action.label;b.onclick=()=>{el.remove();action.run()};el.appendChild(b)}
+    setTimeout(()=>{el.classList.add('is-leaving');setTimeout(()=>el.remove(),260)},action?8000:err?5000:2800);
 }
 
 // ————— Markup several views build —————

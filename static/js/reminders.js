@@ -53,11 +53,11 @@ function reminderCard(r){
         </div>`;
 }
 function reminderActions(r){
-    const edit=hasPerm('can_edit_records')?`<button class="iconbtn iconbtn--sm" title="Edit reminder" aria-label="Edit reminder" data-rem='${attr(JSON.stringify(r))}' onclick="openReminderModal(JSON.parse(this.dataset.rem))">${ic('edit')}</button>`:'';
+    const edit=hasPerm('can_edit_records')?`<button class="iconbtn iconbtn--sm" title="Edit reminder" aria-label="Edit reminder" data-rem='${attr(JSON.stringify(r))}' onclick="openReminderForm(JSON.parse(this.dataset.rem))">${ic('edit')}</button>`:'';
     return edit+(hasPerm('can_delete_records')?`<button class="iconbtn iconbtn--sm iconbtn--danger" title="Delete reminder" aria-label="Delete reminder" onclick="deleteReminder(${r.id})">${ic('delete')}</button>`:'');
 }
 
-// ————— The reminder dialog —————
+// ————— The reminder form, in the panel —————
 // Fields for the inactive mode are disabled so they neither block validation
 // while hidden nor get posted; on an edit that leaves their stored values alone.
 function setReminderMode(isTime){
@@ -70,13 +70,17 @@ function reminderBody(form){
     b.interval_type=b.interval_mode==='time'?'time':'miles';delete b.id;delete b.interval_mode;
     b.links=readLinks('reminderLinks');return b;
 }
-function openReminderModal(r){
-    const f=$('reminderForm');f.reset();f.id.value=r?r.id:'';
-    $('reminderModalTitle').textContent=r?'Edit reminder':'Add reminder';$('reminderSubmitBtn').textContent=r?'Save changes':'Add reminder';
+function openReminderForm(r,car=r?r.car_id:currentCarId){
+    const f=$('reminderForm');
+    if(formSaving('reminderPanel'))return;
+    letGo('reminderPanel');f.reset();f.id.value=r?r.id:'';
+    f.dataset.car=car;   // the page may show another vehicle by the time it is saved
+    $('reminderPanel-title').textContent=r?'Edit reminder':'Add reminder';$('reminderSubmitBtn').textContent=r?'Save changes':'Add reminder';
     if(r)fillReminderForm(f,r);
     $('reminderLinks').innerHTML='';(r&&r.links||[]).forEach(l=>addLinkRow('reminderLinks',l));
     setReminderMode(!!r&&r.interval_type==='time');
-    openModal('reminderModal');setTimeout(()=>f.title.focus(),60);
+    openPanel('reminderPanel');f.title.focus({preventScroll:true});
+    watchForm('reminderPanel',f,()=>openReminderForm(r,car),()=>setReminderMode(f.querySelector('[name="interval_mode"]:checked').value==='time'));
 }
 function fillReminderForm(f,r){
     f.title.value=r.title;f.interval_miles.value=r.interval_miles||'';f.interval_months.value=r.interval_months||'';
@@ -85,17 +89,17 @@ function fillReminderForm(f,r){
 }
 async function submitReminder(e){
     e.preventDefault();const f=e.target,id=f.id.value,b=$('reminderSubmitBtn'),label=b.textContent;
-    if(!id&&!currentCarId)return;
+    if(!id&&!f.dataset.car)return;
     if(!checkLinks('reminderLinks'))return;
     b.disabled=true;b.textContent='Saving…';
     try{
-        const r=await api(id?'/api/reminders/'+id:`/api/cars/${currentCarId}/reminders`,jsonOpts(id?'PUT':'POST',reminderBody(f)));
+        const r=await api(id?'/api/reminders/'+id:`/api/cars/${f.dataset.car}/reminders`,jsonOpts(id?'PUT':'POST',reminderBody(f)));
         if(!r.ok)throw new Error(await errorOf(r,'The reminder could not be saved.'));
-        toast(id?'Reminder updated':'Reminder added');closeModal('reminderModal');loadReminders();loadSidebarCars();
+        toast(id?'Reminder updated':'Reminder added');formSettled('reminderPanel');if(isPanelOpen('reminderPanel'))closePanel();loadReminders();loadSidebarCars();
     }catch(err){toast(err.message,'error')}finally{b.disabled=false;b.textContent=label}
 }
 async function deleteReminder(id){
     if(!confirm('Delete this reminder?'))return;
-    try{const r=await api('/api/reminders/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Reminder deleted');loadReminders();loadSidebarCars()}
+    try{const r=await api('/api/reminders/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Reminder deleted');if(+$('reminderForm').id.value===id)closeForm('reminderPanel');loadReminders();loadSidebarCars()}
     catch(e){toast('The reminder could not be deleted.','error')}
 }

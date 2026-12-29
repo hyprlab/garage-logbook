@@ -49,10 +49,10 @@
 .empty--page .empty-text { font-size: 15px; }
 
 /* ————— Smaller screens ————— */
-@media (max-width: 900px) {
+@container content (max-width: 760px) {
   .search { width: 180px; }
 }
-@media (max-width: 700px) {
+@container content (max-width: 620px) {
   .topbar .search { width: 150px; min-width: 0; }
   .topbar .search kbd { display: none; }
   .topbar .btn--primary { width: 34px; padding: 0; }

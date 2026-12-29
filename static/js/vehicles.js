@@ -24,17 +24,19 @@ function setActiveSidebarCar(id){document.querySelectorAll('.sideitem').forEach(
 
 // ————— Vehicle add and edit —————
 function photoPrompt(){return`${ic('image')}<b>Add a photo</b><small>Shown on the vehicle's page and in the sidebar</small>`}
-async function openCarModal(id){
-    const f=$('carForm');f.reset();f.car_id.value='';
+async function openCarForm(id){
+    const f=$('carForm');if(formSaving('carPanel'))return;
+    letGo('carPanel');f.reset();f.car_id.value='';
     const p=$('carImagePreview');p.classList.remove('has-preview');p.innerHTML=photoPrompt();
-    $('carModalTitle').textContent=id?'Edit vehicle':'Add vehicle';$('carSubmitBtn').textContent=id?'Save changes':'Add vehicle';
+    $('carPanel-title').textContent=id?'Edit vehicle':'Add vehicle';$('carSubmitBtn').textContent=id?'Save changes':'Add vehicle';
     if(id){
         try{const c=await getJSON('/api/cars/'+id);f.car_id.value=c.id;f.year.value=c.year;f.make.value=c.make;f.model.value=c.model;f.vin.value=c.vin||'';f.purchase_date.value=c.purchase_date||'';
             if(c.image){p.classList.add('has-preview');p.innerHTML=`<img src="/uploads/cars/${attr(c.image)}" alt="">`}}
         catch(e){toast('That vehicle could not be loaded.','error');return}
     }
     await loadCarShares(id);
-    openModal('carModal');setTimeout(()=>f.year.focus({preventScroll:true}),330);
+    openPanel('carPanel');f.year.focus({preventScroll:true});
+    watchForm('carPanel',f,()=>openCarForm(id),typed=>renderCarShares(typed.ticks.map(t=>+t.split('_').pop())));
 }
 async function submitCar(e){
     e.preventDefault();const f=e.target,id=f.car_id.value,b=$('carSubmitBtn'),label=b.textContent;
@@ -42,7 +44,7 @@ async function submitCar(e){
     try{
         const r=await api(id?'/api/cars/'+id:'/api/cars',{method:id?'PUT':'POST',body:new FormData(f)});
         if(!r.ok)throw new Error(await errorOf(r,'The vehicle could not be saved.'));
-        const car=await r.json();f.car_id.value=car.id;await saveCarShares(car.id);closeModal('carModal');await loadSidebarCars();
+        const car=await r.json();f.car_id.value=car.id;await saveCarShares(car.id);formSettled('carPanel');if(isPanelOpen('carPanel'))closePanel();await loadSidebarCars();
         if(id){toast('Vehicle updated');if(currentCarId==id)showCar(+id);else route()}
         else{toast('Vehicle added');go('car/'+car.id)}
     }catch(err){toast(err.message,'error')}finally{b.disabled=false;b.textContent=label}
@@ -50,8 +52,14 @@ async function submitCar(e){
 async function deleteCar(id){
     const c=carsCache.find(x=>x.id===id),name=c?carName(c):'this vehicle';
     if(!confirm(`Delete ${name} and all of its records? This cannot be undone.`))return;
-    try{const r=await api('/api/cars/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Vehicle deleted');await loadSidebarCars();if(currentCarId==id)go('garage');else route()}
+    try{const r=await api('/api/cars/'+id,{method:'DELETE'});if(!r.ok)throw new Error();toast('Vehicle deleted');closeFormsOf(id);await loadSidebarCars();if(currentCarId==id)go('garage');else route()}
     catch(e){toast('The vehicle could not be deleted.','error')}
+}
+// What the panel has of a vehicle that is gone goes with it.
+function closeFormsOf(id){
+    if(+$('carForm').car_id.value===id)closeForm('carPanel');
+    if(+$('reminderForm').dataset.car===id)closeForm('reminderPanel');
+    if(viewedRecord?viewedRecord.car_id===id:+$('recordCar').value===id)closeForm('recordPanel');
 }
 function deleteCurrentCar(){if(currentCarId)deleteCar(currentCarId)}
 

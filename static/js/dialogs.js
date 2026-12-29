@@ -21,7 +21,8 @@ function closeMenus(){document.querySelectorAll('.menu.is-open').forEach(m=>{m.c
 
 // ————— Keyboard —————
 document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){onEscape();return}
+    // What the page takes, the panel beside it (static/ui/js/panel.js) leaves alone.
+    if(e.key==='Escape'){if(onEscape())e.preventDefault();return}
     if(lightboxOpen()){if(e.key==='ArrowLeft')lightboxPrev();if(e.key==='ArrowRight')lightboxNext();return}
     if(!pageShortcut(e))return;
     if(e.key==='/'){const s=document.querySelector('.topbar-actions.is-active .search input');if(s){e.preventDefault();s.focus()}}
@@ -33,19 +34,24 @@ function pageShortcut(e){
     return!(typing||modalStack.length||e.metaKey||e.ctrlKey||e.altKey);
 }
 // Escape closes what is on top: the lightbox, a menu, a dialog, the phone
-// sidebar, and last the selection of records.
+// sidebar, the panel, and last the selection of records. True when it did.
 function onEscape(){
-    if(lightboxOpen()){closeLightbox();return}
-    if(document.querySelector('.menu.is-open')){closeMenus();return}
+    if(lightboxOpen()){closeLightbox();return true}
+    if(document.querySelector('.menu.is-open')){closeMenus();return true}
     const top=modalStack[modalStack.length-1];
-    if(top){escapeDialog(top);return}
-    if($('sidebar').classList.contains('is-open')){toggleSidebar(false);return}
-    if(selectedIds.size&&currentView==='car-detail')clearSelection();
+    if(top){escapeDialog(top);return true}
+    if($('sidebar').classList.contains('is-open')){toggleSidebar(false);return true}
+    return escapePanel();
 }
-// A record being edited goes back to the record, and Settings on a phone back
-// to its list, before either closes.
+// A record being edited goes back to the record before the panel closes, which
+// is the panel's own doing.
+function escapePanel(){
+    if(isPanelOpen('recordPanel')&&recordMode==='edit'&&viewedRecord){cancelRecordForm();return true}
+    if(document.querySelector('.sidepanel:not([inert])')||!selectedIds.size||currentView!=='car-detail')return false;
+    clearSelection();return true;
+}
+// Settings on a phone goes back to its list before it closes.
 function escapeDialog(top){
-    if(top==='recordPanel'&&recordMode==='edit'&&viewedRecord){cancelRecordForm();return}
     if(top==='settingsModal'&&settingsPanel().classList.contains('is-showing-pane')&&matchMedia('(max-width: 700px)').matches){settingsBack();return}
     closeModal(top);
 }
@@ -54,7 +60,7 @@ function escapeDialog(top){
 const modalStack=[];
 function openModal(id){
     const el=$(id);if(!el||el.classList.contains('is-open'))return;
-    clearTimeout(el._closeTimer);el.classList.remove('is-closing');el.classList.add('is-open');
+    el.classList.add('is-open');
     modalStack.push(id);document.documentElement.style.overflow='hidden';
     toggleSidebar(false);closeMenus();
     if(id==='settingsModal')loadSettingsUI();
@@ -64,14 +70,10 @@ function closeModal(id){
     const el=$(id);if(!el||!el.classList.contains('is-open'))return;
     const i=modalStack.lastIndexOf(id);if(i>=0)modalStack.splice(i,1);
     onModalClose(id);
-    const done=()=>{el.classList.remove('is-open','is-closing');if(!modalStack.length)document.documentElement.style.overflow=''};
-    if(el.classList.contains('overlay--side')&&!reducedMotion()){el.classList.add('is-closing');el._closeTimer=setTimeout(done,270)}
-    else done();
+    el.classList.remove('is-open');if(!modalStack.length)document.documentElement.style.overflow='';
 }
-// What closing a dialog undoes: the record's own address, an unfinished
-// change of units.
+// What closing a dialog undoes: an unfinished change of units.
 function onModalClose(id){
-    if(id==='recordPanel'&&/\/record\/\d+$/.test(location.hash))history.replaceState(null,'',location.hash.replace(/\/record\/\d+$/,''));
     if(id==='unitsModal'){unitsChange=null;revertUnitSelects()}
 }
 // A click that both starts and ends on the backdrop closes the dialog; a text

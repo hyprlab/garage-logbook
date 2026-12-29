@@ -9,7 +9,7 @@ async function loadCars(){
 const debouncedSearchCars=debounce(()=>loadCars());
 function garageEmpty(q){
     if(q)return emptyBlock(`No vehicles match “${esc(q)}”`,'Search looks at the year, make, model and VIN.','',' style="grid-column:1/-1"');
-    return`<div class="empty empty--page" style="grid-column:1/-1"><img src="/static/garage-logbook_logo.png" alt=""><h2 class="empty-title">Your garage is empty</h2><p class="empty-text">Add a vehicle to start logging its service history.</p>${addButton('can_add_cars','openCarModal()','Add a vehicle')}</div>`;
+    return`<div class="empty empty--page" style="grid-column:1/-1"><img src="/static/garage-logbook_logo.png" alt=""><h2 class="empty-title">Your garage is empty</h2><p class="empty-text">Add a vehicle to start logging its service history.</p>${addButton('can_add_cars','openCarForm()','Add a vehicle')}</div>`;
 }
 function bayCard(car){
     const photo=car.image?carThumb(car):noPhoto(),owner=car.owner_name?`<p class="bay-owner">${esc(car.owner_name)}</p>`:'';
@@ -35,7 +35,7 @@ function bayFlag(car){
     return`<span class="bay-flag">${statusChip(carAlert(car)==='overdue'?'overdue':'due_soon')}</span>`;
 }
 function bayActions(car){
-    const edit=car.can_edit?iconBtn(`event.stopPropagation();openCarModal(${car.id})`,'Edit vehicle','edit'):'';
+    const edit=car.can_edit?iconBtn(`event.stopPropagation();openCarForm(${car.id})`,'Edit vehicle','edit'):'';
     return edit+(car.can_delete?iconBtn(`event.stopPropagation();deleteCar(${car.id})`,'Delete vehicle','delete',true):'');
 }
 // The next few reminders, then how many more there are.

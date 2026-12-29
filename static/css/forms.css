@@ -56,8 +56,8 @@
 .drop-face.has-preview { padding: 0; border-style: solid; overflow: hidden; height: 190px; display: block; }
 .drop-face.has-preview img { width: 100%; height: 100%; object-fit: cover; }
 /* In the panel, the photo keeps the shape it has on the vehicle page. */
-.slideout .drop--photo .drop-face { min-height: 0; aspect-ratio: 16 / 9; }
-.slideout .drop-face.has-preview { height: auto; aspect-ratio: 16 / 10; }
+.sidepanel .drop--photo .drop-face { min-height: 0; aspect-ratio: 16 / 9; }
+.sidepanel .drop-face.has-preview { height: auto; aspect-ratio: 16 / 10; }
 .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
 .thumbs:empty { display: none; }
 .thumbs img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); }
@@ -88,4 +88,13 @@
 }
 @media (max-width: 560px) {
   .seg--block { display: grid; grid-template-columns: 1fr 1fr; }
+}
+/* The panel answers to the width it is dragged to, whatever the window's. */
+@container panel (max-width: 500px) {
+  .form-grid--3 { grid-template-columns: 1fr 1fr; }
+  .form-grid--3 > :last-child { grid-column: 1 / -1; }
+  .seg--block:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@container panel (max-width: 400px) {
+  .form-grid, .form-grid--3, .drops { grid-template-columns: minmax(0, 1fr); }
 }

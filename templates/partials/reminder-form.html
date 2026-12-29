@@ -1,11 +1,10 @@
 {% from "partials/macros.html" import i -%}
+{% from "ui/panel.html" import side_panel -%}
 <!-- ————— Reminder: add and edit ————— -->
-<div class="overlay overlay--side" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
-<div class="slideout">
-    <div class="modal-head"><h3 id="reminderModalTitle">Add reminder</h3><button class="iconbtn" onclick="closeModal('reminderModal')" aria-label="Close" title="Close (Esc)">{{ i('close') }}</button></div>
-    <form id="reminderForm" onsubmit="submitReminder(event)" style="display:contents">
+{% call side_panel("reminderPanel", "Add reminder") %}
+    <form id="reminderForm" onsubmit="submitReminder(event)">
         <input type="hidden" name="id">
-        <div class="modal-body">
+        <div class="sidepanel-body">
             <label class="field"><span class="field-label">Service <span class="req">*</span></span><input type="text" name="title" required placeholder="Transmission fluid" autocomplete="off"><span class="field-hint">Log a record with this same title and the next due point moves forward on its own.</span></label>
             <div class="field"><span class="field-label">Count down by</span>
                 <div class="seg seg--block" role="radiogroup" aria-label="Count down by">
@@ -26,11 +25,10 @@
             <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="4"></textarea></label>
             <div class="form-section">
                 <div><div class="form-section-title">Links</div><div class="field-hint">Parts links, diagrams, manuals, or how-to videos</div></div>
-                <div class="links-edit" id="reminderLinks"></div>
+                <div class="links-edit" id="reminderLinks" data-rows></div>
                 <div><button type="button" class="btn btn--xs parts-add" onclick="addLinkRow('reminderLinks',null,true)">{{ i('plus') }}Add link</button></div>
             </div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn" onclick="closeModal('reminderModal')">Cancel</button><button type="submit" class="btn btn--primary" id="reminderSubmitBtn">Add reminder</button></div>
+        <div class="sidepanel-foot"><button type="button" class="btn" onclick="closePanel()">Cancel</button><button type="submit" class="btn btn--primary" id="reminderSubmitBtn">Add reminder</button></div>
     </form>
-</div>
-</div>
+{% endcall %}
