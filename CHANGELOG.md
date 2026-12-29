@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.8.3] - 2026-12-29
+
 ### Changed
 - Sign out asks first, just above your name in the sidebar.
 
