@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.9.0] - 2026-12-29
+
 ### Changed
 - Records, vehicles and reminders open in a panel beside the page, not over it. The page moves over to make room and stays in use, so you can look something up, or open another record, with a form open.
 - The panel's left edge can be dragged to make it wider, and its width is remembered.
