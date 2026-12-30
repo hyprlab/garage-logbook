@@ -14,7 +14,7 @@ Docker. To install the published image, see [INSTALLING.md](INSTALLING.md).
 ```sh
 git clone https://github.com/hyprlab/garage-logbook.git
 cd garage-logbook
-cp .env.example .env          # then set SECRET_KEY, as in INSTALLING.md
+cp .env.example .env
 ```
 
 Create a `docker-compose.override.yml` beside the compose file. Compose merges
@@ -50,12 +50,11 @@ cd garage-logbook
 python3 -m venv venv
 . venv/bin/activate
 pip install -r requirements.txt
-export SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
 python app.py
 ```
 
-It listens on `http://localhost:5000`, and keeps the database and uploads in
-the project directory.
+It listens on `http://localhost:5000`, and keeps the database, the key that
+signs the sessions (`.secret_key`) and the uploads in the project directory.
 
 ## What is where
 
@@ -92,6 +91,7 @@ and each module that answers requests is a blueprint.
 |---|---|
 | Database: connection, tables, migrations | `db.py`, `schema.py`, `migrations.py` |
 | Passwords, sessions, roles, permissions, ownership | `auth.py` |
+| The key that signs the sessions | `secret_key.py` |
 | The pages, sign-in and the version | `pages.py` |
 | Cloudflare Turnstile on sign-in | `turnstile.py` |
 | Settings, and converting units | `settings.py`, `units.py` |

@@ -55,13 +55,12 @@ Garage Logbook is designed to make keeping your vehicle's maintenance records si
 ## Installing
 
 Garage Logbook needs Docker with Docker Compose. Download the compose file and
-the environment template, set a secret key, and start it:
+the environment template, and start it:
 
 ```sh
 mkdir garage-logbook && cd garage-logbook
 curl -O https://raw.githubusercontent.com/hyprlab/garage-logbook/main/docker-compose.yml
 curl -o .env https://raw.githubusercontent.com/hyprlab/garage-logbook/main/.env.example
-sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/" .env
 docker compose up -d
 ```
 

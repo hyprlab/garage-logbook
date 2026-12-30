@@ -1,6 +1,7 @@
 """The SQLite database: where it lives and how a connection is opened and
 released."""
 
+import contextlib
 import os
 import sqlite3
 
@@ -19,6 +20,25 @@ DATABASE = os.environ.get("DATABASE_PATH", os.path.join(ROOT, "garage_logbook.db
 def data_dir():
     """The folder the database is in, where restores do their work too."""
     return os.path.dirname(os.path.abspath(DATABASE))
+
+
+@contextlib.contextmanager
+def startup_lock():
+    """Held by one worker process at a time: gunicorn imports the app once
+    per worker, so whatever a start creates or migrates would otherwise be
+    done by all of them at once."""
+    lock_path = DATABASE + ".init.lock"
+    with contextlib.suppress(Exception):
+        os.makedirs(data_dir(), exist_ok=True)
+    if fcntl is None:
+        yield
+        return
+    with open(lock_path, "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lf, fcntl.LOCK_UN)
 
 
 def get_db():

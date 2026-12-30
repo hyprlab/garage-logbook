@@ -22,7 +22,7 @@ Everything is set in `.env`, beside the compose file. The
 
 | Variable | Required | What it does | Default |
 | --- | --- | --- | --- |
-| `SECRET_KEY` | Yes | Signs the sign-in sessions. Changing it signs everyone out. The sign-in cookie is named after it so that other apps at the same address don't sign this one out | None |
+| `SECRET_KEY` | No | Signs the sign-in sessions. Changing it signs everyone out. A placeholder from an older template is ignored, with a warning in the log. The sign-in cookie is named after the key so that other apps at the same address don't sign this one out | Generated on the first start and kept in `/data/.secret_key` |
 | `APP_PORT` | No | The port the app listens on | `5000` |
 | `IMAGE_TAG` | No | The release channel or version: `latest`, `beta` or a version ([channels](INSTALLING.md#release-channels)) | `latest` |
 | `DATABASE_PATH` | No | The database inside the container | `/data/garage_logbook.db` |
@@ -148,8 +148,9 @@ by a newer version needs the install updated first.
 
 ### From the server
 
-The `garage-data` volume holds the same things. To copy it to a file in the
-current directory:
+The `garage-data` volume holds the same things, and the key that signs the
+sessions if the app generated it, so keep a copy private. To copy it to a file
+in the current directory:
 
 ```sh
 docker compose stop

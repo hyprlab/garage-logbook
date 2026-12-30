@@ -30,6 +30,7 @@ from . import (
 from .auth import load_user
 from .db import ROOT, close_db_conns
 from .schema import init_db
+from .secret_key import secret_key
 
 BLUEPRINTS = (
     pages,
@@ -56,9 +57,7 @@ def create_app(version):
     """The app, its database made or brought up to date."""
     app = Flask(__name__, root_path=ROOT)
     app.config["APP_VERSION"] = version
-    app.config["SECRET_KEY"] = os.environ.get(
-        "SECRET_KEY", "change-this-to-a-random-secret-key-in-production"
-    )
+    app.config["SECRET_KEY"] = secret_key(app.logger)
     app.config["UPLOAD_FOLDER"] = os.environ.get("UPLOAD_FOLDER", os.path.join(ROOT, "static", "uploads"))
     app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
     errors.register(app)

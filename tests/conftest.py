@@ -18,13 +18,17 @@ TESTS = ROOT / "tests"
 PASSWORD = "secret"
 
 
-def load_app(monkeypatch, data_dir: Path):
+def load_app(monkeypatch, data_dir: Path, secret_key="test-secret"):
     """A fresh import of the app against data_dir, the way a container starts
     it: environment first, then `import app`. Every module of the app is
-    imported again, so nothing carries over from another test."""
+    imported again, so nothing carries over from another test. A secret_key of
+    None leaves SECRET_KEY unset."""
     monkeypatch.setenv("DATABASE_PATH", str(data_dir / "garage_logbook.db"))
     monkeypatch.setenv("UPLOAD_FOLDER", str(data_dir / "uploads"))
-    monkeypatch.setenv("SECRET_KEY", "test-secret")
+    if secret_key is None:
+        monkeypatch.delenv("SECRET_KEY", raising=False)
+    else:
+        monkeypatch.setenv("SECRET_KEY", secret_key)
     for name in list(sys.modules):
         if name in ("app", "garage") or name.startswith("garage."):
             del sys.modules[name]

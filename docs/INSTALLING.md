@@ -28,15 +28,10 @@ container. To build the image yourself, see [BUILDING.md](BUILDING.md).
    cp .env.example .env
    ```
 
-3. Generate a secret key, which signs the sign-in sessions:
-
-   ```sh
-   openssl rand -hex 32
-   ```
-
-   Open `.env` and put it in place of the `SECRET_KEY` placeholder. If port
-   5000 is taken, change `APP_PORT` there too. Keep `.env` to yourself: it
-   holds the key, and does not belong in version control.
+3. If port 5000 is taken, change `APP_PORT` in `.env`. Nothing else there has
+   to be set: the key that signs the sign-in sessions is generated on the
+   first start and kept with the database. If you set your own `SECRET_KEY`,
+   keep `.env` to yourself and out of version control.
 
 4. Start it:
 
@@ -89,8 +84,8 @@ volumes:
 <summary><code>.env</code></summary>
 
 ```sh
-# Session encryption key. Generate one with: openssl rand -hex 32
-SECRET_KEY=CHANGE-ME-replace-with-a-random-string
+# Signs the sign-in sessions. Empty: generated on the first start
+SECRET_KEY=
 
 # Port the app is accessible on (default: 5000)
 APP_PORT=5000

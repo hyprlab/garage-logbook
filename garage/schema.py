@@ -1,11 +1,8 @@
 """The tables, made at every start when missing, then the migrations that
 bring an older database up to date."""
 
-import contextlib
-import os
-
 from .auth import hash_password
-from .db import DATABASE, fcntl, get_db
+from .db import get_db, startup_lock
 from .migrations import run_migrations
 
 SCHEMA = """
@@ -99,29 +96,15 @@ SCHEMA = """
 
 
 def init_db():
-    """Serialized across worker processes: gunicorn imports the app once per
-    worker, so without a lock all of them run the migrations concurrently and
-    can interleave the table-rebuild steps."""
-    lock_path = DATABASE + ".init.lock"
-    with contextlib.suppress(Exception):
-        os.makedirs(os.path.dirname(os.path.abspath(lock_path)), exist_ok=True)
-    if fcntl is None:
-        return _init_db()
-    with open(lock_path, "w") as lf:
-        fcntl.flock(lf, fcntl.LOCK_EX)
-        try:
-            return _init_db()
-        finally:
-            fcntl.flock(lf, fcntl.LOCK_UN)
-
-
-def _init_db():
-    conn = get_db()
-    conn.executescript(SCHEMA)
-    add_default_admin(conn)
-    conn.commit()
-    run_migrations(conn)
-    conn.close()
+    """Under the lock, or the workers run the migrations concurrently and can
+    interleave the table-rebuild steps."""
+    with startup_lock():
+        conn = get_db()
+        conn.executescript(SCHEMA)
+        add_default_admin(conn)
+        conn.commit()
+        run_migrations(conn)
+        conn.close()
 
 
 def add_default_admin(conn):
