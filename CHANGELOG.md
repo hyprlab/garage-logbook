@@ -6,6 +6,8 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.9.1] - 2026-12-30
+
 ### Fixed
 - Security: an install whose `SECRET_KEY` was missing or still the placeholder signed its sessions with a key published in the source, so anyone who could reach it could sign in as the admin without a password (GHSA-c5f2-7457-r75p). Such an install now generates its own key and everyone signs in once more. If yours was one, look for accounts you don't know in Settings, Users and change every password.
 
