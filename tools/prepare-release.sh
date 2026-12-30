@@ -9,20 +9,26 @@
 # maintainer's call, but a mismatch has to be a decision, not an accident.
 # Set FORCE_VERSION=1 to go ahead with a version that disagrees.
 #
-# The release's changelog is the "Unreleased" entry in templates/index.html
-# (what the About section shows), written as the work lands. A stable renames
-# it to the version; a beta does the same on the beta branch only, so main
-# keeps collecting under "Unreleased". Afterwards: review, then the publish
-# steps in CONTRIBUTING.md ("Releasing").
+# The release's changelog is the "## Unreleased" section of CHANGELOG.md,
+# written as the work lands. A stable moves its entries under a new
+# "## [VERSION] - DATE" heading, leaving "## Unreleased" empty above it; a beta
+# does the same on the beta branch only, so main keeps collecting under
+# "Unreleased". It stops first if tools/check-docs.py finds a problem in the
+# documentation. Afterwards: review, then the publish steps in
+# docs/RELEASING.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CHANNEL="${1:?usage: tools/prepare-release.sh beta|stable [VERSION]}"
 WANT="${2:-}"
-CHANGELOG=templates/index.html
+CHANGELOG=CHANGELOG.md
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "The working tree has uncommitted changes." >&2; exit 1; }
 [ "$(git config core.hooksPath)" = "tools/git-hooks" ] || { echo "Run: git config core.hooksPath tools/git-hooks" >&2; exit 1; }
+# A stable-X.Y branch cut from an older tag may predate the checker.
+if [ -f tools/check-docs.py ]; then
+    python3 tools/check-docs.py >/dev/null || { python3 tools/check-docs.py >&2 || true; echo "Fix the documentation before releasing." >&2; exit 1; }
+fi
 
 branch=$(git symbolic-ref --short HEAD)
 case "$CHANNEL" in
@@ -30,7 +36,12 @@ case "$CHANNEL" in
     stable) [[ "$branch" = main || "$branch" == stable-* ]] || { echo "A stable ships from main or stable-X.Y." >&2; exit 1; } ;;
     *) echo "beta or stable" >&2; exit 1 ;;
 esac
-SUGGESTED=$(tools/next-version.sh "$CHANNEL")
+# Nothing user-visible (style, docs, ...) suggests no version at all; a
+# maintainer can still ship it, as a patch, by naming one with FORCE_VERSION=1.
+if ! SUGGESTED=$(tools/next-version.sh "$CHANNEL"); then
+    { [ -n "$WANT" ] && [ "${FORCE_VERSION:-0}" = 1 ]; } || exit 2
+    SUGGESTED=""
+fi
 
 VERSION="${WANT:-$SUGGESTED}"
 if [ "${VERSION%-beta.*}" != "${SUGGESTED%-beta.*}" ] && [ "${FORCE_VERSION:-0}" != 1 ]; then
@@ -48,18 +59,20 @@ if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
     exit 1
 fi
 
-# Rename the changelog's "Unreleased" entry to the version. Refuses an empty
-# or missing one: a release with nothing to tell users has no entry to show.
+# Move the changelog's "Unreleased" entries under the version's heading.
+# Refuses an empty or missing section: a release with nothing to tell users
+# has no entry to show.
 name_unreleased() {
     python3 - "$1" "$CHANGELOG" <<'PY'
-import re, sys, pathlib
+import datetime, re, sys, pathlib
 version, path = sys.argv[1], pathlib.Path(sys.argv[2])
 t = path.read_text(encoding="utf-8")
-pat = r'(<div class="changelog-version">)Unreleased(</div>\s*<ul>(.*?)</ul>)'
-m = re.search(pat, t, re.S)
-if not m or "<li>" not in m.group(3):
-    sys.exit(f'{path} has no "Unreleased" changelog entry with lines in it. Write one first.')
-path.write_text(t[:m.start()] + m.group(1) + version + m.group(2) + t[m.end():], encoding="utf-8")
+m = re.search(r"^## Unreleased[ \t]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
+if not m or not re.search(r"^- ", m.group(1), re.M):
+    sys.exit(f'{path} has no "## Unreleased" section with entries in it. Write them first.')
+today = datetime.date.today().isoformat()
+section = f"## Unreleased\n\n## [{version}] - {today}\n\n{m.group(1).strip()}\n\n"
+path.write_text(t[:m.start()] + section + t[m.end():], encoding="utf-8")
 PY
 }
 
@@ -82,18 +95,18 @@ if [ "$CHANNEL" = beta ]; then
     fi
 else
     name_unreleased "$VERSION"
-    sed -i "s/^Current version: \*\*.*\*\*/Current version: **$VERSION**/" README.md
 fi
-sed -i "s/^APP_VERSION = '.*'/APP_VERSION = '$VERSION'/" app.py
+sed -i "s/^APP_VERSION = .*/APP_VERSION = \"$VERSION\"/" app.py
 sed -i "s/^LABEL org.opencontainers.image.version=\".*\"/LABEL org.opencontainers.image.version=\"$VERSION\"/" Dockerfile
 
-# No test suite yet: at least make sure the release as tagged still compiles.
-python3 -c 'import ast, sys; ast.parse(open("app.py", encoding="utf-8").read())'
+# At least make sure the release as tagged still parses: the entry point,
+# which carries the version, and every module of the garage package.
+python3 -c 'import ast, pathlib; [ast.parse(p.read_text(encoding="utf-8")) for p in [pathlib.Path("app.py"), *pathlib.Path("garage").glob("*.py")]]'
 
-git add app.py Dockerfile README.md "$CHANGELOG"
+git add app.py Dockerfile "$CHANGELOG"
 git commit -q -m "chore(release): $VERSION"
 git tag -a "v$VERSION" -m "$VERSION"
 echo
 echo "==> v$VERSION committed and tagged on $(git symbolic-ref --short HEAD). Nothing is pushed."
 echo "    Review: git show --stat HEAD && tools/release-notes.sh $VERSION"
-echo "    Then follow \"Releasing\" in CONTRIBUTING.md."
+echo "    Then follow docs/RELEASING.md."

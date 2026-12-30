@@ -1,0 +1,72 @@
+/* What opens over the page: modals (the settings window among them) and
+   toasts. Everything else is shown in the content pane, and written in the
+   panel beside it (panel.css). */
+
+@layer kit {
+
+/* ————— Modals ————— */
+.modal {
+  padding: 0; background: var(--surface); color: var(--ink);
+  width: min(430px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  border-radius: 18px; box-shadow: var(--shadow-2);
+  border: 1px solid var(--line);
+}
+.modal--wide { width: min(620px, calc(100vw - 32px)); }
+.modal::backdrop { background: var(--scrim); backdrop-filter: blur(3px); }
+/* Every dialog is modal, with the backdrop around it. A wheel over that space
+   would scroll the page behind, so freeze the page while any dialog is up.
+   overflow: hidden keeps the root's scroll offset, so the list is right where
+   it was when the dialog closes. */
+html:has(dialog[open]) { overflow: hidden; }
+/* backwards, not both: a transform left in place would make the dialog the
+   containing block of the fixed menus and toast inside it. */
+.modal[open] { animation: modal-in .22s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.modal[open]::backdrop { animation: scrim-in .22s ease backwards; }
+@keyframes modal-in { from { transform: translateY(14px) scale(.97); opacity: 0; } }
+@keyframes scrim-in { from { opacity: 0; } }
+/* For an app's own window that fades out as it leaves. */
+@keyframes scrim-out { to { opacity: 0; } }
+
+/* A dialog reopened after a reload reappears in place: no entrance. */
+dialog.is-restoring, dialog.is-restoring::backdrop { animation: none !important; }
+
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 0;
+}
+.modal-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+/* A tall modal scrolls its body; the head and a .modal-foot stay put. */
+.modal:not(#settings-modal)[open] { display: flex; flex-direction: column; }
+.modal-head, .modal-foot { flex: none; }
+.modal-body { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal-foot { display: flex; align-items: center; gap: 10px; padding: 0 20px 18px; }
+.modal-foot .spacer { flex: 1; }
+
+/* ————— Toast ————— */
+/* Toasts sit just under the topbar, beside the controls that raised them. */
+.toast {
+  position: fixed; left: 50%; top: calc(var(--topbar-h) + 12px); transform: translateX(-50%);
+  z-index: 100;
+  background: var(--ink); color: var(--bg);
+  font-size: 13.5px; font-weight: 600;
+  width: max-content; max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 18px; border-radius: 99px; box-shadow: var(--shadow-2);
+  animation: toast-in .25s ease both;
+}
+@keyframes toast-in { from { transform: translate(-50%, -10px); opacity: 0; } }
+.toast.is-leaving { animation: toast-out .25s ease forwards; }
+@keyframes toast-out { to { transform: translate(-50%, -16px); opacity: 0; } }
+.toast--error { background: var(--danger); color: #fff; }
+/* Dark: a raised charcoal pill with light text, where the light theme's is
+   dark on light. Undo is in the accent here only: the light theme's slate
+   would vanish on its dark pill, so there it takes the pill's text color. */
+html[data-theme="dark"] .toast { background: #353535; color: var(--ink); box-shadow: var(--shadow-2), 0 0 0 1px var(--line-strong); }
+html[data-theme="dark"] .toast--error { background: #4E2320; color: #FFE1DD; box-shadow: var(--shadow-2), 0 0 0 1px #6E302B; }
+.toast-action {
+  margin-left: 12px; color: inherit; font-weight: 750; font-size: 13px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+html[data-theme="dark"] .toast-action { color: var(--accent); }
+
+}

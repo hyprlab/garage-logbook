@@ -1,0 +1,70 @@
+/* What the kit's shell (static/ui/css/shell.css) leaves to the app: the
+   title's crumbs, a set of topbar actions per view, the search field, and the
+   pages themselves. */
+
+/* ————— Topbar ————— */
+.content { display: flex; flex-direction: column; }
+.context-title { display: flex; align-items: center; gap: 8px; }
+.context-title > * { overflow: hidden; text-overflow: ellipsis; }
+.crumb { color: var(--faint); font-weight: 560; flex: none; transition: color .15s; }
+.crumb:hover { color: var(--ink); }
+.crumb-sep { color: var(--line); font-weight: 400; flex: none; }
+.topbar-actions { display: none; gap: 8px; }
+.topbar-actions.is-active { display: flex; }
+.search {
+  display: flex; align-items: center; gap: 8px; height: 34px; width: 240px; padding: 0 10px;
+  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--faint); transition: border-color .15s, box-shadow .15s, width .2s var(--ease-out);
+}
+.search svg.i { width: 16px; height: 16px; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 13.5px; color: var(--ink); }
+.search input::placeholder { color: var(--faint); }
+.search kbd { font: inherit; font-size: 11px; font-weight: 600; padding: 0 5px; line-height: 18px; border: 1px solid var(--line); border-radius: 5px; color: var(--faint); }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+.search:focus-within kbd { display: none; }
+
+/* Dropdown menus are the kit's; this one holds only an icon. */
+.menubtn--icon { width: 34px; padding: 0; justify-content: center; }
+
+/* ————— Pages ————— */
+.page { flex: 1; padding: 24px var(--page-x) 56px; }
+.view { display: none; }
+.view.is-active { display: block; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.section-title { font-size: 15px; font-weight: 700; letter-spacing: -0.012em; }
+.section-sub { font-size: 13px; color: var(--faint); }
+.section-link { font-size: 13px; font-weight: 600; color: var(--muted); }
+.section-link:hover { color: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 0; }
+.panel-body { padding: 14px 18px 18px; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 20px; text-align: center; }
+.empty-title { font-size: 15px; font-weight: 680; }
+.empty-text { font-size: 13.5px; color: var(--muted); max-width: 46ch; }
+.empty .btn { margin-top: 8px; }
+.empty--page { padding: 14vh 20px; }
+.empty--page img { width: 64px; height: 64px; margin-bottom: 10px; }
+.empty--page .empty-title { font-size: 24px; font-weight: 780; letter-spacing: -0.03em; }
+.empty--page .empty-text { font-size: 15px; }
+
+/* ————— Smaller screens ————— */
+@container content (max-width: 760px) {
+  .search { width: 180px; }
+}
+@container content (max-width: 620px) {
+  .topbar .search { width: 150px; min-width: 0; }
+  .topbar .search kbd { display: none; }
+  .topbar .btn--primary { width: 34px; padding: 0; }
+  .context-title { flex: 1 1 auto; }
+  .context-title .crumb, .context-title .crumb-sep { display: none; }
+  .topbar-actions.is-active { flex: 0 0 auto; gap: 6px; }
+  /* Record search folds to its icon on phones and opens when tapped. */
+  .topbar-actions[data-for="car-detail"] .search { width: 34px; padding: 0 8px; cursor: pointer; }
+  .topbar-actions[data-for="car-detail"] .search input { width: 0; }
+  .topbar-actions[data-for="car-detail"] .search:focus-within,
+  .topbar-actions[data-for="car-detail"] .search:has(input:not(:placeholder-shown)) { width: 140px; padding: 0 10px; }
+  .topbar-actions[data-for="car-detail"] .search:focus-within input,
+  .topbar-actions[data-for="car-detail"] .search:has(input:not(:placeholder-shown)) input { width: auto; }
+  .page { padding-top: 18px; }
+}

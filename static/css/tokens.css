@@ -1,0 +1,47 @@
+/* ————————————————————————————————————————————
+   Garage Logbook's own tokens, over the Hyprlab UI kit's
+   (static/ui/css/tokens.css, synced from Hyprapp). Every
+   color of the interface is the kit's, the accent included;
+   this file adds only the colors that carry meaning here,
+   which the kit has none of: record types and reminder
+   states.
+   The stylesheets load in this order, each building on the
+   ones before: the kit's (templates/ui/head.html), then
+   tokens, base, forms, layout, sidebar, dashboard, garage,
+   vehicle, overlays, records, settings; the sign-in page
+   takes the kit's, tokens, base, forms and login.
+   ———————————————————————————————————————————— */
+
+:root {
+  --page-x: clamp(16px, 3.5vw, 36px);   /* the page's side padding, under the topbar's */
+}
+html[data-theme] {
+  --line-soft: color-mix(in srgb, var(--line) 55%, var(--surface));   /* hairlines inside a panel */
+  --red: var(--danger);
+  --red-wash: var(--danger-wash);
+}
+html[data-theme="dark"] {
+  --blue: #6B93FF;   --blue-wash: rgb(107 147 255 / .13);
+  --amber: #FFB74D;  --amber-wash: rgb(255 183 77 / .12);
+  --green: #66BB6A;  --green-wash: rgb(102 187 106 / .12);
+  --cyan: #4DD0E1;   --cyan-wash: rgb(77 208 225 / .12);
+  --purple: #C35CFF; --purple-wash: rgb(195 92 255 / .13);
+}
+html[data-theme="light"] {
+  --blue: #3A6AE0;   --blue-wash: rgb(58 106 224 / .09);
+  --amber: #F57C00;  --amber-wash: rgb(245 124 0 / .08);
+  --green: #388E3C;  --green-wash: rgb(56 142 60 / .08);
+  --cyan: #0097A7;   --cyan-wash: rgb(0 151 167 / .08);
+  --purple: #7B1FA2; --purple-wash: rgb(123 31 162 / .08);
+}
+/* Record types keep one color everywhere: tags, dots and charts. Not the
+   accent: in the dark theme it is a yellow too close to inspections' amber. */
+.t-maintenance { --t: var(--blue); --t-wash: var(--blue-wash); }
+.t-repair { --t: var(--red); --t-wash: var(--red-wash); }
+.t-upgrade { --t: var(--cyan); --t-wash: var(--cyan-wash); }
+.t-inspection { --t: var(--amber); --t-wash: var(--amber-wash); }
+/* Reminder states, the same everywhere: dots, meters and figures. */
+.s-overdue { --t: var(--red); }
+.s-due_soon { --t: var(--amber); }
+.s-ok { --t: var(--green); }
+.s-no_baseline { --t: var(--faint); }

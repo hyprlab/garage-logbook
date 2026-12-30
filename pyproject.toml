@@ -1,0 +1,40 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+extend-exclude = ["temp"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, isort, bugbear, pyupgrade, simplify. Complexity is
+# tools/check-code.py's.
+select = ["F", "E", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.pycodestyle]
+# The formatter writes to line-length; this leaves room for what it can't split.
+max-line-length = 120
+
+[tool.hyprapp.checks]
+# What tools/check-code.py enforces, on every commit (tools/git-hooks/pre-commit)
+# and after each edit Claude Code makes. The section keeps Hyprapp's name so the
+# checker stays the same file in every Hyprlab project. Raising a budget or
+# adding an exception is an edit here, in the open; never a skip in the code.
+paths = [".", ":(exclude)temp"]
+max_function_lines = 50
+max_complexity = 10
+# A block this many normalized lines long, found twice, is duplication. CSS
+# counts declarations, one per line.
+duplicate_lines = 6
+
+[tool.hyprapp.checks.max_lines]
+py = 300
+js = 300
+css = 300
+html = 200
+sh = 300
+
+[tool.hyprapp.checks.exceptions]
+# "path" (over its line budget), "path:function" (over a function budget) or
+# "path:duplicates" (left out of the duplicate search) = "why".

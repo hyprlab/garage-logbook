@@ -10,8 +10,12 @@ static/uploads/maintenance/*
 !static/uploads/cars/.gitkeep
 !static/uploads/maintenance/.gitkeep
 .env
+.secret_key
 temp/
 docker-compose.override.yml
 *.init.lock
 # Built by tools/build-pdf-fonts.py
 static/fonts/pdf/
+.venv/
+.pytest_cache/
+.ruff_cache/

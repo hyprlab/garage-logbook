@@ -6,8 +6,9 @@
 #
 # A beta never moves :latest, so anyone on the default compose file stays on
 # stable. Builds from the tag, not the working tree, so what is pushed is
-# exactly what was released. linux/amd64 only by default; set
-# PLATFORMS=linux/amd64,linux/arm64 once the builder has arm64.
+# exactly what was released. linux/amd64 only, built on this machine. arm64 is
+# never built or emulated here (no linux/arm64 in PLATFORMS): an image that
+# needs it gets a workflow on GitHub's ARM runners, as Tiles has.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,7 +18,7 @@ IMAGE="${IMAGE:-hyprlab/garage-logbook}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG" >&2; exit 1; }
-tagged=$(git show "$TAG:app.py" | sed -n "s/^APP_VERSION = '\(.*\)'/\1/p")
+tagged=$(git show "$TAG:app.py" | sed -nE "s/^APP_VERSION = ['\"]([^'\"]*)['\"].*/\1/p")
 [ "$tagged" = "$VERSION" ] || { echo "$TAG carries APP_VERSION $tagged, not $VERSION" >&2; exit 1; }
 
 if [[ "$VERSION" == *-* ]]; then

@@ -1,0 +1,8 @@
+/* What the kit's sidebar (static/ui/css/sidebar.css) leaves to the app: the
+   logo beside the wordmark, a vehicle's photo in its row, and the account's
+   role under the name. */
+
+.brand img { width: 28px; height: 28px; }
+.sideitem-thumb { width: 26px; height: 26px; border-radius: 7px; flex: none; }
+.sideitem-thumb svg.i { width: 15px; height: 15px; }
+.user-role { font-size: 12px; color: var(--faint); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

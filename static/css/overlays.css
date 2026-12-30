@@ -1,0 +1,33 @@
+/* The kit draws modals and toasts (static/ui/css/dialogs.css) for <dialog>
+   elements. Here a dialog is a .overlay that dialogs.js opens and closes, with
+   the kit's .modal inside; this file adds that wrapper, and the photo
+   lightbox. */
+
+/* ————— Overlays ————— */
+.overlay {
+  position: fixed; inset: 0; z-index: 200; display: none;
+  align-items: center; justify-content: center; padding: 24px;
+  background: var(--scrim); backdrop-filter: blur(3px);
+}
+.overlay.is-open { display: flex; animation: scrim-in .22s ease both; }
+.overlay .modal { display: flex; flex-direction: column; animation: modal-in .22s cubic-bezier(.2, .9, .3, 1.2) both; }
+.modal > form { display: contents; }
+/* Over an open overlay too. */
+.toast { z-index: 400; }
+/* Buttons sit at the right without a .spacer before them. */
+.modal-foot { justify-content: flex-end; }
+
+/* ————— Lightbox ————— */
+.lightbox { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 24px; background: rgb(0 0 0 / .9); backdrop-filter: blur(8px); }
+.lightbox.open { display: flex; animation: scrim-in .2s ease both; }
+.lightbox img { max-width: 92vw; max-height: 88vh; border-radius: var(--radius-sm); object-fit: contain; }
+.lightbox .iconbtn { position: absolute; color: #fff; background: rgb(255 255 255 / .08); width: 42px; height: 42px; }
+.lightbox .iconbtn:hover { background: rgb(255 255 255 / .16); color: #fff; }
+.lightbox .iconbtn svg.i { width: 22px; height: 22px; }
+.lightbox-close { top: 18px; right: 18px; }
+.lightbox-nav.prev { left: 18px; top: 50%; }
+.lightbox-nav.next { right: 18px; top: 50%; }
+
+@media (max-width: 700px) {
+  .overlay { padding: 12px; }
+}

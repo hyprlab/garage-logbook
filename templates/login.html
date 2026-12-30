@@ -4,28 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in · Garage Logbook</title>
-    <link rel="icon" type="image/png" href="/static/favicon.png">
-    <link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/static/css/style.css?v={{ version }}">
+    {% include "partials/head.html" %}
+    <link rel="stylesheet" href="/static/css/login.css?v={{ version }}">
     <script>
     (function(){var p;try{p=localStorage.getItem('gl-theme')}catch(e){}p=p||'system';
     var d=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;document.documentElement.setAttribute('data-theme',d)})();
     </script>
+    {% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstile" async defer></script>{% endif %}
 </head>
-<body>
-<main class="auth">
+<body class="auth-body">
+<main class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-brand"><img src="/static/garage-logbook_logo.svg" alt=""><div><h1>Garage Logbook</h1></div><p id="authLead">Sign in to your logbook</p></div>
-        <form id="loginPanel" class="stack" onsubmit="doLogin(event)">
+        <div class="auth-mark"><img class="auth-logo" src="{{ static_url('garage-logbook_logo.png') }}" alt=""><h1 class="wordmark">Garage Logbook</h1><p class="auth-tag" id="authLead">Sign in to your logbook</p></div>
+        <form id="loginPanel" class="auth-form" onsubmit="doLogin(event)">
             <label class="field"><span class="field-label">Username</span><input type="text" id="username" autocomplete="username" autofocus></label>
             <label class="field"><span class="field-label">Password</span><input type="password" id="password" autocomplete="current-password"></label>
-            <button class="btn btn--primary btn--block" id="loginBtn" type="submit" style="height:40px;margin-top:4px">Sign in</button>
+            {% if turnstile_site_key %}<div class="auth-turnstile" id="turnstile"></div>{% endif %}
+            <button class="btn btn--primary btn--block" id="loginBtn" type="submit">Sign in</button>
             <p class="auth-error" id="loginError" role="alert"></p>
         </form>
-        <form id="pwChangePanel" class="stack" onsubmit="doFirstPwChange(event)" hidden>
+        <form id="pwChangePanel" class="auth-form" onsubmit="doFirstPwChange(event)" hidden>
             <label class="field"><span class="field-label">New password</span><input type="password" id="newPwFirst" autocomplete="new-password"><span class="field-hint">At least 4 characters.</span></label>
             <label class="field"><span class="field-label">Confirm password</span><input type="password" id="confirmPwFirst" autocomplete="new-password"></label>
-            <button class="btn btn--primary btn--block" type="submit" style="height:40px;margin-top:4px">Set password and continue</button>
+            <button class="btn btn--primary btn--block" type="submit">Set password and continue</button>
             <p class="auth-error" id="pwChangeError" role="alert"></p>
         </form>
         <p class="auth-foot">Version {{ version }}</p>
@@ -33,15 +34,28 @@
 </main>
 <script>
 let tempOldPw='';
+// Cloudflare Turnstile, when the install has it turned on.
+const TURNSTILE_KEY={{ turnstile_site_key|tojson }};let turnstileId=null;
+function renderTurnstile(){
+    turnstileId=turnstile.render('#turnstile',{sitekey:TURNSTILE_KEY,action:'login',size:'flexible',
+        theme:document.documentElement.getAttribute('data-theme')==='light'?'light':'dark',
+        // Once it passes, a message asking for it is out of date.
+        callback:()=>{const e=document.getElementById('loginError');if(e.dataset.check)e.textContent='',delete e.dataset.check}});
+}
+const turnstileToken=()=>TURNSTILE_KEY&&window.turnstile&&turnstileId!==null?turnstile.getResponse(turnstileId)||'':'';
+const resetTurnstile=()=>{if(TURNSTILE_KEY&&window.turnstile)turnstile.reset(turnstileId)};
 async function doLogin(e){
     e.preventDefault();
     const btn=document.getElementById('loginBtn'),err=document.getElementById('loginError');
     const u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;
-    err.textContent='';if(!u||!p){err.textContent='Enter your username and password.';return}
+    err.textContent='';delete err.dataset.check;if(!u||!p){err.textContent='Enter your username and password.';return}
+    const token=turnstileToken();
+    if(TURNSTILE_KEY&&!token){err.textContent=window.turnstile?'Complete the check above Sign in first.':'The sign-in check is still loading. Try again in a moment.';err.dataset.check='1';return}
     btn.disabled=true;btn.textContent='Signing in…';
     try{
-        const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
-        const d=await r.json();if(!r.ok)throw new Error(d.error);
+        const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,turnstile:token})});
+        const d=await r.json();
+        if(!r.ok){resetTurnstile();throw new Error(d.error)}   // a token passes once
         if(d.must_change_password){tempOldPw=p;document.getElementById('loginPanel').hidden=true;document.getElementById('pwChangePanel').hidden=false;document.getElementById('authLead').textContent='Choose your own password to finish setting up';document.getElementById('newPwFirst').focus()}
         else window.location.href='/';
     }catch(x){err.textContent=x.message}finally{btn.disabled=false;btn.textContent='Sign in'}

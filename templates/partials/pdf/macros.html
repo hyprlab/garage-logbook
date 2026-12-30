@@ -1,0 +1,44 @@
+{#- The pieces of a record in the PDF export. Import them with context:
+    facts() and parts() read the units, and the money filter the currency. -#}
+{%- macro type_tag(t) -%}<span class="tag t-{{ (t or 'maintenance')|lower }}"><i></i>{{ t }}</span>{%- endmacro -%}
+{%- macro facts(r) -%}
+<table class="facts"><tr>
+    <td><span class="l">Date</span><span class="v">{{ r.service_date|day }}</span></td>
+    <td><span class="l">Odometer</span><span class="v">{% if r.odometer %}{{ r.odometer|num }} {{ dist }}{% else %}—{% endif %}</span></td>
+    <td><span class="l">Cost</span><span class="v">{{ r.cost|money }}</span></td>
+    <td><span class="l">Vendor</span><span class="v">{{ r.parts_vendor or '—' }}</span></td>
+</tr></table>
+{%- endmacro -%}
+{%- macro parts(r) -%}
+{% if r.parts or r.labor is not none or r.shipping is not none or r.tax is not none %}
+{% set extras = [('Labor', r.labor), ('Shipping', r.shipping), ('Tax', r.tax)]|selectattr(1, 'ne', none)|list %}
+<table class="parts{% if not r.parts %} parts--sums{% endif %}">
+    {% if r.parts %}<thead><tr><th>Part</th><th>Vendor</th><th class="r">Cost</th></tr></thead>{% endif %}
+    <tbody>
+    {% for p in r.parts %}<tr><td class="pn">{{ p.name }}</td><td class="pv">{{ p.vendor or '' }}</td><td class="r">{{ p.cost|money }}</td></tr>{% endfor %}
+    {% if r.parts and extras %}<tr class="sum first"><td></td><td>Parts</td><td class="r">{{ r.parts_subtotal|money }}</td></tr>{% endif %}
+    {% for label, v in extras %}<tr class="sum{% if loop.first and not r.parts %} first{% endif %}"><td></td><td>{{ label }}</td><td class="r">{{ v|money }}</td></tr>{% endfor %}
+    <tr class="total"><td></td><td>Total</td><td class="r">{{ r.cost|money }}</td></tr>
+    </tbody>
+</table>
+{% endif %}
+{%- endmacro -%}
+{%- macro links(r) -%}
+{% if r.links %}
+<div class="links">
+    <div class="docs-title">Links</div>
+    {% for l in r.links %}<div class="link">{% if l.label %}<span class="link-label">{{ l.label }}</span>{% endif %}<a href="{{ l.url }}">{{ l.url }}</a></div>{% endfor %}
+</div>
+{% endif %}
+{%- endmacro -%}
+{%- macro attachments(r, cols) -%}
+{% if r.documents %}
+<div class="docs">
+    <div class="docs-title">Receipts and documents, attached to this PDF</div>
+    {% for d in r.documents %}<span class="doc">{{ d.original_name or 'document.pdf' }}</span>{% endfor %}
+</div>
+{% endif %}
+{% if r.photos %}
+<div class="photos photos--{{ cols }}">{% for p in r.photos %}<img src="{{ uploads }}/{{ p.filename }}" alt="">{% endfor %}</div>
+{% endif %}
+{%- endmacro -%}

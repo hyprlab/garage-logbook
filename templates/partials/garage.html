@@ -1,0 +1,23 @@
+{% from "partials/macros.html" import i -%}
+        <!-- Garage -->
+        <section id="view-garage" class="view">
+            <div id="carGrid" class="fleet"></div>
+        </section>
+
+        <!-- Vehicle -->
+        <section id="view-car-detail" class="view">
+            <div class="car-hero" id="carDetailHero"></div>
+            <div class="car-cols">
+                <section class="panel records-panel" aria-labelledby="recordsTitle">
+                    <div class="panel-head" style="padding-bottom:6px"><h2 class="section-title" id="recordsTitle">Service records</h2><span class="section-sub" id="recordsCount"></span></div>
+                    <div class="rtable" id="maintenanceList"></div>
+                </section>
+                <section class="panel" aria-labelledby="remTitle">
+                    <div class="panel-head" style="padding-bottom:6px">
+                        <h2 class="section-title" id="remTitle">Service reminders</h2>
+                        <button class="btn btn--xs perm-can_add_records" onclick="openReminderForm()">{{ i('plus') }}Add</button>
+                    </div>
+                    <div class="rems" id="remindersList"></div>
+                </section>
+            </div>
+        </section>

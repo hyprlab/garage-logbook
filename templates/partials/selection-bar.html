@@ -1,0 +1,9 @@
+{% from "partials/macros.html" import i -%}
+    <!-- Records chosen on a vehicle's page -->
+    <div class="selbar" id="selBar" role="region" aria-label="Selected records" hidden>
+        <span class="selbar-count" id="selCount" aria-live="polite"></span>
+        <button class="selbar-link" id="selAllBtn" onclick="selectAllRecords(true)"></button>
+        <span class="selbar-sep"></span>
+        <button class="btn btn--primary btn--xs" id="selExportBtn" onclick="exportRecordPdfs([...selectedIds],this)" title="One PDF for each selected record">{{ i('file') }}<span id="selExportLabel">Export PDF</span></button>
+        <button class="iconbtn iconbtn--sm" onclick="clearSelection()" aria-label="Clear selection" title="Clear selection (Esc)">{{ i('close') }}</button>
+    </div>
