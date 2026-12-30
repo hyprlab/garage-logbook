@@ -6,6 +6,13 @@ All notable changes to Garage Logbook are documented here. The format follows
 
 ## Unreleased
 
+## [1.10.0-beta.1] - 2026-12-30
+
+The same app as 1.9.1, for installs on the beta channel.
+
+### Fixed
+- Security: an install whose `SECRET_KEY` was missing or still the placeholder could be signed in to as the admin without a password (GHSA-c5f2-7457-r75p). It now generates its own key and everyone signs in once more. If yours was one, look for accounts you don't know in Settings, Users and change every password.
+
 ## [1.9.1] - 2026-12-30
 
 ### Fixed
