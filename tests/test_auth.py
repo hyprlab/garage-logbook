@@ -1,5 +1,6 @@
 """Signing in and out, the current user, passwords, and the pages."""
 
+import re
 import sys
 
 from conftest import PASSWORD, error, login
@@ -124,8 +125,8 @@ def test_version(garage, anon):
 
 
 def test_version_string_is_semver(garage):
-    major, minor, patch = garage.APP_VERSION.split(".")
-    assert major.isdigit() and minor.isdigit() and patch.split("-")[0].isdigit()
+    """X.Y.Z, or X.Y.Z-beta.K on the beta branch."""
+    assert re.fullmatch(r"\d+\.\d+\.\d+(-beta\.[1-9]\d*)?", garage.APP_VERSION)
 
 
 def test_server_error_is_json_on_the_api(monkeypatch, admin):
